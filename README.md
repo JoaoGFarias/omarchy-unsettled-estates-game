@@ -31,6 +31,8 @@ Not published yet, so there is nothing to install from. To try it, put this fold
 | Esc or P | Pause, resume, or go back to the list |
 | M | Sound on or off |
 
+Every key and every gamepad button can be changed, in the options (`O`) under Controls: two keys and one button for each action. If something else already had the key, the two swap. Button names follow the gamepad: PlayStation, Xbox, Nintendo, or numbers for any other. `Esc` always pauses.
+
 With a gamepad, the left stick walks and the right one looks. A or the right trigger puts a seal, X looks, B waits, Y changes the way to move, the left trigger opens the notes, Back reads out, Start pauses. On the title, pause, end and options screens the stick or the cross goes from button to button, A presses and B goes back.
 
 Step by step, buttons on the screen do everything with the mouse alone.
