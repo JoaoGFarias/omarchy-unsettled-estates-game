@@ -8,6 +8,8 @@
 // The numbers go into mutation-results.json, to be committed with the code: per file, with a fingerprint of the file
 // and its tests as they were. `node scripts/mutation-current.mjs` says which numbers are out of date.
 // PART=2/6 tries only the second sixth of the changes, so that several computers can share a run.
+// "mutationLimits" in package.json names files that compare measured numbers (metres, seconds, speeds). In those, `<` for `<=`
+// or `>` for `>=` matters only for a number exactly on the limit; if it goes unnoticed it is counted apart, as a limit.
 // "mutation" in package.json says which tests go with which file; the first run is with nothing changed.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -20,8 +22,10 @@ const [deps, jobs = Math.max(2, Math.floor(os.availableParallelism() / 2)), ...o
 const { Instrumenter } = await import(pathToFileURL(path.join(deps, 'node_modules/@stryker-mutator/instrumenter/dist/src/index.js')));
 os.setPriority(19);                                       // whatever else the computer is doing goes first
 const quiet = () => {}, logger = { trace: quiet, debug: quiet, info: quiet, warn: console.warn, error: console.error, fatal: console.error, isTraceEnabled: quiet, isDebugEnabled: quiet, isInfoEnabled: quiet };
-const plan = JSON.parse(fs.readFileSync(path.join(project, 'package.json'), 'utf8')).mutation, queue = [], tally = {}, count = { failed: 0, endless: 0, unnoticed: 0, ignored: 0 };
+const { mutation: plan, mutationLimits = [] } = JSON.parse(fs.readFileSync(path.join(project, 'package.json'), 'utf8')), queue = [], tally = {}, count = { failed: 0, endless: 0, unnoticed: 0, limits: 0, ignored: 0 };
 
+// Whether two comparisons differ only in what they say of a number exactly on the limit.
+const onLimit = (a, b) => a !== b && a.replace(/([<>])=/g, '$1') === b.replace(/([<>])=/g, '$1');
 function change(source, { start, end }, text) {
   const lines = source.split('\n'), at = ({ line, column }) => lines.slice(0, line).reduce((sum, l) => sum + l.length + 1, 0) + column;
   return [source.slice(0, at(start)) + text + source.slice(at(end)), source.slice(at(start), at(end))];
@@ -30,7 +34,8 @@ function change(source, { start, end }, text) {
 const running = new Set();
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => { for (const child of running) try { process.kill(-child.pid, 'SIGKILL'); } catch {} process.exit(130); });   // a change may never end by itself
 const run = (cwd, tests, limit) => new Promise(done => {
-  const child = spawn(process.execPath, ['--test', '--test-isolation=none', ...tests], { cwd, stdio: 'ignore', detached: true }); running.add(child);
+  // A change can make a loop that fills the memory: then it is the test that stops, and not the computer.
+  const child = spawn(process.execPath, ['--max-old-space-size=1500', '--test', '--test-isolation=none', ...tests], { cwd, stdio: 'ignore', detached: true }); running.add(child);
   const stop = () => { try { process.kill(-child.pid, 'SIGKILL'); } catch {} }, timer = setTimeout(() => { stop(); done('endless'); }, limit);
   child.on('exit', code => { clearTimeout(timer); running.delete(child); done(code === 0 ? 'unnoticed' : 'failed'); });
 });
@@ -48,7 +53,7 @@ for (const [file, tests] of Object.entries(plan)) {
     const began = performance.now(); if (await run(clean, [test], 120000) !== 'unnoticed') { console.error(`${file}: ${test} fails with nothing changed`); process.exit(1); }
     limits.push(4000 + 5 * (performance.now() - began));
   }
-  tally[file] = { changes: 0, failed: 0, endless: 0, unnoticed: 0, ignored: 0, fingerprint: fingerprint(file, tests) };
+  tally[file] = { changes: 0, failed: 0, endless: 0, unnoticed: 0, limits: 0, ignored: 0, fingerprint: fingerprint(file, tests) };
   const { mutants } = await new Instrumenter(logger).instrument([{ name: path.join(project, file), content: source, mutate: true }], { plugins: null, excludedMutations: [], ignorers: [], noHeader: true });
   for (const m of mutants) if (m.status === 'Ignored') { count.ignored++; tally[file].ignored++; } else queue.push({ file, source, tests, limits, m });
 }
@@ -64,13 +69,14 @@ await Promise.all(Array.from({ length: Number(jobs) }, async () => {
     fs.writeFileSync(target, changed);
     let result = 'unnoticed'; for (let k = 0; k < tests.length && result === 'unnoticed'; k++) result = await run(dir, [tests[k]], limits[k]);
     fs.writeFileSync(target, source);
+    if (result === 'unnoticed' && mutationLimits.includes(file) && m.mutatorName === 'EqualityOperator' && onLimit(was, m.replacement)) result = 'limits';
     count[result]++; tally[file][result]++; tally[file].changes++;
     if (result === 'unnoticed') console.log(`Unnoticed ${file}:${m.location.start.line + 1}:${m.location.start.column + 1} ${m.mutatorName}: ${was} -> ${m.replacement}`.replace(/\s+/g, ' ').slice(0, 300));
     if (process.stdout.isTTY) process.stdout.write(`\r${total - queue.length}/${total} `);
   }
   fs.rmSync(dir, { recursive: true });
 }));
-console.log(`Of ${total} changes, ${count.failed} fail the tests, ${count.endless} never end, ${count.unnoticed} went unnoticed; ${count.ignored} left out on purpose`);
+console.log(`Of ${total} changes, ${count.failed} fail the tests, ${count.endless} never end, ${count.unnoticed} went unnoticed; ${count.limits ? `${count.limits} matter only exactly on a limit, ` : ''}${count.ignored} left out on purpose`);
 if (parts === 1) {
   const kept = path.join(project, 'mutation-results.json'), before = fs.existsSync(kept) ? JSON.parse(fs.readFileSync(kept, 'utf8')) : {}, date = new Date().toISOString().slice(0, 10);
   const after = Object.fromEntries(Object.keys(plan).filter(f => tally[f] ?? before[f]).map(f => [f, tally[f] ? { ...tally[f], date } : before[f]]));
