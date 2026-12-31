@@ -2,6 +2,7 @@
 // first person. t…: what a thing tells. n…: what it is called. Whole sentences only; a gap never changes a word outside it.
 const WORDS = {
   en: {
+    goOn: '{Space} goes on where you left off', anew: '{N} starts the house again',
     title: 'Unsettled Estates', goal: 'When somebody dies with a matter unsettled, their house sinks. You go down and settle it.', estate: 'Estate 1: the Clockless Inn', wayLabel: 'How to move', flowing: 'Flowing', steps: 'Step by step', flowingSays: 'You move freely. The house does not wait.', stepsSays: 'One cell at a time. The house moves only when you do.',
     health: 'Health', notes: 'Notes {n} of {all}', carrying: 'Carrying: {what}', look: '{E} Look: {what}', open: '{E} Open the door', goUp: '{E} Go up', close: '{E} Close', strikeTip: '{Space} Put a seal on it',
     doorstep: 'Doorstep', taproom: 'Taproom', kitchen: 'Kitchen', cellar: 'Cellar', clockRoom: 'Room of clocks', passage: 'Passage', guestRoom: 'Guest room', office: 'Office', bertasRoom: 'Berta’s room',
@@ -39,6 +40,7 @@ const WORDS = {
     optTurn: 'Turning', optMouse: 'Mouse', slow: 'Slow', middling: 'Medium', fast: 'Fast', optCaptions: 'Captions', stStrike: 'Seal', stUse: 'Look', stWait: 'Wait', stAhead: 'Ahead', stBack: 'Back', stLeft: 'Step left', stRight: 'Step right', stTurnLeft: 'Turn left', stTurnRight: 'Turn right',
   },
   pt: {
+    goOn: '{Space} continua de onde você parou', anew: '{N} recomeça a casa',
     title: 'Unsettled Estates', goal: 'Quando alguém morre com um assunto em aberto, a casa afunda. Você desce e resolve.', estate: 'Casa 1: a Estalagem Sem Relógios', wayLabel: 'Como andar', flowing: 'Contínuo', steps: 'Passo a passo', flowingSays: 'Você anda livremente. A casa não espera.', stepsSays: 'Uma casa de cada vez. Tudo só se move quando você se move.',
     health: 'Saúde', notes: 'Notas: {n} de {all}', carrying: 'Você leva: {what}', look: '{E} Olhar: {what}', open: '{E} Abrir a porta', goUp: '{E} Subir', close: '{E} Fechar', strikeTip: '{Space} Pôr um lacre',
     doorstep: 'Soleira', taproom: 'Salão', kitchen: 'Cozinha', cellar: 'Adega', clockRoom: 'Sala dos relógios', passage: 'Corredor', guestRoom: 'Quarto de hóspedes', office: 'Escritório', bertasRoom: 'Quarto de Berta',
@@ -76,6 +78,7 @@ const WORDS = {
     optTurn: 'Giro', optMouse: 'Mouse', slow: 'Lento', middling: 'Médio', fast: 'Rápido', optCaptions: 'Legendas', stStrike: 'Lacre', stUse: 'Olhar', stWait: 'Esperar', stAhead: 'Em frente', stBack: 'Para trás', stLeft: 'Passo à esquerda', stRight: 'Passo à direita', stTurnLeft: 'Virar à esquerda', stTurnRight: 'Virar à direita',
   },
   es: {
+    goOn: '{Space} sigue donde lo dejaste', anew: '{N} empieza la casa de nuevo',
     title: 'Unsettled Estates', goal: 'Cuando alguien muere con un asunto pendiente, su casa se hunde. Tú bajas y lo resuelves.', estate: 'Casa 1: la Posada Sin Relojes', wayLabel: 'Cómo moverse', flowing: 'Continuo', steps: 'Paso a paso', flowingSays: 'Te mueves con libertad. La casa no espera.', stepsSays: 'Una casilla cada vez. La casa solo se mueve cuando te mueves tú.',
     health: 'Salud', notes: 'Notas: {n} de {all}', carrying: 'Llevas: {what}', look: '{E} Mirar: {what}', open: '{E} Abrir la puerta', goUp: '{E} Subir', close: '{E} Cerrar', strikeTip: '{Space} Ponerle un sello',
     doorstep: 'Umbral', taproom: 'Salón', kitchen: 'Cocina', cellar: 'Bodega', clockRoom: 'Sala de los relojes', passage: 'Pasillo', guestRoom: 'Cuarto de huéspedes', office: 'Despacho', bertasRoom: 'Cuarto de Berta',
@@ -113,6 +116,7 @@ const WORDS = {
     optTurn: 'Giro', optMouse: 'Ratón', slow: 'Lento', middling: 'Medio', fast: 'Rápido', optCaptions: 'Subtítulos', stStrike: 'Sello', stUse: 'Mirar', stWait: 'Esperar', stAhead: 'Adelante', stBack: 'Atrás', stLeft: 'Paso a la izquierda', stRight: 'Paso a la derecha', stTurnLeft: 'Girar a la izquierda', stTurnRight: 'Girar a la derecha',
   },
   fr: {
+    goOn: '{Space} reprend là où vous en étiez', anew: '{N} recommence la maison',
     title: 'Unsettled Estates', goal: 'Quand quelqu’un meurt en laissant une affaire en suspens, sa maison s’enfonce. Vous descendez la régler.', estate: 'Maison 1 : l’Auberge Sans Horloges', wayLabel: 'Façon de se déplacer', flowing: 'Continu', steps: 'Pas à pas', flowingSays: 'Vous allez librement. La maison n’attend pas.', stepsSays: 'Une case à la fois. La maison ne bouge que quand vous bougez.',
     health: 'Santé', notes: 'Notes : {n} sur {all}', carrying: 'Sur vous : {what}', look: '{E} Regarder : {what}', open: '{E} Ouvrir la porte', goUp: '{E} Monter', close: '{E} Fermer', strikeTip: '{Space} Poser un sceau',
     doorstep: 'Seuil', taproom: 'Grande salle', kitchen: 'Cuisine', cellar: 'Cave', clockRoom: 'Salle des horloges', passage: 'Couloir', guestRoom: 'Chambre d’hôtes', office: 'Bureau', bertasRoom: 'Chambre de Berta',
@@ -150,6 +154,7 @@ const WORDS = {
     optTurn: 'Rotation', optMouse: 'Souris', slow: 'Lente', middling: 'Moyenne', fast: 'Rapide', optCaptions: 'Sous-titres', stStrike: 'Sceau', stUse: 'Regarder', stWait: 'Attendre', stAhead: 'Avancer', stBack: 'Reculer', stLeft: 'Pas à gauche', stRight: 'Pas à droite', stTurnLeft: 'Tourner à gauche', stTurnRight: 'Tourner à droite',
   },
   de: {
+    goOn: '{Space} macht dort weiter, wo du warst', anew: '{N} beginnt das Haus von vorn',
     title: 'Unsettled Estates', goal: 'Wenn jemand stirbt und etwas offen bleibt, versinkt das Haus. Du gehst hinunter und bringst es in Ordnung.', estate: 'Haus 1: Das Gasthaus ohne Uhren', wayLabel: 'Fortbewegung', flowing: 'Fließend', steps: 'Schritt für Schritt', flowingSays: 'Du gehst frei umher. Das Haus wartet nicht.', stepsSays: 'Ein Feld nach dem anderen. Das Haus bewegt sich nur, wenn du es tust.',
     health: 'Gesundheit', notes: 'Notizen: {n} von {all}', carrying: 'Dabei: {what}', look: '{E} Ansehen: {what}', open: '{E} Tür öffnen', goUp: '{E} Hinaufgehen', close: '{E} Schließen', strikeTip: '{Space} Versiegeln',
     doorstep: 'Türschwelle', taproom: 'Gaststube', kitchen: 'Küche', cellar: 'Keller', clockRoom: 'Uhrenzimmer', passage: 'Flur', guestRoom: 'Gästezimmer', office: 'Schreibstube', bertasRoom: 'Bertas Zimmer',
@@ -187,6 +192,7 @@ const WORDS = {
     optTurn: 'Drehen', optMouse: 'Maus', slow: 'Langsam', middling: 'Mittel', fast: 'Schnell', optCaptions: 'Untertitel', stStrike: 'Siegel', stUse: 'Ansehen', stWait: 'Warten', stAhead: 'Vor', stBack: 'Zurück', stLeft: 'Schritt nach links', stRight: 'Schritt nach rechts', stTurnLeft: 'Nach links drehen', stTurnRight: 'Nach rechts drehen',
   },
   zh: {
+    goOn: '按 {Space} 从上次的地方继续', anew: '按 {N} 重新开始这座宅子',
     title: '未了之宅', goal: '有人去世时若留下未了之事，房子便会沉入地下。你要下去，把事情了结。', estate: '第一宅：无钟客栈', wayLabel: '移动方式', flowing: '自由移动', steps: '一步一动', flowingSays: '可以自由走动，屋子不会等你。', stepsSays: '每次走一格。你动，屋子才动。',
     health: '体力', notes: '笔记 {n}/{all}', carrying: '携带：{what}', look: '{E} 查看：{what}', open: '{E} 开门', goUp: '{E} 上楼离开', close: '{E} 合上', strikeTip: '{Space} 盖上封印',
     doorstep: '门阶', taproom: '酒堂', kitchen: '厨房', cellar: '酒窖', clockRoom: '钟室', passage: '走廊', guestRoom: '客房', office: '账房', bertasRoom: '贝尔塔的房间',

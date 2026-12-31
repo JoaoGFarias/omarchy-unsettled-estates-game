@@ -7,10 +7,12 @@ import { cellAt, middle } from './estate.js';
 import { FAR, clear, downhill, flood, walk } from './space.js';
 
 export const HIT = 14, SPREAD = 0.05, AT_ONCE = 2;
+// Stryker disable all: numbers to tune, not rules
 export const KINDS = {
   stool: { health: 39, hit: 13, r: 0.34, pace: 3.1, near: 3.3, warn: 0.75, strike: 0.5, rest: 1.5, rush: 9.5, sees: 8 },
   coat: { health: 52, hit: 13, r: 0.4, pace: 1.9, near: 1.75, warn: 0.95, strike: 0.2, rest: 1.35, rush: 0, sees: 7, sweep: 2.25 },
 };
+// Stryker restore all
 export const sealsFor = kind => Math.ceil(KINDS[kind].health / (HIT * (1 - SPREAD)));
 export const lively = foe => foe.mode !== 'served' && foe.mode !== 'still';
 export const about = (g, amount) => amount * (1 - SPREAD + chance(g) * SPREAD * 2);

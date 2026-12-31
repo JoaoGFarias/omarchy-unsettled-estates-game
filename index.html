@@ -61,7 +61,8 @@
   <p id="estate" data-say="estate"></p>
   <div class="row" id="ways" role="group"></div>
   <p id="way-says" class="dim"></p>
-  <p><button id="begin" class="plain" data-say="begin"></button></p>
+  <p><button id="begin" class="plain" data-say="begin"></button><button id="resume" class="plain" data-say="goOn" hidden></button></p>
+  <p id="anew-line" hidden><button id="anew" class="plain" data-say="anew"></button></p>
   <p class="dim"><button id="to-options" class="plain" data-say="optionsKey"></button></p>
 </div></div>
 
@@ -146,7 +147,7 @@ function speaker(words, lang) {
 // Pieces put together the way the language does it, leaving out the empty ones. listed: with commas. sentences:
 // each with a full stop, unless it ends in a mark of its own. Chinese has marks as wide as a letter, and no spaces.
 const listed = (parts, lang) => parts.filter(Boolean).join(lang === 'zh' ? '，' : ', ');
-const sentences = (lines, lang) => lines.filter(Boolean).map(line => /[.!?:。！？：…]$/.test(line) ? line : `${line}${lang === 'zh' ? '。' : '.'}`).join(lang === 'zh' ? '' : ' ');
+const sentences = (lines, lang) => lines.filter(Boolean).map(line => /[.!?:。！？：…][”»“’」』)）]?$/.test(line) ? line : `${line}${lang === 'zh' ? '。' : '.'}`).join(lang === 'zh' ? '' : ' ');
 
 // Colours are '#rrggbb'. contrast: 1 for the same, 21 for black on white. readable: the colour itself, or as
 // near to it as can be read on the ground it stands on. blend: k of the way from a to b.
@@ -228,6 +229,7 @@ function toward(spots, at, way) {
 // first person. t…: what a thing tells. n…: what it is called. Whole sentences only; a gap never changes a word outside it.
 const WORDS = {
   en: {
+    goOn: '{Space} goes on where you left off', anew: '{N} starts the house again',
     title: 'Unsettled Estates', goal: 'When somebody dies with a matter unsettled, their house sinks. You go down and settle it.', estate: 'Estate 1: the Clockless Inn', wayLabel: 'How to move', flowing: 'Flowing', steps: 'Step by step', flowingSays: 'You move freely. The house does not wait.', stepsSays: 'One cell at a time. The house moves only when you do.',
     health: 'Health', notes: 'Notes {n} of {all}', carrying: 'Carrying: {what}', look: '{E} Look: {what}', open: '{E} Open the door', goUp: '{E} Go up', close: '{E} Close', strikeTip: '{Space} Put a seal on it',
     doorstep: 'Doorstep', taproom: 'Taproom', kitchen: 'Kitchen', cellar: 'Cellar', clockRoom: 'Room of clocks', passage: 'Passage', guestRoom: 'Guest room', office: 'Office', bertasRoom: 'Berta’s room',
@@ -265,6 +267,7 @@ const WORDS = {
     optTurn: 'Turning', optMouse: 'Mouse', slow: 'Slow', middling: 'Medium', fast: 'Fast', optCaptions: 'Captions', stStrike: 'Seal', stUse: 'Look', stWait: 'Wait', stAhead: 'Ahead', stBack: 'Back', stLeft: 'Step left', stRight: 'Step right', stTurnLeft: 'Turn left', stTurnRight: 'Turn right',
   },
   pt: {
+    goOn: '{Space} continua de onde você parou', anew: '{N} recomeça a casa',
     title: 'Unsettled Estates', goal: 'Quando alguém morre com um assunto em aberto, a casa afunda. Você desce e resolve.', estate: 'Casa 1: a Estalagem Sem Relógios', wayLabel: 'Como andar', flowing: 'Contínuo', steps: 'Passo a passo', flowingSays: 'Você anda livremente. A casa não espera.', stepsSays: 'Uma casa de cada vez. Tudo só se move quando você se move.',
     health: 'Saúde', notes: 'Notas: {n} de {all}', carrying: 'Você leva: {what}', look: '{E} Olhar: {what}', open: '{E} Abrir a porta', goUp: '{E} Subir', close: '{E} Fechar', strikeTip: '{Space} Pôr um lacre',
     doorstep: 'Soleira', taproom: 'Salão', kitchen: 'Cozinha', cellar: 'Adega', clockRoom: 'Sala dos relógios', passage: 'Corredor', guestRoom: 'Quarto de hóspedes', office: 'Escritório', bertasRoom: 'Quarto de Berta',
@@ -302,6 +305,7 @@ const WORDS = {
     optTurn: 'Giro', optMouse: 'Mouse', slow: 'Lento', middling: 'Médio', fast: 'Rápido', optCaptions: 'Legendas', stStrike: 'Lacre', stUse: 'Olhar', stWait: 'Esperar', stAhead: 'Em frente', stBack: 'Para trás', stLeft: 'Passo à esquerda', stRight: 'Passo à direita', stTurnLeft: 'Virar à esquerda', stTurnRight: 'Virar à direita',
   },
   es: {
+    goOn: '{Space} sigue donde lo dejaste', anew: '{N} empieza la casa de nuevo',
     title: 'Unsettled Estates', goal: 'Cuando alguien muere con un asunto pendiente, su casa se hunde. Tú bajas y lo resuelves.', estate: 'Casa 1: la Posada Sin Relojes', wayLabel: 'Cómo moverse', flowing: 'Continuo', steps: 'Paso a paso', flowingSays: 'Te mueves con libertad. La casa no espera.', stepsSays: 'Una casilla cada vez. La casa solo se mueve cuando te mueves tú.',
     health: 'Salud', notes: 'Notas: {n} de {all}', carrying: 'Llevas: {what}', look: '{E} Mirar: {what}', open: '{E} Abrir la puerta', goUp: '{E} Subir', close: '{E} Cerrar', strikeTip: '{Space} Ponerle un sello',
     doorstep: 'Umbral', taproom: 'Salón', kitchen: 'Cocina', cellar: 'Bodega', clockRoom: 'Sala de los relojes', passage: 'Pasillo', guestRoom: 'Cuarto de huéspedes', office: 'Despacho', bertasRoom: 'Cuarto de Berta',
@@ -339,6 +343,7 @@ const WORDS = {
     optTurn: 'Giro', optMouse: 'Ratón', slow: 'Lento', middling: 'Medio', fast: 'Rápido', optCaptions: 'Subtítulos', stStrike: 'Sello', stUse: 'Mirar', stWait: 'Esperar', stAhead: 'Adelante', stBack: 'Atrás', stLeft: 'Paso a la izquierda', stRight: 'Paso a la derecha', stTurnLeft: 'Girar a la izquierda', stTurnRight: 'Girar a la derecha',
   },
   fr: {
+    goOn: '{Space} reprend là où vous en étiez', anew: '{N} recommence la maison',
     title: 'Unsettled Estates', goal: 'Quand quelqu’un meurt en laissant une affaire en suspens, sa maison s’enfonce. Vous descendez la régler.', estate: 'Maison 1 : l’Auberge Sans Horloges', wayLabel: 'Façon de se déplacer', flowing: 'Continu', steps: 'Pas à pas', flowingSays: 'Vous allez librement. La maison n’attend pas.', stepsSays: 'Une case à la fois. La maison ne bouge que quand vous bougez.',
     health: 'Santé', notes: 'Notes : {n} sur {all}', carrying: 'Sur vous : {what}', look: '{E} Regarder : {what}', open: '{E} Ouvrir la porte', goUp: '{E} Monter', close: '{E} Fermer', strikeTip: '{Space} Poser un sceau',
     doorstep: 'Seuil', taproom: 'Grande salle', kitchen: 'Cuisine', cellar: 'Cave', clockRoom: 'Salle des horloges', passage: 'Couloir', guestRoom: 'Chambre d’hôtes', office: 'Bureau', bertasRoom: 'Chambre de Berta',
@@ -376,6 +381,7 @@ const WORDS = {
     optTurn: 'Rotation', optMouse: 'Souris', slow: 'Lente', middling: 'Moyenne', fast: 'Rapide', optCaptions: 'Sous-titres', stStrike: 'Sceau', stUse: 'Regarder', stWait: 'Attendre', stAhead: 'Avancer', stBack: 'Reculer', stLeft: 'Pas à gauche', stRight: 'Pas à droite', stTurnLeft: 'Tourner à gauche', stTurnRight: 'Tourner à droite',
   },
   de: {
+    goOn: '{Space} macht dort weiter, wo du warst', anew: '{N} beginnt das Haus von vorn',
     title: 'Unsettled Estates', goal: 'Wenn jemand stirbt und etwas offen bleibt, versinkt das Haus. Du gehst hinunter und bringst es in Ordnung.', estate: 'Haus 1: Das Gasthaus ohne Uhren', wayLabel: 'Fortbewegung', flowing: 'Fließend', steps: 'Schritt für Schritt', flowingSays: 'Du gehst frei umher. Das Haus wartet nicht.', stepsSays: 'Ein Feld nach dem anderen. Das Haus bewegt sich nur, wenn du es tust.',
     health: 'Gesundheit', notes: 'Notizen: {n} von {all}', carrying: 'Dabei: {what}', look: '{E} Ansehen: {what}', open: '{E} Tür öffnen', goUp: '{E} Hinaufgehen', close: '{E} Schließen', strikeTip: '{Space} Versiegeln',
     doorstep: 'Türschwelle', taproom: 'Gaststube', kitchen: 'Küche', cellar: 'Keller', clockRoom: 'Uhrenzimmer', passage: 'Flur', guestRoom: 'Gästezimmer', office: 'Schreibstube', bertasRoom: 'Bertas Zimmer',
@@ -413,6 +419,7 @@ const WORDS = {
     optTurn: 'Drehen', optMouse: 'Maus', slow: 'Langsam', middling: 'Mittel', fast: 'Schnell', optCaptions: 'Untertitel', stStrike: 'Siegel', stUse: 'Ansehen', stWait: 'Warten', stAhead: 'Vor', stBack: 'Zurück', stLeft: 'Schritt nach links', stRight: 'Schritt nach rechts', stTurnLeft: 'Nach links drehen', stTurnRight: 'Nach rechts drehen',
   },
   zh: {
+    goOn: '按 {Space} 从上次的地方继续', anew: '按 {N} 重新开始这座宅子',
     title: '未了之宅', goal: '有人去世时若留下未了之事，房子便会沉入地下。你要下去，把事情了结。', estate: '第一宅：无钟客栈', wayLabel: '移动方式', flowing: '自由移动', steps: '一步一动', flowingSays: '可以自由走动，屋子不会等你。', stepsSays: '每次走一格。你动，屋子才动。',
     health: '体力', notes: '笔记 {n}/{all}', carrying: '携带：{what}', look: '{E} 查看：{what}', open: '{E} 开门', goUp: '{E} 上楼离开', close: '{E} 合上', strikeTip: '{Space} 盖上封印',
     doorstep: '门阶', taproom: '酒堂', kitchen: '厨房', cellar: '酒窖', clockRoom: '钟室', passage: '走廊', guestRoom: '客房', office: '账房', bertasRoom: '贝尔塔的房间',
@@ -1011,10 +1018,12 @@ function lightMap(house, open, hues, lit = () => 1) {
 // by chance.
 
 const HIT = 14, SPREAD = 0.05, AT_ONCE = 2;
+// Stryker disable all: numbers to tune, not rules
 const KINDS = {
   stool: { health: 39, hit: 13, r: 0.34, pace: 3.1, near: 3.3, warn: 0.75, strike: 0.5, rest: 1.5, rush: 9.5, sees: 8 },
   coat: { health: 52, hit: 13, r: 0.4, pace: 1.9, near: 1.75, warn: 0.95, strike: 0.2, rest: 1.35, rush: 0, sees: 7, sweep: 2.25 },
 };
+// Stryker restore all
 const sealsFor = kind => Math.ceil(KINDS[kind].health / (HIT * (1 - SPREAD)));
 const lively = foe => foe.mode !== 'served' && foe.mode !== 'still';
 const about = (g, amount) => amount * (1 - SPREAD + chance(g) * SPREAD * 2);
@@ -1224,6 +1233,26 @@ function follow(g, house) {
   const reached = cellAt(house, g.me.x, g.me.z) === a.to && !(a.moves && a.tried);
   Object.assign(g.me, middle(house, reached ? a.to : a.from), { yaw: (a.yaw + turn) * QUARTER }); g.act = null;
   return out;
+}
+// A visit made small enough to keep, and read again. Whatever doesn't fit the house is refused: then there is no visit to go on with.
+
+const FORMAT = 1, round = v => Math.round(v * 100) / 100, spot = o => [round(o.x), round(o.z), round(o.yaw)];
+function bundle(g, house) {
+  return { v: FORMAT, house: house.plan.id, seed: g.seed, t: round(g.t), me: [...spot(g.me), round(g.me.hp)], open: g.open.map((_, id) => g.opening.includes(id) ? 1 : 0), has: g.has, read: g.read, used: g.used, foes: g.foes.map(f => lively(f) ? round(f.hp) : [f.mode, ...spot(f)]), settled: g.settled, falls: g.falls };
+}
+const count = v => Number.isFinite(v) && v >= 0, place = l => Array.isArray(l) && l.every(Number.isFinite), known = (list, all) => Array.isArray(list) && list.every(id => all.includes(id));
+function unbundle(data, house) {
+  if (data?.v !== FORMAT || data.house !== house.plan.id) return null;
+  const { me, open, has, read, used, foes, settled } = data, ids = house.things.map(t => t.id);
+  if (![data.seed, data.t, data.falls].every(count) || !place(me) || me.length !== 4 || me[3] < 0 || !place(open) || open.length !== house.doors.length || !known(has, house.things.flatMap(t => t.gives ?? [])) || !known(read, ids) || !known(used, ids)) return null;
+  if (!Array.isArray(foes) || foes.length !== house.foes.length || !foes.every(f => count(f) || Array.isArray(f) && f.length === 4 && ['served', 'still'].includes(f[0]) && place(f.slice(1))) || settled !== null && !house.plan.settle.ways.includes(settled)) return null;
+  const g = enter(house, data.seed), [x, z, yaw, hp] = me; Object.assign(g, { t: data.t, open: open.map(v => v ? 1 : 0), opening: house.doors.map(d => d.id).filter(id => open[id]), has, read, used, settled, falls: data.falls });
+  // The household goes back to its work; what was served or let go stays where it stood.
+  g.foes = foes.map((f, id) => Array.isArray(f) ? { ...raise(house, house.foes[id], id), mode: f[0], x: f[1], z: f[2], yaw: f[3], hp: 0 } : { ...raise(house, house.foes[id], id), hp: Math.min(f, g.foes[id].hp) });
+  if (!hp) { wake(g, house); return g; }
+  const cell = cellAt(house, x, z), door = house.door[cell], free = house.solid[cell] === false && !house.block[cell] && (door < 0 || g.open[door] >= AJAR);
+  g.me.hp = Math.min(HEALTH, hp); if (free) { Object.assign(g.me, { x, z, yaw }); if (door < 0) g.room = house.room[cell]; }
+  return g;
 }
 // ---- Estate 1: the Clockless Inn, made by hand ---------------------------------------------------------------------------
 // Berta Lumm kept an inn at Sollen Ferry. Forty-one years ago her brother Joss went over the river for one night and said
@@ -1777,7 +1806,7 @@ function build() {
   made = readPlan(CLOCKLESS); buildPaper(); raiseHouse(made); buildCrew(); buildHands(); buildAir();
   for (const [i, name] of ['flow', 'steps'].entries()) { const b = document.createElement('button'); b.textContent = say(['flowing', 'steps'][i]); b.onclick = () => chooseWay(name); $('ways').append(b); } $('ways').setAttribute('aria-label', say('wayLabel')); chooseWay(comfort.way);
   for (const [name, text, sign] of STEPPAD) { const b = document.createElement('button'); b.id = `pad-${name}`; b.textContent = sign; b.setAttribute('aria-label', say(text)); b.title = say(text); b.onclick = () => { asked = name; }; $('steppad').append(b); }
-  $('note-close').onclick = () => closeNote();
+  $('note-close').onclick = () => closeNote(); $('anew').onclick = anew; offer();
 }
 const STEPPAD = [['turnLeft', 'stTurnLeft', '↶'], ['ahead', 'stAhead', '↑'], ['turnRight', 'stTurnRight', '↷'], ['left', 'stLeft', '←'], ['back', 'stBack', '↓'], ['right', 'stRight', '→'], ['use', 'stUse', 'E'], ['strike', 'stStrike', '●'], ['wait', 'stWait', '…']];
 function chooseWay(name) {
@@ -1787,9 +1816,16 @@ function chooseWay(name) {
 }
 function resized() { fitPixels(); fitSheet(); eye.fov = 2 * Math.atan(Math.tan(47 * Math.PI / 180) / Math.max(1.25, eye.aspect)) * 180 / Math.PI; eye.updateProjectionMatrix(); }
 function reset() {
-  visit = enter(made, FIXED_SEED ? _seed : Date.now()); spin = 0; asked = null; day = dayGoal = falling = 0; score = 0; look.pitch = 0; splashes.length = 0; Object.assign(ease, { ahead: 0, side: 0 }); captions.length = 0; hands.blow = 0;
-  relight(visit.open, false); dress(false); for (const mesh of Object.values(built.loose)) mesh.visible = true; buildCrew(); remember(true); if (stepping()) align(visit, house); closeNote(true); hudNow();
+  const old = fresh ? null : kept(); fresh = false; visit = old ?? enter(made, FIXED_SEED ? _seed : Date.now()); keptAt = 0; spin = 0; asked = null; falling = 0; day = dayGoal = visit.settled ? 1 : 0; score = 0; look.pitch = 0; splashes.length = 0; Object.assign(ease, { ahead: 0, side: 0 }); captions.length = 0; hands.blow = 0;
+  relight(visit.open, !!visit.settled); dress(!!visit.settled); for (const [id, mesh] of Object.entries(built.loose)) mesh.visible = !visit.read.includes(id) || !house.things.find(t => t.id === id).gives; buildCrew(); remember(true); if (stepping()) align(visit, house); closeNote(true); hudNow();
 }
+// The visit is kept every few seconds, when something happens, and when the window goes. A finished one is not.
+let fresh = false, keptAt = 0;
+const kept = () => FIXED_SEED ? null : unbundle(saved.get('visit', null), made), keepVisit = () => { keptAt = performance.now(); if (!FIXED_SEED && visit && !['title', 'over', 'won'].includes(state) && !visit.left) saved.set('visit', bundle(visit, house)); };
+addEventListener('pagehide', keepVisit); document.addEventListener('visibilitychange', () => { if (document.hidden) keepVisit(); });
+function offer() { const waits = !!kept(); $('resume').hidden = $('anew-line').hidden = !waits; $('begin').hidden = waits; }
+function anew() { fresh = true; startRound(); }
+const screenInput = key => { if (state !== 'title' || $('anew-line').hidden || key !== 'n' && key !== 'KeyN') return false; anew(); return true; };
 const dress = done => { for (const m of built.before) m.visible = !done; for (const m of built.after) m.visible = done; };
 function remember(all = false) { const { me } = visit; if (all) { look.x = me.x; look.z = me.z; } before.x = me.x; before.z = me.z; before.yaw = me.yaw; visit.foes.forEach((f, i) => { const b = before.foes[i] ??= {}; b.x = f.x; b.z = f.z; b.yaw = f.yaw; }); }
 
@@ -1828,7 +1864,7 @@ function update() {
     const input = { ...ease, turn: clamp(byKey('right', stick) - byKey('left', stick) + (stick?.turn ?? 0), -1, 1) * comfort.turnBy, spin, use: wants.use, strike: wants.strike || visit.me.cool > 0 && visit.me.cool < 0.12 && byKey('strike', null) === 1 }; spin = 0; wants.use = wants.strike = false;
     remember(); out = tick(visit, house, input);
   }
-  for (const e of out) react(e);
+  for (const e of out) react(e); if (out.some(e => ['door', 'read', 'heal', 'served', 'room', 'hurt'].includes(e.type)) || performance.now() - keptAt > 5000) keepVisit();
 }
 // The next action, step by step: what was asked for last, or the key that is still held.
 function begin_() {
@@ -1885,11 +1921,12 @@ function react(e) {
 }
 // The bell. The house lets go: the lamps burn low, day comes in at the windows, and the colours come back everywhere.
 function rest(way) {
-  closeNote(true); settle(visit, house, way);
-  openNote(say('letter'), [say(`${way}Says`)], { then: { act() { noise_('bell'); dayGoal = 1; relight(visit.open, true); herald(say('bellRung'), 4); tell(say('goOut')); } } });
+  closeNote(true); settle(visit, house, way); keepVisit();
+  openNote(say('letter'), [say(`${way}Says`)], { then: { act() { noise_('bell'); dayGoal = 1; relight(visit.open, true); herald(say('bellRung'), 4); keepVisit(); tell(say('goOut')); } } });
 }
-function rise() { wake(visit, house); buildCrew(); remember(true); if (stepping()) align(visit, house); noise_('wake'); openNote(say('doorstep'), [say('fell')], { then: { key: 'getUp', act() { falling = 0; } } }); }
+function rise() { wake(visit, house); keepVisit(); buildCrew(); remember(true); if (stepping()) align(visit, house); noise_('wake'); openNote(say('doorstep'), [say('fell')], { then: { key: 'getUp', act() { falling = 0; } } }); }
 function finish() {
+  saved.remove('visit'); offer();
   const read = visit.read.filter(id => id !== 'stairs').length, rows = [['rNotes', say('ofAll', { n: read, all: CLUES })], ['rServed', say('ofAll', { n: visit.foes.filter(f => f.mode === 'served').length, all: SEALS })], ['rFalls', say('times', { n: visit.falls })], ['rTime', `${Math.floor(visit.t / 60)}:${String(Math.floor(visit.t % 60)).padStart(2, '0')}`]];
   $('ticket').replaceChildren(...rows.map(([key, value]) => { const row = document.createElement('tr'); for (const text of [say(key), value]) { const cell = document.createElement('td'); cell.textContent = text; row.append(cell); } return row; })); letGo(); endRound(true, { title: say('settledTitle'), detail: say('settledSays') });
 }
@@ -1915,7 +1952,7 @@ function hudNow() {
 let drawnAt = 0;
 function draw(dt, rest_) {
   const now = performance.now() / 1000, playing = state === 'playing', titled = state === 'title' || (state === 'options' && _optionsFrom === 'title') || (state === 'help' && _helpFrom === 'title'), still_ = ['paused', 'help', 'options'].includes(state) && !titled;
-  if (state !== wasState) { document.body.classList.toggle('playing', playing || still_); if (state === 'paused') letGo(); if (state === 'playing' && wasState === 'title') tell(standing()); wasState = state; }
+  if (state !== wasState) { document.body.classList.toggle('playing', playing || still_); if (state === 'paused') { letGo(); keepVisit(); } if (state === 'playing' && wasState === 'title') tell(standing()); wasState = state; }
   if (still_ && now - drawnAt < 0.12) return; const step = still_ ? 0 : dt; drawnAt = now; ink.uTime.value += step; fitSheet();
   const { me } = visit, blend_ = playing ? clamp((half ? 0 : 0.5) + rest_ * 0.5, 0, 1) : 1, mix = (a, b) => a + (b - a) * blend_; let pace = 0;
   if (titled) { const slow_ = calm() ? 0 : now; Object.assign(look, { x: TITLE_VIEW.x + Math.sin(slow_ * 0.11) * 0.5, z: TITLE_VIEW.z, yaw: TITLE_VIEW.yaw + Math.sin(slow_ * 0.09) * 0.07, high: TITLE_VIEW.high }); }

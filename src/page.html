@@ -61,7 +61,8 @@
   <p id="estate" data-say="estate"></p>
   <div class="row" id="ways" role="group"></div>
   <p id="way-says" class="dim"></p>
-  <p><button id="begin" class="plain" data-say="begin"></button></p>
+  <p><button id="begin" class="plain" data-say="begin"></button><button id="resume" class="plain" data-say="goOn" hidden></button></p>
+  <p id="anew-line" hidden><button id="anew" class="plain" data-say="anew"></button></p>
   <p class="dim"><button id="to-options" class="plain" data-say="optionsKey"></button></p>
 </div></div>
 
@@ -138,6 +139,7 @@ const PAD = { 1: 'x', 2: 'e', 3: 't', 4: 'a', 5: 'd', 6: 'j', 7: 'Space', 8: 'i'
 // @include foes.js
 // @include visit.js
 // @include steps.js
+// @include bundle.js
 // @include houses/clockless.js
 // @include shared/effects.js
 // @include ink.js

@@ -8,7 +8,7 @@ function build() {
   made = readPlan(CLOCKLESS); buildPaper(); raiseHouse(made); buildCrew(); buildHands(); buildAir();
   for (const [i, name] of ['flow', 'steps'].entries()) { const b = document.createElement('button'); b.textContent = say(['flowing', 'steps'][i]); b.onclick = () => chooseWay(name); $('ways').append(b); } $('ways').setAttribute('aria-label', say('wayLabel')); chooseWay(comfort.way);
   for (const [name, text, sign] of STEPPAD) { const b = document.createElement('button'); b.id = `pad-${name}`; b.textContent = sign; b.setAttribute('aria-label', say(text)); b.title = say(text); b.onclick = () => { asked = name; }; $('steppad').append(b); }
-  $('note-close').onclick = () => closeNote();
+  $('note-close').onclick = () => closeNote(); $('anew').onclick = anew; offer();
 }
 const STEPPAD = [['turnLeft', 'stTurnLeft', '↶'], ['ahead', 'stAhead', '↑'], ['turnRight', 'stTurnRight', '↷'], ['left', 'stLeft', '←'], ['back', 'stBack', '↓'], ['right', 'stRight', '→'], ['use', 'stUse', 'E'], ['strike', 'stStrike', '●'], ['wait', 'stWait', '…']];
 function chooseWay(name) {
@@ -18,9 +18,16 @@ function chooseWay(name) {
 }
 function resized() { fitPixels(); fitSheet(); eye.fov = 2 * Math.atan(Math.tan(47 * Math.PI / 180) / Math.max(1.25, eye.aspect)) * 180 / Math.PI; eye.updateProjectionMatrix(); }
 function reset() {
-  visit = enter(made, FIXED_SEED ? _seed : Date.now()); spin = 0; asked = null; day = dayGoal = falling = 0; score = 0; look.pitch = 0; splashes.length = 0; Object.assign(ease, { ahead: 0, side: 0 }); captions.length = 0; hands.blow = 0;
-  relight(visit.open, false); dress(false); for (const mesh of Object.values(built.loose)) mesh.visible = true; buildCrew(); remember(true); if (stepping()) align(visit, house); closeNote(true); hudNow();
+  const old = fresh ? null : kept(); fresh = false; visit = old ?? enter(made, FIXED_SEED ? _seed : Date.now()); keptAt = 0; spin = 0; asked = null; falling = 0; day = dayGoal = visit.settled ? 1 : 0; score = 0; look.pitch = 0; splashes.length = 0; Object.assign(ease, { ahead: 0, side: 0 }); captions.length = 0; hands.blow = 0;
+  relight(visit.open, !!visit.settled); dress(!!visit.settled); for (const [id, mesh] of Object.entries(built.loose)) mesh.visible = !visit.read.includes(id) || !house.things.find(t => t.id === id).gives; buildCrew(); remember(true); if (stepping()) align(visit, house); closeNote(true); hudNow();
 }
+// The visit is kept every few seconds, when something happens, and when the window goes. A finished one is not.
+let fresh = false, keptAt = 0;
+const kept = () => FIXED_SEED ? null : unbundle(saved.get('visit', null), made), keepVisit = () => { keptAt = performance.now(); if (!FIXED_SEED && visit && !['title', 'over', 'won'].includes(state) && !visit.left) saved.set('visit', bundle(visit, house)); };
+addEventListener('pagehide', keepVisit); document.addEventListener('visibilitychange', () => { if (document.hidden) keepVisit(); });
+function offer() { const waits = !!kept(); $('resume').hidden = $('anew-line').hidden = !waits; $('begin').hidden = waits; }
+function anew() { fresh = true; startRound(); }
+const screenInput = key => { if (state !== 'title' || $('anew-line').hidden || key !== 'n' && key !== 'KeyN') return false; anew(); return true; };
 const dress = done => { for (const m of built.before) m.visible = !done; for (const m of built.after) m.visible = done; };
 function remember(all = false) { const { me } = visit; if (all) { look.x = me.x; look.z = me.z; } before.x = me.x; before.z = me.z; before.yaw = me.yaw; visit.foes.forEach((f, i) => { const b = before.foes[i] ??= {}; b.x = f.x; b.z = f.z; b.yaw = f.yaw; }); }
 
@@ -59,7 +66,7 @@ function update() {
     const input = { ...ease, turn: clamp(byKey('right', stick) - byKey('left', stick) + (stick?.turn ?? 0), -1, 1) * comfort.turnBy, spin, use: wants.use, strike: wants.strike || visit.me.cool > 0 && visit.me.cool < 0.12 && byKey('strike', null) === 1 }; spin = 0; wants.use = wants.strike = false;
     remember(); out = tick(visit, house, input);
   }
-  for (const e of out) react(e);
+  for (const e of out) react(e); if (out.some(e => ['door', 'read', 'heal', 'served', 'room', 'hurt'].includes(e.type)) || performance.now() - keptAt > 5000) keepVisit();
 }
 // The next action, step by step: what was asked for last, or the key that is still held.
 function begin_() {
@@ -116,11 +123,12 @@ function react(e) {
 }
 // The bell. The house lets go: the lamps burn low, day comes in at the windows, and the colours come back everywhere.
 function rest(way) {
-  closeNote(true); settle(visit, house, way);
-  openNote(say('letter'), [say(`${way}Says`)], { then: { act() { noise_('bell'); dayGoal = 1; relight(visit.open, true); herald(say('bellRung'), 4); tell(say('goOut')); } } });
+  closeNote(true); settle(visit, house, way); keepVisit();
+  openNote(say('letter'), [say(`${way}Says`)], { then: { act() { noise_('bell'); dayGoal = 1; relight(visit.open, true); herald(say('bellRung'), 4); keepVisit(); tell(say('goOut')); } } });
 }
-function rise() { wake(visit, house); buildCrew(); remember(true); if (stepping()) align(visit, house); noise_('wake'); openNote(say('doorstep'), [say('fell')], { then: { key: 'getUp', act() { falling = 0; } } }); }
+function rise() { wake(visit, house); keepVisit(); buildCrew(); remember(true); if (stepping()) align(visit, house); noise_('wake'); openNote(say('doorstep'), [say('fell')], { then: { key: 'getUp', act() { falling = 0; } } }); }
 function finish() {
+  saved.remove('visit'); offer();
   const read = visit.read.filter(id => id !== 'stairs').length, rows = [['rNotes', say('ofAll', { n: read, all: CLUES })], ['rServed', say('ofAll', { n: visit.foes.filter(f => f.mode === 'served').length, all: SEALS })], ['rFalls', say('times', { n: visit.falls })], ['rTime', `${Math.floor(visit.t / 60)}:${String(Math.floor(visit.t % 60)).padStart(2, '0')}`]];
   $('ticket').replaceChildren(...rows.map(([key, value]) => { const row = document.createElement('tr'); for (const text of [say(key), value]) { const cell = document.createElement('td'); cell.textContent = text; row.append(cell); } return row; })); letGo(); endRound(true, { title: say('settledTitle'), detail: say('settledSays') });
 }
@@ -146,7 +154,7 @@ function hudNow() {
 let drawnAt = 0;
 function draw(dt, rest_) {
   const now = performance.now() / 1000, playing = state === 'playing', titled = state === 'title' || (state === 'options' && _optionsFrom === 'title') || (state === 'help' && _helpFrom === 'title'), still_ = ['paused', 'help', 'options'].includes(state) && !titled;
-  if (state !== wasState) { document.body.classList.toggle('playing', playing || still_); if (state === 'paused') letGo(); if (state === 'playing' && wasState === 'title') tell(standing()); wasState = state; }
+  if (state !== wasState) { document.body.classList.toggle('playing', playing || still_); if (state === 'paused') { letGo(); keepVisit(); } if (state === 'playing' && wasState === 'title') tell(standing()); wasState = state; }
   if (still_ && now - drawnAt < 0.12) return; const step = still_ ? 0 : dt; drawnAt = now; ink.uTime.value += step; fitSheet();
   const { me } = visit, blend_ = playing ? clamp((half ? 0 : 0.5) + rest_ * 0.5, 0, 1) : 1, mix = (a, b) => a + (b - a) * blend_; let pace = 0;
   if (titled) { const slow_ = calm() ? 0 : now; Object.assign(look, { x: TITLE_VIEW.x + Math.sin(slow_ * 0.11) * 0.5, z: TITLE_VIEW.z, yaw: TITLE_VIEW.yaw + Math.sin(slow_ * 0.09) * 0.07, high: TITLE_VIEW.high }); }
