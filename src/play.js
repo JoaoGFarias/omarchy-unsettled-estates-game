@@ -577,7 +577,6 @@ const REACTIONS = {
   },
   seal(event) {
     const c = crew[event.id];
-
     c.flash = 0.6;
     noise_('seal');
     const a = visit.me.yaw;
@@ -586,7 +585,6 @@ const REACTIONS = {
   },
   served(event) {
     const big = event.kind ? event.kind[0].toUpperCase() + event.kind.slice(1) : '';
-
     noise_('served', event);
     splash(event.x, 0.6, event.z, DUST, 16, 1.6);
     herald(say(`served${big}`), 2.4);
@@ -594,13 +592,11 @@ const REACTIONS = {
   },
   notice(event) {
     const big = event.kind ? event.kind[0].toUpperCase() + event.kind.slice(1) : '';
-
     noise_(`notice${big}`, event);
     caption(`h${big}Notice`, event);
   },
   warn(event) {
     const big = event.kind ? event.kind[0].toUpperCase() + event.kind.slice(1) : '';
-
     noise_(`warn${big}`, event);
     caption(`h${big}Warn`, event);
   },
@@ -673,7 +669,7 @@ const REACTIONS = {
     noise_('bump');
     urge(say('nothing'));
   },
-  decide() {
+  decide(event) {
     openNote(nameOf(house.plan.settle.at), [say(house.plan.says.decide)], {
       ways: [...event.ways.map(way => [way, () => rest(way)]), ['notYet', () => closeNote()]],
     });
