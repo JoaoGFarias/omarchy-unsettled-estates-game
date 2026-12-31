@@ -9067,6 +9067,31 @@ const STEPKEYS = [
   ['wait', 'wait'],
 ];
 
+// What the keys and the stick ask for while time flows. Walking takes a moment to start and to stop.
+function flowInput() {
+  const stick = sticks();
+  const k = 0.16;
+  const goal = {
+    ahead: clamp(byKey('up', stick) - byKey('down', stick) + (stick?.ahead ?? 0), -1, 1),
+    side: clamp(byKey('stepRight', stick) - byKey('stepLeft', stick) + (stick?.side ?? 0), -1, 1),
+  };
+  for (const way of ['ahead', 'side']) {
+    ease[way] += clamp(goal[way] - ease[way], -k, k);
+    if (Math.abs(ease[way]) < 0.01) ease[way] = 0;
+  }
+  if (stick) look.pitch = clamp(look.pitch + stick.tilt * 1.4 * TICK, -0.85, 0.75);
+  const input = {
+    ...ease,
+    turn: clamp(byKey('right', stick) - byKey('left', stick) + (stick?.turn ?? 0), -1, 1) * comfort.turnBy,
+    spin,
+    use: wants.use,
+    strike: wants.strike || (visit.me.cool > 0 && visit.me.cool < 0.12 && byKey('strike', null) === 1),
+  };
+  spin = 0;
+  wants.use = wants.strike = false;
+  return input;
+}
+
 function update() {
   if (wasPressed('info')) urge(standing());
   if (wasPressed('way')) {
@@ -9107,26 +9132,7 @@ function update() {
     out = follow(visit, house);
   } else {
     asked = null;
-    const stick = sticks();
-    const k = 0.16;
-    const goal = {
-      ahead: clamp(byKey('up', stick) - byKey('down', stick) + (stick?.ahead ?? 0), -1, 1),
-      side: clamp(byKey('stepRight', stick) - byKey('stepLeft', stick) + (stick?.side ?? 0), -1, 1),
-    };
-    for (const way of ['ahead', 'side']) {
-      ease[way] += clamp(goal[way] - ease[way], -k, k);
-      if (Math.abs(ease[way]) < 0.01) ease[way] = 0;
-    }
-    if (stick) look.pitch = clamp(look.pitch + stick.tilt * 1.4 * TICK, -0.85, 0.75);
-    const input = {
-      ...ease,
-      turn: clamp(byKey('right', stick) - byKey('left', stick) + (stick?.turn ?? 0), -1, 1) * comfort.turnBy,
-      spin,
-      use: wants.use,
-      strike: wants.strike || (visit.me.cool > 0 && visit.me.cool < 0.12 && byKey('strike', null) === 1),
-    };
-    spin = 0;
-    wants.use = wants.strike = false;
+    const input = flowInput();
     remember();
     out = tick(visit, house, input);
   }
@@ -9298,49 +9304,77 @@ function splash(x, y, z, hue, n = 10, power = 2) {
 
 const WAX = rgb(TINT.wax);
 const DUST = rgb(blend(TINT.paper, TINT.pale, 0.4));
-function react(event) {
-  const c = crew[event.id];
-  const big = event.kind ? event.kind[0].toUpperCase() + event.kind.slice(1) : '';
-  if (event.type === 'swing') {
+const REACTIONS = {
+  swing() {
     hands.blow = STRIKE;
     noise_('swing');
-  } else if (event.type === 'miss') noise_('miss');
-  else if (event.type === 'seal') {
+  },
+  miss() {
+    noise_('miss');
+  },
+  seal(event) {
+    const c = crew[event.id];
+
     c.flash = 0.6;
     noise_('seal');
     const a = visit.me.yaw;
     splash(event.x - Math.cos(a) * 0.3, event.kind === 'stool' ? 0.9 : 1.35, event.z - Math.sin(a) * 0.3, WAX, 12, 2.4);
     shake = 0.05;
-  } else if (event.type === 'served') {
+  },
+  served(event) {
+    const big = event.kind ? event.kind[0].toUpperCase() + event.kind.slice(1) : '';
+
     noise_('served', event);
     splash(event.x, 0.6, event.z, DUST, 16, 1.6);
     herald(say(`served${big}`), 2.4);
     tell(say(`served${big}`));
-  } else if (event.type === 'notice') {
+  },
+  notice(event) {
+    const big = event.kind ? event.kind[0].toUpperCase() + event.kind.slice(1) : '';
+
     noise_(`notice${big}`, event);
     caption(`h${big}Notice`, event);
-  } else if (event.type === 'warn') {
+  },
+  warn(event) {
+    const big = event.kind ? event.kind[0].toUpperCase() + event.kind.slice(1) : '';
+
     noise_(`warn${big}`, event);
     caption(`h${big}Warn`, event);
-  } else if (event.type === 'strike') noise_(`strike${big}`, event);
-  else if (event.type === 'work') noise_(`work${big}`, event);
-  else if (event.type === 'hurt') {
+  },
+  strike(event) {
+    const big = event.kind ? event.kind[0].toUpperCase() + event.kind.slice(1) : '';
+    noise_(`strike${big}`, event);
+  },
+  work(event) {
+    const big = event.kind ? event.kind[0].toUpperCase() + event.kind.slice(1) : '';
+    noise_(`work${big}`, event);
+  },
+  hurt(event) {
     shownHurt = 1;
     noise_('hurt');
     aimAt = { x: event.x, z: event.z, left: 0.8 };
     tell(`${say('health')} ${Math.ceil(visit.me.hp)}`);
-  } else if (event.type === 'fall') {
+  },
+  fall() {
     falling = 0.001;
     noise_('fall');
-  } else if (event.type === 'door') {
+  },
+  door(event) {
     noise_('door', event);
-  } else if (event.type === 'opened') relight(visit.open, !!visit.settled);
-  else if (event.type === 'locked' || event.type === 'bolted') {
+  },
+  opened() {
+    relight(visit.open, !!visit.settled);
+  },
+  locked(event) {
     noise_('locked', event);
     const text = event.type === 'bolted' ? say('boltedSays') : say(house.plan.says.locked[event.needs]);
     herald(text, 2.4);
     urge(text);
-  } else if (event.type === 'room') {
+  },
+  bolted(event) {
+    REACTIONS.locked(event);
+  },
+  room(event) {
     const name = say(house.plan.rooms[event.room].name);
     $('room').textContent = name;
     $('room').className = 'show';
@@ -9349,7 +9383,8 @@ function react(event) {
       $('room').className = '';
     }, 2600);
     tell(name);
-  } else if (event.type === 'read') {
+  },
+  read(event) {
     noise_('read');
     if (event.first && event.clue) noise_('note');
     if (event.gives.length) noise_('found');
@@ -9365,18 +9400,28 @@ function react(event) {
           })
         : null,
     });
-  } else if (event.type === 'heal') {
+  },
+  heal() {
     noise_('heal');
     herald(say('healed'));
-  } else if (event.type === 'nothing') {
+  },
+  nothing() {
     quiet = 0.2;
     noise_('bump');
     urge(say('nothing'));
-  } else if (event.type === 'decide')
+  },
+  decide() {
     openNote(nameOf(house.plan.settle.at), [say(house.plan.says.decide)], {
       ways: [...event.ways.map(way => [way, () => rest(way)]), ['notYet', () => closeNote()]],
     });
-  else if (event.type === 'leave') finish();
+  },
+  leave() {
+    finish();
+  },
+};
+
+function react(event) {
+  REACTIONS[event.type]?.(event);
 }
 
 // The bell. The house lets go: the lamps burn low, day comes in at the windows, and the colours come back everywhere.
@@ -9573,11 +9618,8 @@ function hudNow() {
 }
 
 let drawnAt = 0;
-function draw(dt, rest_) {
-  const now = performance.now() / 1000;
-  const playing = state === 'playing';
-  const titled = state === 'title' || (state === 'options' && _optionsFrom === 'title') || (state === 'help' && _helpFrom === 'title');
-  const still_ = ['paused', 'help', 'options'].includes(state) && !titled;
+// What happens once, when the screen changes.
+function screenChanged(playing, still_) {
   if (state !== wasState) {
     document.body.classList.toggle('playing', playing || still_);
     if (state === 'paused') {
@@ -9587,17 +9629,12 @@ function draw(dt, rest_) {
     if (state === 'playing' && wasState === 'title') tell(standing());
     wasState = state;
   }
-  if (still_ && now - drawnAt < 0.12) return;
-  const step = still_ ? 0 : dt;
-  drawnAt = now;
-  ink.uTime.value += step;
-  fitSheet();
+}
+
+// Moves the look to where Ivo is, or slowly about on the title. Gives back how fast it went.
+function followIvo(titled, now, TITLE_VIEW, step, mix, playing) {
   const { me } = visit;
-  const blend_ = playing ? clamp((half ? 0 : 0.5) + rest_ * 0.5, 0, 1) : 1;
-  const mix = (a, b) => a + (b - a) * blend_;
   let pace = 0;
-  if (titled && made.plan.id !== chosen) moveTo(chosen);
-  const TITLE_VIEW = house.plan.view;
   if (titled) {
     const slow_ = calm() ? 0 : now;
     Object.assign(look, {
@@ -9622,7 +9659,11 @@ function draw(dt, rest_) {
     if (playing && !open_) pace = Math.hypot(me.x - before.x, me.z - before.z) / TICK;
     look.high = EYE;
   }
-  // Footsteps come from the way walked, so they fit in both ways to move.
+  return pace;
+}
+
+// Footsteps come from the way walked, so they fit in both ways to move.
+function footsteps(playing, pace, step) {
   if (playing) {
     stride += pace * step;
     if (stride > 1.7) {
@@ -9631,6 +9672,11 @@ function draw(dt, rest_) {
     }
     if (pace < 0.2) stride = Math.min(stride, 1.2);
   }
+}
+
+// What lies over the whole picture: a fall, the day that breaks when the matter is settled, a wound.
+function washSheet(playing, step) {
+  const { me } = visit;
   if (falling && !open_ && playing) {
     falling = Math.min(1, falling + step / 1.5);
     if (falling === 1) rise();
@@ -9646,6 +9692,10 @@ function draw(dt, rest_) {
   ink.uDay.value = THREE.MathUtils.smoothstep(day, 0.05, 1) * 0.95;
   shownHurt = Math.max(0, shownHurt - step * 1.6);
   paper.uHurt.value = Math.max(shownHurt * (calm() ? 0.5 : 1), me.hp < 20 && playing ? 0.32 : 0);
+}
+
+// The eye, and the lantern that casts the shadows beside it.
+function placeEye(titled, pace, TITLE_VIEW) {
   const bob = calm() || titled ? 0 : Math.abs(Math.sin(hands.bob)) * 0.028 * Math.min(1, pace / 4);
   const rattle = calm() ? 0 : shake * 0.4;
   eye.position.set(
@@ -9657,9 +9707,18 @@ function draw(dt, rest_) {
   const side = titled ? 0 : 0.27;
   caster.position.set(look.x + Math.sin(look.yaw) * side, look.high - 0.27 + bob, look.z - Math.cos(look.yaw) * side);
   caster.rotation.set(eye.rotation.x * 0.8, eye.rotation.y, 0);
+}
+
+// How bright the lantern is at this moment, about 1.
+function flickerNow(now, titled) {
   const flick = calm() ? 1 : 1 + Math.sin(now * 9.1) * 0.022 + Math.sin(now * 23.7) * 0.016 + Math.sin(now * 3.3) * 0.02;
   ink.uFlicker.value = flick;
   ink.uLanternPower.value = (titled ? 0.35 : 1) * (1 + (flick - 1) * 0.7) * (1 - day * 0.55);
+  return flick;
+}
+
+// His hands sway with the steps and lag behind a turn.
+function moveHands(titled, step, pace) {
   hands.root.visible = !titled;
   spinRate = step
     ? damp_(
@@ -9671,6 +9730,9 @@ function draw(dt, rest_) {
     : 0;
   poseHands.yaw = look.yaw;
   poseHands(step, pace, spinRate);
+}
+
+function drawCrew(blend_, step) {
   const smooth = stepping() ? 1 : blend_;
   visit.foes.forEach((f, i) => {
     const b = before.foes[i];
@@ -9685,12 +9747,16 @@ function draw(dt, rest_) {
     );
     c.root.visible = Math.hypot(f.x - look.x, f.z - look.z) < 34;
   });
-  built.doors.forEach((hinge, i) => {
-    hinge.rotation.y = -THREE.MathUtils.smoothstep(visit.open[i], 0, 1) * 1.62;
-  });
+}
+
+function drawFlames(flick) {
   for (const f of built.flames)
     if (Math.hypot(f.x - look.x, f.z - look.z) < 20)
       float_(f.x, f.y + (f.fire ? 0.15 : 0), f.z, (f.fire ? 1.15 : 0.62) * flick, f.hue, 0, (0.5 + f.power * 0.22) * (1 - day * 0.7));
+}
+
+// Dust in the light of the lantern.
+function drawMotes(now) {
   if (!calm())
     for (let i = 0; i < 26; i++) {
       const k = dice(i, 1) * 6 - 3;
@@ -9699,6 +9765,9 @@ function draw(dt, rest_) {
       const z = look.z + Math.sin(look.yaw) * (1.6 + dice(i, 3) * 4) + Math.cos(a * 1.3) * 1.5 - k * Math.cos(look.yaw);
       float_(x, 0.4 + dice(i, 4) * 2.2 + Math.sin(a * 2) * 0.3, z, 0.008 + dice(i, 5) * 0.008, HUES.lamp, 1, 0.45);
     }
+}
+
+function drawSplashes(step) {
   for (let i = splashes.length - 1; i >= 0; i--) {
     const s = splashes[i];
     s.left -= step;
@@ -9712,6 +9781,10 @@ function draw(dt, rest_) {
     s.z += s.vz * step;
     float_(s.x, s.y, s.z, s.size, s.hue, 2, Math.min(0.99, s.left * 3));
   }
+}
+
+// A small light over whatever still has something to tell.
+function markUnread(playing, now) {
   if (playing && !visit.settled)
     for (const t of house.things)
       if (t.tells && !t.exit && !visit.read.includes(t.id)) {
@@ -9728,16 +9801,20 @@ function draw(dt, rest_) {
             0.95 * THREE.MathUtils.smoothstep(8 - d, 0, 2),
           );
       }
-  airDone();
-  murmur(step);
-  hudNow();
+}
+
+function showCaptions(step) {
   for (let i = captions.length - 1; i >= 0; i--) {
     captions[i].left -= stepping() && !visit.act ? step * 0.4 : step;
     if (captions[i].left <= 0) captions.splice(i, 1);
   }
   const lines = captions.map(c => c.text).join('\n');
   if ($('captions').textContent !== lines) $('captions').textContent = lines;
-  // The blow that comes next: which way, and how long until it lands.
+}
+
+// The blow that comes next: which way, and how long until it lands.
+function showBlow(playing) {
+  const { me } = visit;
   const threat = playing ? visit.foes.filter(f => f.mode === 'warn').sort((a, b) => a.left - b.left)[0] : null;
   $('blow').hidden = !threat;
   if (threat) {
@@ -9746,6 +9823,42 @@ function draw(dt, rest_) {
     $('blow').style.transform = `rotate(${a}rad)`;
     $('blow').style.setProperty('--full', `${Math.round(k * 100)}%`);
   }
+}
+
+function draw(dt, rest_) {
+  const now = performance.now() / 1000;
+  const playing = state === 'playing';
+  const titled = state === 'title' || (state === 'options' && _optionsFrom === 'title') || (state === 'help' && _helpFrom === 'title');
+  const still_ = ['paused', 'help', 'options'].includes(state) && !titled;
+  screenChanged(playing, still_);
+  if (still_ && now - drawnAt < 0.12) return;
+  const step = still_ ? 0 : dt;
+  drawnAt = now;
+  ink.uTime.value += step;
+  fitSheet();
+  const blend_ = playing ? clamp((half ? 0 : 0.5) + rest_ * 0.5, 0, 1) : 1;
+  const mix = (a, b) => a + (b - a) * blend_;
+  if (titled && made.plan.id !== chosen) moveTo(chosen);
+  const TITLE_VIEW = house.plan.view;
+  const pace = followIvo(titled, now, TITLE_VIEW, step, mix, playing);
+  footsteps(playing, pace, step);
+  washSheet(playing, step);
+  placeEye(titled, pace, TITLE_VIEW);
+  const flick = flickerNow(now, titled);
+  moveHands(titled, step, pace);
+  drawCrew(blend_, step);
+  built.doors.forEach((hinge, i) => {
+    hinge.rotation.y = -THREE.MathUtils.smoothstep(visit.open[i], 0, 1) * 1.62;
+  });
+  drawFlames(flick);
+  drawMotes(now);
+  drawSplashes(step);
+  markUnread(playing, now);
+  airDone();
+  murmur(step);
+  hudNow();
+  showCaptions(step);
+  showBlow(playing);
   drawWorld();
 }
 // =============================================================================
