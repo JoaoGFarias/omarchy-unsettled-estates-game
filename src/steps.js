@@ -34,7 +34,7 @@ export function follow(g, house) {
   const { act: a } = g; if (!a) return [];
   const { ahead = 0, side = 0, turn = 0 } = ACTS[a.name], first = a.left === a.whole, input = { ahead, side, spin: turn * QUARTER / a.whole, use: a.name === 'use' && first, strike: a.name === 'strike' && !a.struck };
   // A blow asked for too early waits until his arm is free, unless something raises itself meanwhile.
-  const waits = a.name === 'strike' && !a.struck && g.me.cool > 0, out = tick(g, house, input); if (!g.act) return out;
+  const waits = a.name === 'strike' && !a.struck && g.me.cool > 0, out = tick(g, house, input);
   if (out.some(e => e.type === 'swing')) a.struck = true;
   if (waits && !a.struck) { if (out.some(e => e.type === 'warn')) g.act = null; return out; }
   a.left--;
