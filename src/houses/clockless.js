@@ -72,7 +72,7 @@ export const CLOCKLESS = {
     { at: [13, 18], power: 1.5, hue: 'day', high: 3.6, look: 'none' }, { at: [12, 15], power: 0.5, hue: 'lamp', high: 2.1, off: [-0.7, 0], look: 'bracket' },
     { at: [9, 9], power: 1.7, hue: 'fire', high: 0.6, off: [0.4, 0], look: 'none' }, { at: [17, 12], power: 1.1, hue: 'lamp', high: 1.35, look: 'none' }, { at: [13, 10], power: 0.8, hue: 'lamp', high: 3, look: 'wheel' }, { at: [15, 8], power: 0.6, hue: 'lamp', high: 1.35, off: [0, -0.1], look: 'candle' },
     { at: [1, 11], power: 1.1, hue: 'fire', high: 0.5, off: [0.7, 0], look: 'none' }, { at: [4, 11], power: 0.7, hue: 'lamp', high: 1.2, look: 'candle' },
-    { at: [5, 5], power: 0.7, hue: 'lamp', high: 1.85, look: 'candle' }, { at: [11, 2], power: 0.8, hue: 'lamp', high: 1.2, off: [0.45, 0], look: 'candle' }, { at: [12, 4], power: 0.9, hue: 'day', high: 5, look: 'none' },
+    { at: [5, 5], power: 0.7, hue: 'lamp', high: 1.85, look: 'candle' }, { at: [11, 2], power: 0.8, hue: 'lamp', high: 1.08, off: [-0.29, -0.14], look: 'candle' }, { at: [12, 4], power: 0.9, hue: 'day', high: 5, look: 'none' },
     { at: [21, 4], power: 0.45, hue: 'lamp', high: 2, off: [0.75, 0], look: 'bracket' }, { at: [21, 13], power: 0.45, hue: 'lamp', high: 2, off: [0.75, -1], look: 'bracket' }, { at: [21, 9], power: 0.25, hue: 'lamp', high: 2, off: [0.75, 1], look: 'bracket' },
     { at: [25, 13], power: 0.9, hue: 'lamp', high: 1.2, off: [0.5, 0.2], look: 'candle' }, { at: [24, 7], power: 0.6, hue: 'lamp', high: 1, look: 'candle' }, { at: [27, 1], power: 0.6, hue: 'lamp', high: 1.2, off: [0, 0.4], look: 'candle' },
   ],

@@ -4,6 +4,8 @@ When somebody dies with a matter unsettled, their house sinks into the ground. T
 
 This is the first estate, the Clockless Inn: nine rooms, made by hand. It takes about ten minutes.
 
+![A stool and a coat stand raise themselves in the taproom](screenshot.png)
+
 ## Play
 
 Look at things and read them. What the house holds tells you whose it was and what is still open. Put a wax seal on furniture that comes for you: three for a stool, four for a coat stand, and it is only furniture again. If you fall, you wake on the doorstep and keep what you found.
