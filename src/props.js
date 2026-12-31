@@ -6,7 +6,6 @@ const box_ = (e, w, h, d, x, y, z, color, o = {}, rx = 0, ry = 0, rz = 0) => e.p
 const tube = (e, r0, r1, h, x, y, z, color, o = {}, rx = 0, ry = 0, rz = 0) => e.put(new THREE.CylinderGeometry(r0, r1, h, o.n ?? 12), color, { ...o, at: place_(x, y, z, rx, ry, rz) });
 const spun = (e, outline, x, y, z, color, o = {}, rx = 0, ry = 0, rz = 0) => e.put(new THREE.LatheGeometry(outline.map(([r, h]) => new THREE.Vector2(r, h)), o.n ?? 14), color, { ...o, at: place_(x, y, z, rx, ry, rz) });
 const ball = (e, r, x, y, z, color, o = {}, s = 1) => e.put(new THREE.SphereGeometry(r, o.n ?? 12, 9), color, { ...o, at: place_(x, y, z, 0, 0, 0, s) });
-const dice = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 const T_ = TINT;
 
 const stoolAt = (e, x, z, turn = 0, y = 0) => { tube(e, 0.2, 0.21, 0.06, x, y + 0.6, z, T_.oak, { n: 14 }); for (let i = 0; i < 3; i++) { const a = turn + i * 2.09; tube(e, 0.022, 0.03, 0.6, x + Math.cos(a) * 0.15, y + 0.29, z + Math.sin(a) * 0.15, T_.dark, { n: 7 }, Math.sin(a) * 0.17, 0, -Math.cos(a) * 0.17); } };

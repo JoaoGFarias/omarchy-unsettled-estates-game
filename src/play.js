@@ -132,7 +132,7 @@ function standing() {
 }
 function gameOptions(row) {
   const pick_ = (name, key, list, after) => row(say(name), list.map(([text]) => text), list.findIndex(([, v]) => v === comfort[key]), n => { _comfortable(key, list[n][1]); after?.(list[n][1]); }), three = [[say('slow'), 0.6], [say('middling'), 1], [say('fast'), 1.5]];
-  pick_('optWay', 'way', [[say('flowing'), 'flow'], [say('steps'), 'steps']], chooseWay); pick_('optTurn', 'turnBy', three); pick_('optMouse', 'mouse', three); pick_('optCaptions', 'captions', [[say('on'), true], [say('off'), false]]);
+  pick_('wayLabel', 'way', [[say('flowing'), 'flow'], [say('steps'), 'steps']], chooseWay); pick_('optTurn', 'turnBy', three); pick_('optMouse', 'mouse', three); pick_('optCaptions', 'captions', [[say('on'), true], [say('off'), false]]);
 }
 
 // ---- Every picture --------------------------------------------------------------------------------------------------------------------------

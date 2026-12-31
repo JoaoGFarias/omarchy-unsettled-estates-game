@@ -12,12 +12,13 @@ const TINT = {
 };
 const KIND = { plain: 0, boards: 1, flags: 2, panel: 3, paper: 4, stone: 5, tile: 6, slats: 7, wood: 8, cloth: 9, runner: 10, earth: 11, books: 12, plaster: 13, script: 14, dial: 15 };
 
+const dice = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+// Soft noise comes from a small table of chances, blended by the card: one look-up instead of four sums.
+const GRAIN = new THREE.DataTexture(Uint8Array.from({ length: 65536 }, (_, i) => dice(i, 11) * 256), 256, 256, THREE.RedFormat); GRAIN.wrapS = GRAIN.wrapT = THREE.RepeatWrapping; GRAIN.minFilter = GRAIN.magFilter = THREE.LinearFilter; GRAIN.needsUpdate = true;
 const ink = {                      // shared by every material, so one change reaches all of them
   uNoise: { value: GRAIN }, uGlow: { value: null }, uWay: { value: null }, uSize: { value: new THREE.Vector2(1, 1) }, uLantern: { value: V() }, uLanternHue: { value: V(...HUES.lamp) }, uLanternPower: { value: 1 }, uTime: { value: 0 }, uDay: { value: 0 }, uFlicker: { value: 1 },
   uGround: { value: V(...rgb(GROUND)) }, uInk: { value: V(...rgb(INK)) }, uPale: { value: V(...rgb(PALE)) }, uDark: { value: DARK ? 1 : 0 }, uCast: { value: null }, uCastAt: { value: new THREE.Matrix4() }, uFar: { value: new THREE.Vector2(15, 34) },
 };
-// Soft noise comes from a small table of chances, blended by the card: one look-up instead of four sums.
-const GRAIN = new THREE.DataTexture(Uint8Array.from({ length: 65536 }, (_, i) => dice(i, 11) * 256), 256, 256, THREE.RedFormat); GRAIN.wrapS = GRAIN.wrapT = THREE.RepeatWrapping; GRAIN.minFilter = GRAIN.magFilter = THREE.LinearFilter; GRAIN.needsUpdate = true;
 const NOISE = `
   float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 uniform sampler2D uNoise; float soft(vec2 p) { vec2 i = floor(p), f = p - i; f = f * f * (3. - 2. * f); return texture(uNoise, (i + f + .5) / 256.).r; }`;
@@ -112,7 +113,7 @@ const world = new THREE.Scene(), eye = new THREE.PerspectiveCamera(70, 1, 0.05, 
 let sheet = null, castSheet = null, page_ = null;
 const paper = { uNoise: ink.uNoise, uInkMap: { value: null }, uFormMap: { value: null }, uPixel: { value: new THREE.Vector2() }, uThick: { value: 1 }, uGround: ink.uGround, uInk: ink.uInk, uPale: ink.uPale, uDark: ink.uDark, uHurt: { value: 0 }, uFall: { value: 0 }, uTime: ink.uTime, uGlowOn: { value: 1 }, uWax: { value: V(...rgb(TINT.wax)) } };
 function buildPaper() {
-  sheet = new THREE.WebGLRenderTarget(4, 4, { count: 2, samples: 4, type: THREE.UnsignedByteType, minFilter: THREE.LinearFilter }); sheet.textures[1].type = THREE.HalfFloatType; sheet.textures[1].minFilter = sheet.textures[1].magFilter = THREE.NearestFilter;
+  sheet = new THREE.WebGLRenderTarget(4, 4, { count: 2, samples: 2, type: THREE.UnsignedByteType, minFilter: THREE.LinearFilter }); sheet.textures[1].type = THREE.HalfFloatType; sheet.textures[1].minFilter = sheet.textures[1].magFilter = THREE.NearestFilter;
   castSheet = new THREE.WebGLRenderTarget(1024, 1024, { depthTexture: new THREE.DepthTexture(1024, 1024, THREE.UnsignedIntType) }); ink.uCast.value = castSheet.depthTexture;
   paper.uInkMap.value = sheet.textures[0]; paper.uFormMap.value = sheet.textures[1];
   page_ = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false, uniforms: paper, vertexShader: 'out vec2 vAt; void main() { vAt = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: `
