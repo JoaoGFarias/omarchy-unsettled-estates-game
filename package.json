@@ -17,31 +17,38 @@
       "test/visit.test.js"
     ],
     "src/estate.js": [
-      "test/estate.test.js"
+      "test/estate.test.js",
+      "test/exact.test.js"
     ],
     "src/space.js": [
-      "test/space.test.js"
+      "test/space.test.js",
+      "test/exact.test.js"
     ],
     "src/solve.js": [
-      "test/solve.test.js"
+      "test/solve.test.js",
+      "test/exact.test.js"
     ],
     "src/glim.js": [
-      "test/glim.test.js"
+      "test/glim.test.js",
+      "test/exact.test.js"
     ],
     "src/foes.js": [
       "test/foes.test.js",
+      "test/exact.test.js",
       "test/visit.test.js",
       "test/steps.test.js",
       "test/inn.test.js"
     ],
     "src/visit.js": [
       "test/visit.test.js",
+      "test/exact.test.js",
       "test/foes.test.js",
       "test/steps.test.js",
       "test/inn.test.js"
     ],
     "src/steps.js": [
       "test/steps.test.js",
+      "test/exact.test.js",
       "test/inn.test.js"
     ],
     "src/shared/kit.js": [

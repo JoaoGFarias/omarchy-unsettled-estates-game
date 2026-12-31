@@ -1028,7 +1028,7 @@ const sealsFor = kind => Math.ceil(KINDS[kind].health / (HIT * (1 - SPREAD)));
 const lively = foe => foe.mode !== 'served' && foe.mode !== 'still';
 const about = (g, amount) => amount * (1 - SPREAD + chance(g) * SPREAD * 2);
 
-const raise = (house, spec, id) => ({ id, kind: spec.kind, ...middle(house, spec.round[0]), r: KINDS[spec.kind].r, yaw: 0, mode: 'work', left: 0, at: 0, hp: KINDS[spec.kind].health, cool: 0, lost: 0, dx: 0, dz: 0, struck: false, fresh: false });
+const raise = (house, spec, id) => ({ id, kind: spec.kind, ...middle(house, spec.round[0]), r: KINDS[spec.kind].r, yaw: 0, mode: 'work', left: 0, at: 0, hp: KINDS[spec.kind].health, cool: 0, lost: 0, dx: 0, dz: 0, fresh: false });
 const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const turn = (foe, want, most) => { const d = Math.atan2(Math.sin(want - foe.yaw), Math.cos(want - foe.yaw)); foe.yaw += Math.max(-most, Math.min(most, d)); };
 
@@ -1058,18 +1058,18 @@ function live(g, house, foe, dt, out) {
     if (foe.lost > 4) { foe.mode = 'home'; tell('giveUp'); return; }
     const busy = g.foes.filter(f => f.mode === 'warn' || f.mode === 'strike').length;
     if (sees && d < kind.near && !foe.cool && busy < AT_ONCE) {
-      const way = Math.atan2(me.z - foe.z, me.x - foe.x); Object.assign(foe, { mode: 'warn', left: kind.warn, yaw: way, dx: Math.cos(way), dz: Math.sin(way), struck: false, fresh: !!g.act }); tell('warn', { lasts: kind.warn }); return;
+      const way = Math.atan2(me.z - foe.z, me.x - foe.x); Object.assign(foe, { mode: 'warn', left: kind.warn, yaw: way, dx: Math.cos(way), dz: Math.sin(way), fresh: !!g.act }); tell('warn', { lasts: kind.warn }); return;
     }
     if (sees && d < kind.near * 0.85) { turn(foe, Math.atan2(me.z - foe.z, me.x - foe.x), 7 * dt); return; }
     if (sees && clear(house, g.open, foe.x, foe.z, me.x, me.z, true)) go(me.x, me.z, kind.pace); else toCell(cellAt(house, me.x, me.z), kind.pace);
   } else if (foe.mode === 'warn') {
     if (foe.left) return;
     foe.mode = 'strike'; foe.left = kind.strike; tell('strike');
-    if (kind.sweep && d < kind.sweep && sees) { foe.struck = true; hurt(g, about(g, kind.hit), foe, out); }
+    if (kind.sweep && d < kind.sweep && sees) hurt(g, about(g, kind.hit), foe, out);
   } else if (foe.mode === 'strike') {
     if (kind.rush) {
       walk(house, g.open, foe, foe.dx * kind.rush * dt, foe.dz * kind.rush * dt);
-      const reach = foe.r + me.r; if (far(foe, me) < reach + 0.1 && !foe.struck) { foe.struck = true; foe.left = 0; hurt(g, about(g, kind.hit), foe, out); }
+      const reach = foe.r + me.r; if (far(foe, me) < reach + 0.1) { foe.left = 0; hurt(g, about(g, kind.hit), foe, out); }
       apart(g, foe);
     }
     if (!foe.left) { foe.mode = 'rest'; foe.left = kind.rest; }
@@ -1209,12 +1209,12 @@ const nearestFree = (g, house, c) => { const far = i => { const m = middle(house
 // Begins an action. Says 'wall' or 'foe' if there is no room for that step, and then no time passes.
 function act(g, house, name) {
   const { lasts, ahead = 0, side = 0 } = ACTS[name], from = cellAt(house, g.me.x, g.me.z), k = ((square(g.me.yaw) % 4) + 4) % 4, [fx, fz] = [[1, 0], [0, 1], [-1, 0], [0, -1]][k];
-  const to = from + (fx * ahead - fz * side) + (fz * ahead + fx * side) * house.w, moves = !!(ahead || side);
-  if (moves) {
+  const to = from + (fx * ahead - fz * side) + (fz * ahead + fx * side) * house.w;
+  if (to !== from) {
     if (house.solid[to] || house.block[to]) return 'wall';
     const m = middle(house, to); if (g.foes.some(f => lively(f) && Math.hypot(f.x - m.x, f.z - m.z) < f.r + g.me.r + 0.15)) return 'foe';
   }
-  g.act = { name, left: Math.round(lasts / TICK), whole: Math.round(lasts / TICK), from, to, yaw: square(g.me.yaw), moves, struck: false, tried: false };
+  g.act = { name, left: Math.round(lasts / TICK), whole: Math.round(lasts / TICK), from, to, yaw: square(g.me.yaw), struck: false, tried: false };
   for (const foe of g.foes) foe.fresh = false;
   return null;
 }
@@ -1228,9 +1228,9 @@ function follow(g, house) {
   if (waits && !a.struck) { if (out.some(e => e.type === 'warn')) g.act = null; return out; }
   a.left--;
   // A step into a shut door only pushes it: he stays where he was, and the next step goes through.
-  if (a.moves && a.tried && shut(house, g.open, a.to)) { Object.assign(g.me, middle(house, a.from)); if (a.left > 0) return out; }
+  if (a.tried && shut(house, g.open, a.to)) Object.assign(g.me, middle(house, a.from));
   if (a.left > 0) return out;
-  const reached = cellAt(house, g.me.x, g.me.z) === a.to && !(a.moves && a.tried);
+  const reached = cellAt(house, g.me.x, g.me.z) === a.to && !a.tried;
   Object.assign(g.me, middle(house, reached ? a.to : a.from), { yaw: (a.yaw + turn) * QUARTER }); g.act = null;
   return out;
 }

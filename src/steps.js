@@ -20,12 +20,12 @@ const nearestFree = (g, house, c) => { const far = i => { const m = middle(house
 // Begins an action. Says 'wall' or 'foe' if there is no room for that step, and then no time passes.
 export function act(g, house, name) {
   const { lasts, ahead = 0, side = 0 } = ACTS[name], from = cellAt(house, g.me.x, g.me.z), k = ((square(g.me.yaw) % 4) + 4) % 4, [fx, fz] = [[1, 0], [0, 1], [-1, 0], [0, -1]][k];
-  const to = from + (fx * ahead - fz * side) + (fz * ahead + fx * side) * house.w, moves = !!(ahead || side);
-  if (moves) {
+  const to = from + (fx * ahead - fz * side) + (fz * ahead + fx * side) * house.w;
+  if (to !== from) {
     if (house.solid[to] || house.block[to]) return 'wall';
     const m = middle(house, to); if (g.foes.some(f => lively(f) && Math.hypot(f.x - m.x, f.z - m.z) < f.r + g.me.r + 0.15)) return 'foe';
   }
-  g.act = { name, left: Math.round(lasts / TICK), whole: Math.round(lasts / TICK), from, to, yaw: square(g.me.yaw), moves, struck: false, tried: false };
+  g.act = { name, left: Math.round(lasts / TICK), whole: Math.round(lasts / TICK), from, to, yaw: square(g.me.yaw), struck: false, tried: false };
   for (const foe of g.foes) foe.fresh = false;
   return null;
 }
@@ -39,9 +39,9 @@ export function follow(g, house) {
   if (waits && !a.struck) { if (out.some(e => e.type === 'warn')) g.act = null; return out; }
   a.left--;
   // A step into a shut door only pushes it: he stays where he was, and the next step goes through.
-  if (a.moves && a.tried && shut(house, g.open, a.to)) { Object.assign(g.me, middle(house, a.from)); if (a.left > 0) return out; }
+  if (a.tried && shut(house, g.open, a.to)) Object.assign(g.me, middle(house, a.from));
   if (a.left > 0) return out;
-  const reached = cellAt(house, g.me.x, g.me.z) === a.to && !(a.moves && a.tried);
+  const reached = cellAt(house, g.me.x, g.me.z) === a.to && !a.tried;
   Object.assign(g.me, middle(house, reached ? a.to : a.from), { yaw: (a.yaw + turn) * QUARTER }); g.act = null;
   return out;
 }

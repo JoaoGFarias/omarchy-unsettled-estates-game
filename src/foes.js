@@ -17,7 +17,7 @@ export const sealsFor = kind => Math.ceil(KINDS[kind].health / (HIT * (1 - SPREA
 export const lively = foe => foe.mode !== 'served' && foe.mode !== 'still';
 export const about = (g, amount) => amount * (1 - SPREAD + chance(g) * SPREAD * 2);
 
-export const raise = (house, spec, id) => ({ id, kind: spec.kind, ...middle(house, spec.round[0]), r: KINDS[spec.kind].r, yaw: 0, mode: 'work', left: 0, at: 0, hp: KINDS[spec.kind].health, cool: 0, lost: 0, dx: 0, dz: 0, struck: false, fresh: false });
+export const raise = (house, spec, id) => ({ id, kind: spec.kind, ...middle(house, spec.round[0]), r: KINDS[spec.kind].r, yaw: 0, mode: 'work', left: 0, at: 0, hp: KINDS[spec.kind].health, cool: 0, lost: 0, dx: 0, dz: 0, fresh: false });
 const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const turn = (foe, want, most) => { const d = Math.atan2(Math.sin(want - foe.yaw), Math.cos(want - foe.yaw)); foe.yaw += Math.max(-most, Math.min(most, d)); };
 
@@ -47,18 +47,18 @@ export function live(g, house, foe, dt, out) {
     if (foe.lost > 4) { foe.mode = 'home'; tell('giveUp'); return; }
     const busy = g.foes.filter(f => f.mode === 'warn' || f.mode === 'strike').length;
     if (sees && d < kind.near && !foe.cool && busy < AT_ONCE) {
-      const way = Math.atan2(me.z - foe.z, me.x - foe.x); Object.assign(foe, { mode: 'warn', left: kind.warn, yaw: way, dx: Math.cos(way), dz: Math.sin(way), struck: false, fresh: !!g.act }); tell('warn', { lasts: kind.warn }); return;
+      const way = Math.atan2(me.z - foe.z, me.x - foe.x); Object.assign(foe, { mode: 'warn', left: kind.warn, yaw: way, dx: Math.cos(way), dz: Math.sin(way), fresh: !!g.act }); tell('warn', { lasts: kind.warn }); return;
     }
     if (sees && d < kind.near * 0.85) { turn(foe, Math.atan2(me.z - foe.z, me.x - foe.x), 7 * dt); return; }
     if (sees && clear(house, g.open, foe.x, foe.z, me.x, me.z, true)) go(me.x, me.z, kind.pace); else toCell(cellAt(house, me.x, me.z), kind.pace);
   } else if (foe.mode === 'warn') {
     if (foe.left) return;
     foe.mode = 'strike'; foe.left = kind.strike; tell('strike');
-    if (kind.sweep && d < kind.sweep && sees) { foe.struck = true; hurt(g, about(g, kind.hit), foe, out); }
+    if (kind.sweep && d < kind.sweep && sees) hurt(g, about(g, kind.hit), foe, out);
   } else if (foe.mode === 'strike') {
     if (kind.rush) {
       walk(house, g.open, foe, foe.dx * kind.rush * dt, foe.dz * kind.rush * dt);
-      const reach = foe.r + me.r; if (far(foe, me) < reach + 0.1 && !foe.struck) { foe.struck = true; foe.left = 0; hurt(g, about(g, kind.hit), foe, out); }
+      const reach = foe.r + me.r; if (far(foe, me) < reach + 0.1) { foe.left = 0; hurt(g, about(g, kind.hit), foe, out); }
       apart(g, foe);
     }
     if (!foe.left) { foe.mode = 'rest'; foe.left = kind.rest; }
