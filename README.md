@@ -5,9 +5,11 @@ A first-person fantasy game for [Omarchy](https://omarchy.org) Game Vibes: go do
 ![A stool and a coat stand raise themselves in the taproom](screenshot.png)
 
 - When somebody dies with a matter unsettled, their house sinks. The lamps keep burning, and the furniture goes on with its work and lets nobody near.
-- The first estate, the Clockless Inn: nine rooms made by hand, fifteen notes, two ways to end it. More estates are planned.
+- Four houses made by hand: an inn that never closed, a house that two brothers cut in half, a house full of other people's things, and one that you know better than you would like. Each ends with a choice, and the last looks back at what you chose.
 - Two ways to move on the same rules: flowing, or step by step, where the house waits for you.
 - A visit is saved as you go. The title offers to go on or to start the house again.
+
+The [story](docs/STORY.md) and the [walkthrough](docs/WALKTHROUGH.md) give everything away. [TECHNICAL.md](docs/TECHNICAL.md) says how it is built, and how to make a house of your own.
 
 ## Install
 
@@ -26,6 +28,7 @@ Not published yet, so there is nothing to install from. To try it, put this fold
 | X | Wait a moment, step by step |
 | J | Read your notes again |
 | I | Read out where things stand |
+| 1 to 4 | Choose a house, on the title |
 | N | Start the house again, on the title |
 | O | Options, when paused or on the title |
 | Esc or P | Pause, resume, or go back to the list |
@@ -62,7 +65,7 @@ Change the parts in `src/`, then run `npm run build` to put them together into `
 - `npm test` runs the unit tests and checks that `index.html` is up to date.
 - `npm run coverage` holds the rules to 100% coverage, and `npm run mutation` changes them in small ways to see whether the tests notice. The numbers that describe the foes, and the house's own data, are left out of the second.
 - All texts are in `src/words.js` and `src/shared/words.js`, one block for each language.
-- `npm run browser` plays the whole house in a headless browser, in both ways to move.
+- `npm run browser` plays the houses in a headless browser, in both ways to move.
 
 ## Notes
 
