@@ -34,6 +34,7 @@
   .row { display: flex; gap: 10px; justify-content: center; margin: 13px 0; } .row .on { border-color: var(--accent); outline: 2px solid var(--accent); }
   [hidden] { display: none !important; }
   .screen h1 { font-family: Georgia, "Noto Serif", serif; font-weight: 600; } .screen h1:lang(zh) { font-family: "Noto Serif CJK SC", "Noto Sans CJK SC", serif; } .screen > div { border-radius: 2px !important; }
+  #houses { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } #houses[hidden] { display: none; } #houses button { font-size: 14px; } #after p { margin: 5px 0; font-size: 15px; }
   #title { background: none; place-items: center start; padding-left: 5vw; } #title > div { margin: auto 0; max-width: min(92vw, 560px); text-align: left; } #title h1 { margin-bottom: 6px; font-size: 52px; line-height: 1.05; letter-spacing: 1px; } #title p { margin: 7px 0; } #title .row { margin: 9px 0; justify-content: flex-start; } #title button.plain { padding-left: 0; } #estate { font: italic 21px Georgia, serif; } #way-says { min-height: 1.3em; font-size: 15px !important; }
   #over > div { max-width: min(92vw, 640px); } #over-detail { font: 19px/1.5 Georgia, "Noto Serif", serif; } #ticket { margin: 10px auto; border-spacing: 22px 3px; font-size: 16px; text-align: left; } #over-best, #score, #best { display: none; }
   @media (max-height: 420px) { #title h1 { font-size: 30px !important; } #hud, #life, #captions { font-size: 12px; } #life b { font-size: 18px; } #captions { bottom: 72px; } #tip { font-size: 14px; } #room { font-size: 22px; } #herald { font-size: 15px !important; } #steppad { grid-template-columns: repeat(3, 36px); gap: 3px; } #steppad button { height: 32px; font-size: 15px; } #note > div { font-size: 15px; padding: 14px 24px 10px; margin-top: 2vh; } #ticket { font-size: 12px; margin: 2px auto; border-spacing: 14px 0; } #over-detail { font-size: 14px; } #estate { font-size: 15px; } #way-says { font-size: 12px !important; } }
@@ -58,7 +59,8 @@
 <div id="title" class="screen show"><div>
   <h1 data-say="title"></h1>
   <p data-say="goal"></p>
-  <p id="estate" data-say="estate"></p>
+  <p id="estate"></p>
+  <div class="row" id="houses" role="group" hidden></div>
   <div class="row" id="ways" role="group"></div>
   <p id="way-says" class="dim"></p>
   <p><button id="begin" class="plain" data-say="begin"></button><button id="resume" class="plain" data-say="goOn" hidden></button></p>
@@ -76,6 +78,7 @@
 <div id="over" class="screen"><div>
   <h1 id="over-title"></h1>
   <p id="over-detail"></p>
+  <div id="after"></div>
   <table id="ticket"></table>
   <p id="over-best" class="key"></p>
   <button id="again" class="plain" data-say="again"></button>
@@ -142,6 +145,10 @@ const PAD = { 1: 'x', 2: 'e', 3: 't', 4: 'a', 5: 'd', 6: 'j', 7: 'Space', 8: 'i'
 // @include steps.js
 // @include bundle.js
 // @include houses/clockless.js
+// @include houses/halved.js
+// @include houses/borrowed.js
+// @include houses/own.js
+// @include casebook.js
 // @include shared/effects.js
 // @include ink.js
 // @include props.js

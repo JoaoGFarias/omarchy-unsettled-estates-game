@@ -1,11 +1,13 @@
 // ---- Playing: input, the view, screens, and showing what the rules say happened ------------------------------------------------
 for (const [key, value] of Object.entries({ way: 'flow', turnBy: 1, mouse: 1, captions: true })) comfort[key] ??= value;
 let visit = null, made = null, half = false, spin = 0, asked = null, heldFor = 0, open_ = null, day = 0, dayGoal = 0, falling = 0, quiet = 0, shownHurt = 0, wasState = 'title', stride = 0, choosing = 0, spinRate = 0, aimAt = null;
-const look = { x: 0, z: 0, yaw: 0, pitch: 0, high: 1.62 }, before = { x: 0, z: 0, yaw: 0, foes: [] }, mouse = { on: false, letGo: false, drag: null }, ease = { ahead: 0, side: 0 }, wants = { use: false, strike: false }, splashes = [], EYE = 1.62, CLUES = CLOCKLESS.things.filter(t => t.tells && !t.exit).length, SEALS = CLOCKLESS.foes.length;
-const pausesAway = () => true, damp_ = (a, b, rate, dt) => a + (b - a) * (1 - Math.exp(-rate * dt)), stepping = () => comfort.way === 'steps', bestKey = () => 'notes-clockless';
+const look = { x: 0, z: 0, yaw: 0, pitch: 0, high: 1.62 }, before = { x: 0, z: 0, yaw: 0, foes: [] }, mouse = { on: false, letGo: false, drag: null }, ease = { ahead: 0, side: 0 }, wants = { use: false, strike: false }, splashes = [], EYE = 1.62, HOUSES = [CLOCKLESS, HALVED, BORROWED, OWN], clues = () => house.plan.things.filter(t => t.tells && !t.exit).length;
+const pausesAway = () => true, damp_ = (a, b, rate, dt) => a + (b - a) * (1 - Math.exp(-rate * dt)), stepping = () => comfort.way === 'steps', bestKey = () => `notes-${chosen}`;
+// The casebook: which houses are settled, and how, and the one to enter next.
+let book = FIXED_SEED ? {} : settledIn(saved.get('book', null), HOUSES), chosen = houseFor(launchParam('house') ?? (FIXED_SEED ? null : saved.get('house', null)), launchParam('house') ? Object.fromEntries(HOUSES.map(h => [h.id, 1])) : book, HOUSES).id;
 
 function build() {
-  made = readPlan(CLOCKLESS); buildPaper(); raiseHouse(made); buildCrew(); buildHands(); buildAir();
+  buildPaper(); moveTo(chosen); buildCrew(); buildHands(); buildAir();
   for (const [i, name] of ['flow', 'steps'].entries()) { const b = document.createElement('button'); b.textContent = say(['flowing', 'steps'][i]); b.onclick = () => chooseWay(name); $('ways').append(b); } $('ways').setAttribute('aria-label', say('wayLabel')); chooseWay(comfort.way);
   for (const [name, text, sign] of STEPPAD) { const b = document.createElement('button'); b.id = `pad-${name}`; b.textContent = sign; b.setAttribute('aria-label', say(text)); b.title = say(text); b.onclick = () => { asked = name; }; $('steppad').append(b); }
   $('note-close').onclick = () => closeNote(); $('anew').onclick = anew; offer();
@@ -16,18 +18,28 @@ function chooseWay(name) {
   put_('way-says', say(name === 'steps' ? 'stepsSays' : 'flowingSays')); document.body.classList.toggle('stepwise', name === 'steps');
   if (visit) { if (name === 'steps') { align(visit, house); spin = 0; letGo(); } visit.act = null; asked = null; }
 }
+// Another house in place of this one. A visit in it is taken up again when it is entered.
+function moveTo(id) {
+  chosen = id; if (made?.plan.id === id) return; made = readPlan(HOUSES.find(h => h.id === id)); raiseHouse(made); if (!visit) return;
+  visit = enter(made, 1); day = dayGoal = 0; splashes.length = 0; relight(visit.open, false); dress(false); buildCrew(); remember(true); hudText = '';
+}
+function choose(id) { if (state !== 'title') return; moveTo(id); if (!FIXED_SEED) saved.set('house', id); offer(); tell(say(house.plan.says.estate)); }
 function resized() { fitPixels(); fitSheet(); eye.fov = 2 * Math.atan(Math.tan(47 * Math.PI / 180) / Math.max(1.25, eye.aspect)) * 180 / Math.PI; eye.updateProjectionMatrix(); }
 function reset() {
-  const old = fresh ? null : kept(); fresh = false; visit = old ?? enter(made, FIXED_SEED ? _seed : Date.now()); keptAt = 0; spin = 0; asked = null; falling = 0; day = dayGoal = visit.settled ? 1 : 0; score = 0; look.pitch = 0; splashes.length = 0; Object.assign(ease, { ahead: 0, side: 0 }); captions.length = 0; hands.blow = 0;
+  moveTo(chosen); const old = fresh ? null : kept(); fresh = false; visit = old ?? enter(made, FIXED_SEED ? _seed : Date.now()); keptAt = 0; spin = 0; asked = null; falling = 0; day = dayGoal = visit.settled ? 1 : 0; score = 0; look.pitch = 0; splashes.length = 0; Object.assign(ease, { ahead: 0, side: 0 }); captions.length = 0; hands.blow = 0;
   relight(visit.open, !!visit.settled); dress(!!visit.settled); for (const [id, mesh] of Object.entries(built.loose)) mesh.visible = !visit.read.includes(id) || !house.things.find(t => t.id === id).gives; buildCrew(); remember(true); if (stepping()) align(visit, house); closeNote(true); hudNow();
 }
 // The visit is kept every few seconds, when something happens, and when the window goes. A finished one is not.
 let fresh = false, keptAt = 0;
-const kept = () => FIXED_SEED ? null : unbundle(saved.get('visit', null), made), keepVisit = () => { keptAt = performance.now(); if (!FIXED_SEED && visit && !['title', 'over', 'won'].includes(state) && !visit.left) saved.set('visit', bundle(visit, house)); };
+const visitKey = () => chosen === 'clockless' ? 'visit' : `visit-${chosen}`;
+const kept = () => FIXED_SEED ? null : unbundle(saved.get(visitKey(), null), made), keepVisit = () => { keptAt = performance.now(); if (!FIXED_SEED && visit && !['title', 'over', 'won'].includes(state) && !visit.left) saved.set(visitKey(), bundle(visit, house)); };
 addEventListener('pagehide', keepVisit); document.addEventListener('visibilitychange', () => { if (document.hidden) keepVisit(); });
-function offer() { const waits = !!kept(); $('resume').hidden = $('anew-line').hidden = !waits; $('begin').hidden = waits; }
+function offer() { const waits = !!kept(); $('resume').hidden = $('anew-line').hidden = !waits; $('begin').hidden = waits;
+  const open = openIn(book, HOUSES), name = h => h.id in book ? say('houseDone', { house: say(h.says.estate) }) : say(h.says.estate); $('estate').hidden = open.length > 1; $('estate').textContent = name(open[0]); $('houses').hidden = open.length < 2; $('houses').setAttribute('aria-label', say('houses'));
+  $('houses').replaceChildren(...(open.length < 2 ? [] : open).map(h => { const b = document.createElement('button'); b.textContent = name(h); b.classList.toggle('on', h.id === chosen); b.setAttribute('aria-pressed', h.id === chosen); b.onclick = () => { choose(h.id); $('houses').children[HOUSES.indexOf(h)].focus(); }; return b; }));
+}
 function anew() { fresh = true; startRound(); }
-const screenInput = key => { if (state !== 'title' || $('anew-line').hidden || key !== 'n' && key !== 'KeyN') return false; anew(); return true; };
+const screenInput = key => { const nth = state === 'title' ? openIn(book, HOUSES)[[1, 2, 3, 4].findIndex(n => key === String(n) || key === `Digit${n}`)] : null; if (nth) { choose(nth.id); return true; } if (state !== 'title' || $('anew-line').hidden || key !== 'n' && key !== 'KeyN') return false; anew(); return true; };
 const dress = done => { for (const m of built.before) m.visible = !done; for (const m of built.after) m.visible = done; };
 function remember(all = false) { const { me } = visit; if (all) { look.x = me.x; look.z = me.z; } before.x = me.x; before.z = me.z; before.yaw = me.yaw; visit.foes.forEach((f, i) => { const b = before.foes[i] ??= {}; b.x = f.x; b.z = f.z; b.yaw = f.yaw; }); }
 
@@ -111,28 +123,31 @@ function react(e) {
   else if (e.type === 'fall') { falling = 0.001; noise_('fall'); }
   else if (e.type === 'door') { noise_('door', e); }
   else if (e.type === 'opened') relight(visit.open, !!visit.settled);
-  else if (e.type === 'locked' || e.type === 'bolted') { noise_('locked', e); const text = e.type === 'bolted' ? say('boltedSays') : say('lockedCellar'); herald(text, 2.4); urge(text); }
+  else if (e.type === 'locked' || e.type === 'bolted') { noise_('locked', e); const text = e.type === 'bolted' ? say('boltedSays') : say(house.plan.says.locked[e.needs]); herald(text, 2.4); urge(text); }
   else if (e.type === 'room') { const name = say(house.plan.rooms[e.room].name); $('room').textContent = name; $('room').className = 'show'; clearTimeout(react.timer); react.timer = setTimeout(() => { $('room').className = ''; }, 2600); tell(name); }
   else if (e.type === 'read') {
     noise_('read'); if (e.first && e.clue) noise_('note'); if (e.gives.length) noise_('found'); if (built.loose[e.id] && e.gives.length) built.loose[e.id].visible = false; score = visit.read.filter(id => id !== 'stairs').length;
     openNote(nameOf(e.id), [say(e.tells)], { found: e.gives.length ? say('found', { what: listed(e.gives.map(what => say(what)), LANG) }) : null });
   } else if (e.type === 'heal') { noise_('heal'); herald(say('healed')); }
   else if (e.type === 'nothing') { quiet = 0.2; noise_('bump'); urge(say('nothing')); }
-  else if (e.type === 'decide') openNote(nameOf(house.plan.settle.at), [say('decide')], { ways: [...e.ways.map(way => [way, () => rest(way)]), ['notYet', () => closeNote()]] });
+  else if (e.type === 'decide') openNote(nameOf(house.plan.settle.at), [say(house.plan.says.decide)], { ways: [...e.ways.map(way => [way, () => rest(way)]), ['notYet', () => closeNote()]] });
   else if (e.type === 'leave') finish();
 }
 // The bell. The house lets go: the lamps burn low, day comes in at the windows, and the colours come back everywhere.
 function rest(way) {
   closeNote(true); settle(visit, house, way); keepVisit();
-  openNote(say('letter'), [say(`${way}Says`)], { then: { act() { noise_('bell'); dayGoal = 1; relight(visit.open, true); herald(say('bellRung'), 4); keepVisit(); tell(say('goOut')); } } });
+  openNote(say(house.plan.says.paper), [say(`${way}Says`)], { then: { act() { noise_(house.plan.says.sound); dayGoal = 1; relight(visit.open, true); herald(say(house.plan.says.rung), 4); keepVisit(); tell(say('goOut')); } } });
 }
 function rise() { wake(visit, house); keepVisit(); buildCrew(); remember(true); if (stepping()) align(visit, house); noise_('wake'); openNote(say('doorstep'), [say('fell')], { then: { key: 'getUp', act() { falling = 0; } } }); }
 function finish() {
-  saved.remove('visit'); offer();
-  const read = visit.read.filter(id => id !== 'stairs').length, rows = [['rNotes', say('ofAll', { n: read, all: CLUES })], ['rServed', say('ofAll', { n: visit.foes.filter(f => f.mode === 'served').length, all: SEALS })], ['rFalls', say('times', { n: visit.falls })], ['rTime', `${Math.floor(visit.t / 60)}:${String(Math.floor(visit.t % 60)).padStart(2, '0')}`]];
-  $('ticket').replaceChildren(...rows.map(([key, value]) => { const row = document.createElement('tr'); for (const text of [say(key), value]) { const cell = document.createElement('td'); cell.textContent = text; row.append(cell); } return row; })); letGo(); endRound(true, { title: say('settledTitle'), detail: say('settledSays') });
+  const { id, says, settle: { ways } } = house.plan; if (!FIXED_SEED) saved.remove(visitKey()); if (ways.includes(visit.settled)) book = settledIn({ ...book, [id]: visit.settled }, HOUSES);
+  const read = visit.read.filter(id => id !== 'stairs').length, rows = [['rNotes', say('ofAll', { n: read, all: clues() })], ['rServed', say('ofAll', { n: visit.foes.filter(f => f.mode === 'served').length, all: house.foes.length })], ['rFalls', say('times', { n: visit.falls })], ['rTime', `${Math.floor(visit.t / 60)}:${String(Math.floor(visit.t % 60)).padStart(2, '0')}`]];
+  $('ticket').replaceChildren(...rows.map(([key, value]) => { const row = document.createElement('tr'); for (const text of [say(key), value]) { const cell = document.createElement('td'); cell.textContent = text; row.append(cell); } return row; })); letGo(); endRound(true, { title: say(says.title ?? 'settledTitle'), detail: say(says.done) });
+  // The last house looks back at the others: what became of each, by what was decided there.
+  const past = id === HOUSES.at(-1).id ? HOUSES.filter(h => h.id !== id && h.id in book).map(h => say(`end${book[h.id]}`)) : []; $('after').replaceChildren(...past.map(text => { const p = document.createElement('p'); p.textContent = text; return p; })); if (past.length) tell(sentences(past, LANG));
+  chosen = afterHouse(id, book, HOUSES); if (!FIXED_SEED) { saved.set('book', book); saved.set('house', chosen); } fill($('again'), chosen === id ? 'again' : 'nextHouse'); offer();
 }
-const nextAim = () => visit.settled ? 'aimOut' : ready(visit, house) ? 'aimBell' : visit.read.includes('bell') ? 'aimBack' : 'aimRead';
+const nextAim = () => visit.settled ? 'aimOut' : ready(visit, house) ? house.plan.says.settle : visit.read.includes(house.plan.settle.at) ? house.plan.says.back : 'aimRead';
 function standing() {
   if (open_) return sentences([$('note-title').textContent, ...[...$('note-text').children].map(p => p.textContent)], LANG);
   const a = around(visit, house), item = (what, o) => say('metres', { what, side: say(o.side), n: o.far });
@@ -144,11 +159,10 @@ function gameOptions(row) {
 }
 
 // ---- Every picture --------------------------------------------------------------------------------------------------------------------------
-const TITLE_VIEW = { x: 24.2, z: 25.4, yaw: -0.42, high: 1.5, pitch: 0.03 };
 let hudText = '';
 function hudNow() {
   const { me } = visit, at = !open_ && !falling && state === 'playing' ? target(visit, house) : null, near = visit.foes.some(f => lively(f) && f.mode !== 'work' && Math.hypot(f.x - me.x, f.z - me.z) < 2.6), text = [Math.ceil(me.hp), visit.read.length, visit.has.length, visit.settled, near, at?.thing?.id, at?.door?.id, stepping(), state === 'playing', nextAim()].join();
-  if (text === hudText) return; hudText = text; put_('hp', String(Math.ceil(me.hp))); $('hp-bar').style.width = `${me.hp / HEALTH * 100}%`; put_('notes-n', say('notes', { n: visit.read.filter(id => id !== 'stairs').length, all: CLUES })); const has = visit.settled ? [] : visit.has; put_('has', has.length ? say('carrying', { what: listed(has.map(w => say(w)), LANG) }) : ''); put_('aim', say('wants', { what: say(nextAim()) }));
+  if (text === hudText) return; hudText = text; put_('hp', String(Math.ceil(me.hp))); $('hp-bar').style.width = `${me.hp / HEALTH * 100}%`; put_('notes-n', say('notes', { n: visit.read.filter(id => id !== 'stairs').length, all: clues() })); const has = visit.settled ? [] : visit.has; put_('has', has.length ? say('carrying', { what: listed(has.map(w => say(w)), LANG) }) : ''); put_('aim', say('wants', { what: say(nextAim()) }));
   if (near) fill($('tip'), 'strikeTip'); else if (at?.thing) { if (at.thing.exit && visit.settled) fill($('tip'), 'goUp'); else fill($('tip'), 'look', { what: nameOf(at.thing.id) }); } else if (at?.door) fill($('tip'), 'open'); else put_('tip', '');
 }
 let drawnAt = 0;
@@ -157,6 +171,7 @@ function draw(dt, rest_) {
   if (state !== wasState) { document.body.classList.toggle('playing', playing || still_); if (state === 'paused') { letGo(); keepVisit(); } if (state === 'playing' && wasState === 'title') tell(standing()); wasState = state; }
   if (still_ && now - drawnAt < 0.12) return; const step = still_ ? 0 : dt; drawnAt = now; ink.uTime.value += step; fitSheet();
   const { me } = visit, blend_ = playing ? clamp((half ? 0 : 0.5) + rest_ * 0.5, 0, 1) : 1, mix = (a, b) => a + (b - a) * blend_; let pace = 0;
+  if (titled && made.plan.id !== chosen) moveTo(chosen); const TITLE_VIEW = house.plan.view;
   if (titled) { const slow_ = calm() ? 0 : now; Object.assign(look, { x: TITLE_VIEW.x + Math.sin(slow_ * 0.11) * 0.5, z: TITLE_VIEW.z, yaw: TITLE_VIEW.yaw + Math.sin(slow_ * 0.09) * 0.07, high: TITLE_VIEW.high }); }
   else if (stepping()) { const old = { x: look.x, z: look.z }, k = calm() ? 60 : 17; look.x = damp_(look.x, me.x, k, step); look.z = damp_(look.z, me.z, k, step); look.yaw += Math.atan2(Math.sin(me.yaw - look.yaw), Math.cos(me.yaw - look.yaw)) * (1 - Math.exp(-(calm() ? 60 : 15) * step)); look.pitch = damp_(look.pitch, open_ ? -0.1 : -0.02, 5, step); if (step) pace = Math.hypot(look.x - old.x, look.z - old.z) / step; look.high = EYE; }
   else { look.x = mix(before.x, me.x); look.z = mix(before.z, me.z); look.yaw = mix(before.yaw, me.yaw) + spin; if (playing && !open_) pace = Math.hypot(me.x - before.x, me.z - before.z) / TICK; look.high = EYE; }

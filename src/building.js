@@ -28,9 +28,9 @@ function raiseHouse(made) {
   }
   for (const thing of house.things) {
     const { x, z } = middle(house, thing.cell), at = place_(x, 0, z, 0, { n: 0, e: -Math.PI / 2, s: Math.PI, w: Math.PI / 2 }[thing.face]), set = of(house.room[thing.cell]), draw_ = PROPS[thing.look];
-    const twice = ['patch', 'slate', 'laidTable', 'tallClock', 'wallClocks', 'mantelClocks', 'bed', 'bell', 'window', 'hearth', 'stove', 'armchair'].includes(thing.look);
+    const twice = ['patch', 'slate', 'laidTable', 'tallClock', 'wallClocks', 'mantelClocks', 'bed', 'bell', 'window', 'hearth', 'stove', 'armchair', 'hatHooks'].includes(thing.look);
     for (const [e, done] of twice ? [[set.before, false], [set.after, true]] : [[set.fixed, false]]) { e.from = at; draw_(e, thing, done); e.from = new THREE.Matrix4(); }
-    if (LOOSE[thing.id]) { const e = new Etching(); LOOSE[thing.id](e); const mesh = e.mesh(solid); mesh.applyMatrix4(at); root.add(mesh); built.loose[thing.id] = mesh; }
+    const loose = LOOSE[thing.loose ?? thing.id]; if (loose) { const e = new Etching(); loose(e); const mesh = e.mesh(solid); mesh.applyMatrix4(at); root.add(mesh); built.loose[thing.id] = mesh; }
   }
   for (const lamp of house.lamps) { const { x, z } = middle(house, lamp.cell), [a, b] = lamp.off ?? [0, 0], room = house.room[lamp.cell], e = of(room).fixed; e.from = place_(x + a, 0, z + b); LAMPS[lamp.look](e, lamp, plans[room]); e.from = new THREE.Matrix4(); if (lamp.hue !== 'day') built.flames.push({ x: x + a, y: lamp.high, z: z + b, power: lamp.power, hue: HUES[lamp.hue], fire: lamp.hue === 'fire' }); }
   for (const { fixed, before, after } of Object.values(parts_)) { root.add(fixed.mesh(both)); if (before.at.length) { const m = before.mesh(both); root.add(m); built.before.push(m); } if (after.at.length) { const m = after.mesh(both); m.visible = false; root.add(m); built.after.push(m); } }

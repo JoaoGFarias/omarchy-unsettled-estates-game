@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { solve, unfit } from '../src/solve.js';
 import { faults, readPlan } from '../src/estate.js';
 import { CLOCKLESS } from '../src/houses/clockless.js';
+import { HALVED } from '../src/houses/halved.js';
+import { BORROWED } from '../src/houses/borrowed.js';
+import { OWN } from '../src/houses/own.js';
 import { bare, small } from '../testlib/plans.js';
 
 test('the solver walks a house from the door to the matter and back', () => {
@@ -29,4 +32,7 @@ test('the Clockless Inn can be entered, settled and left, and everything in it c
 test('every walk is counted, to a door too and back to where the matter is settled', () => {
   const { things } = small(), far = [things[0], { id: 'bell', at: [1, 3], tells: 'x' }, ...things.slice(2)], doorsOnly = [things[0], { id: 'bell', at: [2, 1], tells: 'x', gives: ['cup', 'iron'] }];
   assert.deepEqual([far, doorsOnly].map(list => solve(bare({ things: list })).steps), [33, 15]);
+});
+for (const plan of [HALVED, BORROWED, OWN]) test(`the ${plan.id} house can be entered, settled and left, and every key has its words`, () => {
+  assert.deepEqual(faults(plan), []); assert.deepEqual(unfit(readPlan(plan)), []); assert.deepEqual(Object.keys(plan.says.locked).sort(), Object.values(plan.doors).filter(d => d.needs).map(d => d.needs).sort());
 });

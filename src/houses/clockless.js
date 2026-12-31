@@ -3,7 +3,8 @@
 // he would be back before she closed. She took down every clock and never closed. (The rows are laid out so that the
 // ways form a loop: taproom, kitchen, cellar, the room of clocks, and a bolted door back.)
 export const CLOCKLESS = {
-  id: 'clockless', life: { who: 'berta', trade: 'innkeeper', matter: 'promise', manner: 'generous', secret: 'letter' }, mercy: true,
+  id: 'clockless', life: { who: 'berta', trade: 'innkeeper', matter: 'promise', manner: 'generous', secret: 'letter' }, mercy: true, view: { x: 24.2, z: 25.4, yaw: -0.42, high: 1.5, pitch: 0.03 },
+  says: { estate: 'estate', paper: 'letter', decide: 'decide', rung: 'bellRung', done: 'settledSays', sound: 'bell', back: 'aimBack', settle: 'aimBell', locked: { cellarKey: 'lockedCellar' } },
   rows: [
     '#############################',
     '#########ZZZZZZ########BBBBB#',
@@ -60,9 +61,9 @@ export const CLOCKLESS = {
     // The passage, and what is off it
     { id: 'boots', look: 'cabinet', at: [20, 2], face: 'n', block: true, tells: 'tLost' }, { look: 'numbers', at: [21, 8], face: 'e' },
     ...[[20, 5], [20, 13]].map(at => ({ look: 'picture', at, face: 'w' })), { look: 'planter', at: [21, 15], face: 's', block: true },
-    { id: 'guests', look: 'guestBook', at: [27, 10], face: 'e', block: true, tells: 'tGuests' }, { look: 'bed', at: [25, 7], face: 'n', block: true, long: true }, { look: 'nightstand', at: [24, 7], face: 'n', block: true }, { look: 'washstand', at: [23, 10], face: 's', block: true }, { look: 'window', at: [27, 8], face: 'e' },
+    { id: 'guests', look: 'guestBook', at: [27, 10], face: 'e', block: true, tells: 'tGuests' }, { look: 'bed', papers: true, at: [25, 7], face: 'n', block: true, long: true }, { look: 'nightstand', at: [24, 7], face: 'n', block: true }, { look: 'washstand', at: [23, 10], face: 's', block: true }, { look: 'window', at: [27, 8], face: 'e' },
     { id: 'ledger', look: 'desk', at: [25, 13], face: 's', block: true, tells: 'tLedger', clue: true }, { id: 'till', look: 'strongbox', at: [27, 15], face: 'e', block: true, tells: 'tTill', clue: true }, { look: 'shelves', at: [27, 12], face: 'e', block: true }, { look: 'shelves', at: [27, 13], face: 'e', block: true }, { look: 'shelves', at: [24, 15], face: 's', block: true }, { look: 'patch', at: [25, 12], face: 'n' },
-    { id: 'chair', look: 'armchair', at: [25, 2], face: 'n', block: true, tells: 'tChair', after: 'tChairAfter', clue: true }, { look: 'window', at: [25, 1], face: 'n' }, { look: 'bed', at: [27, 2], face: 'e', block: true }, { id: 'key', look: 'keyHook', at: [27, 4], face: 'e', tells: 'tKey', gives: ['cellarKey'] }, { look: 'wardrobe', at: [23, 1], face: 'n', block: true }, { look: 'patch', at: [24, 5], face: 's' },
+    { id: 'chair', look: 'armchair', at: [25, 2], face: 'n', block: true, tells: 'tChair', after: 'tChairAfter', clue: true }, { look: 'window', at: [25, 1], face: 'n' }, { look: 'bed', slept: true, at: [27, 2], face: 'e', block: true }, { id: 'key', look: 'keyHook', at: [27, 4], face: 'e', tells: 'tKey', gives: ['cellarKey'] }, { look: 'wardrobe', at: [23, 1], face: 'n', block: true }, { look: 'patch', at: [24, 5], face: 's' },
   ],
   foes: [
     { kind: 'stool', at: [20, 5], round: [[21, 11]] }, { kind: 'coat', at: [26, 4], round: [[24, 2]] }, { kind: 'coat', at: [6, 10], round: [[2, 12], [6, 12]] },

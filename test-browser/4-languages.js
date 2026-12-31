@@ -6,6 +6,7 @@ async () => { const wait = ms => new Promise(r => setTimeout(r, ms)); for (let i
   if (now && lang !== (now === 'zh' ? 'zh-CN' : now)) errs.push(`speaks ${lang}, not ${now}`);
 
   // The play screen first: what lies along its edges must be inside the window. Then T.end() ends the round, so that the end screen has its words.
+  T.book = { clockless: 'readOut', halved: 'askedFirst', borrowed: 'readList', own: 'putRight' };
   T.show('playing'); await wait(150);
   for (const e of document.querySelectorAll('#hud > span, #tip, #panel button')) { const r = e.getBoundingClientRect(); if (r.width && (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || e.scrollWidth > e.clientWidth + 2)) errs.push(`playing: "${short(e)}" is cut off`); }
   T.show('playing'); T.end(); await wait(30); if (!$('over-title').textContent || !$('over-detail').textContent) errs.push('the end screen says nothing');
