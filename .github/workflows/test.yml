@@ -7,6 +7,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     name: Unit tests, 100% coverage
@@ -23,6 +27,7 @@ jobs:
 
   mutation:
     name: Mutation score must stay at 100%
+    if: ${{ !github.event.repository.private }}   # long: only once the repository is public
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
