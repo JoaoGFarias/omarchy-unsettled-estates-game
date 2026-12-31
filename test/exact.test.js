@@ -5,7 +5,7 @@ import { FINE, REACH, lightMap } from '../src/glim.js';
 import { KINDS, live } from '../src/foes.js';
 import { chance } from '../src/chance.js';
 import { ACTS, act, align, follow } from '../src/steps.js';
-import { beside, readPlan } from '../src/estate.js';
+import { beside, faults, readPlan } from '../src/estate.js';
 import { clear, downhill, flood, walk } from '../src/space.js';
 import { solve } from '../src/solve.js';
 import { TICK, around, enter, ready, target, tick } from '../src/visit.js';
@@ -86,3 +86,8 @@ test('what is served or far off is not named, and a door is as far as it is', ()
   const rows = ['#'.repeat(20), `#${'A'.repeat(18)}#`, '#'.repeat(20)], long = readPlan(small({ rows, doors: {}, start: [1, 1], things: [{ id: 'n', at: [6, 1], tells: 'x' }, { id: 'f', at: [9, 1], tells: 'x' }] })); assert.deepEqual(around(enter(long, 1), long).things.map(t => [t.what, t.far]), [['n', 10]]);
 });
 test('the way out is told in every direction', () => { const house = hall(), g = enter(house, 1); for (const [x, z, side] of [[17, 11, 'behind'], [5, 11, 'ahead'], [11, 17, 'left'], [11, 5, 'right']]) { Object.assign(g.me, { x, z, yaw: 0 }); assert.deepEqual(around(g, house).out, { steps: 3, side }); } });
+test('only the bell asks for the decision', () => { const house = bare(), use = (x, z) => { const g = enter(house, 1); g.has.push('cup'); Object.assign(g.me, { x, z, yaw: -HALF }); return tick(g, house, { use: true }).map(e => e.type).filter(t => ['read', 'decide'].includes(t)); }; assert.deepEqual([use(3, 3), use(5, 3)], [['read'], ['decide']]); });
+test('a blow lands on whoever is nearest, whoever comes first in the list', () => { for (const order of [[12.5, 12.1], [12.1, 12.5]]) { const { house, g } = steady([{ kind: 'coat', at: [6, 5] }, { kind: 'coat', at: [7, 5] }]), full = KINDS.coat.health; g.foes.forEach((f, i) => Object.assign(f, { x: order[i], z: 11 + (order[i] > 12.2 ? 0.45 : -0.45), mode: 'rest', left: 99 })); g.me.yaw = 0; for (let i = 0; i < 40; i++) tick(g, house, { strike: i === 0 }); const hit = g.foes.filter(f => f.hp < full); assert.deepEqual(hit.map(f => f.x), [12.1]); } });
+test('a sweep hits once, also when they touch', () => { const s = meet('coat', { x: 10.25, z: 11, mode: 'warn', left: 0.01 }); assert.equal(s.live(40).filter(e => e.type === 'hurt').length, 1); });
+test('a door in the other kind of wall is as far as its nearer side', () => { const house = bare({ rows: ['#####', '#AAA#', '##1##', '#BBB#', '#####'], doors: { 1: { kind: 'plain' } }, start: [1, 1], things: [{ id: 'out', at: [1, 1], face: 'n', tells: 'x', exit: true }] }), g = enter(house, 1); for (const z of [3, 7]) { Object.assign(g.me, { x: 5, z, yaw: 0 }); assert.deepEqual(around(g, house).doors.map(d => [d.far, d.side]), [[1, z < 5 ? 'right' : 'left']]); } });
+test('a door with a room on one side only is a fault', () => { for (const [x, y] of [[1, 2], [3, 2], [2, 1], [2, 3]]) { const rows = ['#####', '#####', '##1##', '#####', '#####'].map((r, j) => j === y ? r.slice(0, x) + 'A' + r.slice(x + 1) : r); assert.ok(faults(small({ rows, doors: { 1: { kind: 'plain' } }, start: [x, y], things: [] })).some(f => f.includes('between two rooms')), `${x},${y}`); } });
