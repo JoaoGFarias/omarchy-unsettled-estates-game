@@ -30,8 +30,12 @@ async () => {
   key('e', 'KeyE');
   out.reads = await until(() => T.note && $('note').classList.contains('show'));
   await wait(350);
-  key('e', 'KeyE');
-  out.shuts = await until(() => !T.note);
+  // A note takes no key in its first quarter of a second of the game's own time, which goes slower than ours on a slow computer.
+  for (let n = 0; n < 8 && T.note; n++) {
+    key('e', 'KeyE');
+    await until(() => !T.note, 15);
+  }
+  out.shuts = !T.note;
   key('Escape', 'Escape');
   out.paused = await until(() => T.state === 'paused');
   const { t } = T.g;
