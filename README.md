@@ -1,56 +1,69 @@
 # Unsettled Estates
 
-When somebody dies with a matter unsettled, their house sinks into the ground. The lamps keep burning down there, and the furniture goes on with its work and lets nobody near. Ivo goes down with a lantern, a seal and a writ: he finds out whose house it was, puts right what was left open, and the house comes up again.
-
-This is the first estate, the Clockless Inn: nine rooms, made by hand. It takes about ten minutes.
+A first-person fantasy game for [Omarchy](https://omarchy.org) Game Vibes: go down into sunken houses, find out what their owners left unsettled, and settle it.
 
 ![A stool and a coat stand raise themselves in the taproom](screenshot.png)
 
+- When somebody dies with a matter unsettled, their house sinks. The lamps keep burning, and the furniture goes on with its work and lets nobody near.
+- The first estate, the Clockless Inn: nine rooms made by hand, fifteen notes, two ways to end it. More estates are planned.
+- Two ways to move on the same rules: flowing, or step by step, where the house waits for you.
+- A visit is saved as you go. The title offers to go on or to start the house again.
+
+## Install
+
+Not published yet, so there is nothing to install from. To try it, put this folder beside your other Game Vibes games, where `three.min.js` lies one folder up, and open `index.html`.
+
 ## Play
 
-Look at things and read them. What the house holds tells you whose it was and what is still open. Put a wax seal on furniture that comes for you: three for a stool, four for a coat stand, and it is only furniture again. If you fall, you wake on the doorstep and keep what you found.
+| Key | What it does |
+| --- | --- |
+| W A S D | Walk and step aside |
+| Left, Right | Turn |
+| Mouse | Look round after a click in the picture, or drag |
+| Space or left click | Put a seal on furniture that attacks |
+| E or right click | Look at something, open a door |
+| T | Flowing or step by step |
+| X | Wait a moment, step by step |
+| J | Read your notes again |
+| I | Read out where things stand |
+| N | Start the house again, on the title |
+| O | Options, when paused or on the title |
+| Esc or P | Pause, resume, or go back to the list |
+| M | Sound on or off |
 
-There are two ways to move, and `T` changes between them at any time. Both run on the same rules.
+With a gamepad, the left stick walks and the right one looks. A or the right trigger puts a seal, X looks, B waits, Y changes the way to move, the left trigger opens the notes, Back reads out, Start pauses. On the title, pause, end and options screens the stick or the cross goes from button to button, A presses and B goes back.
 
-- **Flowing**: walk and turn freely.
-- **Step by step**: one square, a quarter turn or one action at a time. The house waits for you.
+Step by step, buttons on the screen do everything with the mouse alone.
 
-| Key | |
-|---|---|
-| `W` `A` `S` `D` | walk |
-| `←` `→`, mouse | turn; click the picture to look with the mouse, or drag |
-| `Space`, left click | put a seal |
-| `E`, right click | look at something, open a door |
-| `X` | wait (step by step) |
-| `J` | what you have read |
-| `T` | change the way to move |
-| `I` | say where you stand |
-| `O` `M` `Esc` | options, sound, pause |
+One HTML file drawn with three.js, with nothing to download. It follows your Omarchy theme.
 
-A gamepad works too: the left stick walks, the right one looks, `A` or the right trigger puts a seal, `X` looks, `B` waits, `Y` changes the way to move.
+## Rules
 
-A stool rushes straight ahead: step aside. A coat stand sweeps all round itself: step back. Both raise themselves first.
+- Three seals make a stool plain furniture again, four a coat stand.
+- Both raise themselves before they strike. A stool rushes straight ahead: step aside. A coat stand sweeps all round: step back.
+- If you fall, you wake on the doorstep, with everything you found. Furniture you have sealed stays sealed.
+- Once the matter is settled, leave by the stairs.
 
 ## For everyone
 
-English, Portuguese, Spanish, French, German and Simplified Chinese; no native speaker has checked the texts yet. Everything heard is also shown as a caption with its direction, and `I` says in words what is near. Step by step, nothing needs speed. Calmer pictures stop the swaying and flickering. Colours follow the desktop's theme.
-
-A visit is not saved: closing the game starts the house again.
+- English, Portuguese, Spanish, French, German and Chinese (Simplified). It follows your system, or choose in the options. The translations were made by an AI and no native speaker has checked them yet, so corrections are welcome.
+- Playable by keyboard alone or with a gamepad. Step by step, nothing needs speed.
+- Sounds that matter are also shown as captions with their direction. I says what is near, how far and on which side. This has been checked only by automated tests so far; [ACCESSIBILITY-AUDIT.md](ACCESSIBILITY-AUDIT.md) lists what a person should try.
+- Options (O) for less movement and no glow. Less movement is the default if your system asks for it. Text colours are adjusted where a theme would make them hard to read.
+- If something goes wrong, the options have a log to look at or save. It stays on your computer, and leaves out file paths.
 
 ## Working on it
 
-`src/` holds the parts, `npm run build` puts them into `index.html`. The rules don't know about the page:
+Change the parts in `src/`, then run `npm run build` to put them together into `index.html`. There is nothing to install.
 
-| File | |
-|---|---|
-| `src/houses/clockless.js` | the house as a plan: rooms, doors, things, what they tell, who is in it |
-| `src/estate.js` | reads a plan, and says what is wrong with one (`faults`) |
-| `src/solve.js` | proves that a house can be entered, settled and left, with every key needed (`unfit`) |
-| `src/space.js`, `src/glim.js` | walls, sight, the way; how lamp light spreads |
-| `src/visit.js`, `src/foes.js`, `src/steps.js` | the visit, 60 times a second; the household; step by step |
-| `src/ink.js`, `src/props.js`, `src/building.js`, `src/crew.js` | drawing |
-| `src/play.js`, `src/sound.js`, `src/words.js` | input and screens, sound, all texts |
+- A house is a plan, like `src/houses/clockless.js`. `faults` in `src/estate.js` says what is wrong with one, and `unfit` in `src/solve.js` proves that it can be entered, settled and left.
+- `npm test` runs the unit tests and checks that `index.html` is up to date.
+- `npm run coverage` holds the rules to 100% coverage, and `npm run mutation` changes them in small ways to see whether the tests notice. The numbers that describe the foes, and the house's own data, are left out of the second.
+- All texts are in `src/words.js` and `src/shared/words.js`, one block for each language.
+- `npm run browser` plays the whole house in a headless browser, in both ways to move.
 
-`npm test`, `npm run coverage` and `npm run browser` check it. A player in `testlib/bot.js` plays the whole house in both ways to move.
+## Notes
+
+It makes no network requests. Built with Claude Code.
 
 Licensed under the [MIT licence](LICENSE). The frame around the game (menus, input, loop) grew out of Omarchy's game template, also under the MIT licence, with its own notice in `LICENSE-omarchy`.
