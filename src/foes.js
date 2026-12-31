@@ -6,86 +6,188 @@ import { chance } from './chance.js';
 import { cellAt, middle } from './estate.js';
 import { FAR, clear, downhill, flood, walk } from './space.js';
 
-export const HIT = 14, SPREAD = 0.05, AT_ONCE = 2;
+export const HIT = 14;
+export const SPREAD = 0.05;
+export const AT_ONCE = 2;
 // Stryker disable all: numbers to tune, not rules
 export const KINDS = {
   stool: { health: 39, hit: 13, r: 0.34, pace: 3.1, near: 3.3, warn: 0.75, strike: 0.5, rest: 1.5, rush: 9.5, sees: 8 },
   coat: { health: 52, hit: 13, r: 0.4, pace: 1.9, near: 1.75, warn: 0.95, strike: 0.2, rest: 1.35, rush: 0, sees: 7, sweep: 2.25 },
 };
+
 // Stryker restore all
 export const sealsFor = kind => Math.ceil(KINDS[kind].health / (HIT * (1 - SPREAD)));
 export const lively = foe => foe.mode !== 'served' && foe.mode !== 'still';
 export const about = (g, amount) => amount * (1 - SPREAD + chance(g) * SPREAD * 2);
 
-export const raise = (house, spec, id) => ({ id, kind: spec.kind, ...middle(house, spec.round[0]), r: KINDS[spec.kind].r, yaw: 0, mode: 'work', left: 0, at: 0, hp: KINDS[spec.kind].health, cool: 0, lost: 0, dx: 0, dz: 0, fresh: false });
+export const raise = (house, spec, id) => ({
+  id,
+  kind: spec.kind,
+  ...middle(house, spec.round[0]),
+  r: KINDS[spec.kind].r,
+  yaw: 0,
+  mode: 'work',
+  left: 0,
+  at: 0,
+  hp: KINDS[spec.kind].health,
+  cool: 0,
+  lost: 0,
+  dx: 0,
+  dz: 0,
+  fresh: false,
+});
+
 const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-const turn = (foe, want, most) => { const d = Math.atan2(Math.sin(want - foe.yaw), Math.cos(want - foe.yaw)); foe.yaw += Math.max(-most, Math.min(most, d)); };
+const turn = (foe, want, most) => {
+  const d = Math.atan2(Math.sin(want - foe.yaw), Math.cos(want - foe.yaw));
+  foe.yaw += Math.max(-most, Math.min(most, d));
+};
 
 // One tick for one of them. out takes what happened, as data.
 export function live(g, house, foe, dt, out) {
   if (!lively(foe)) return;
-  // Stryker disable next-line EqualityOperator: a distance is never exactly the limit of its sight
-  const kind = KINDS[foe.kind], { me } = g, d = far(foe, me), sees = d < kind.sees && clear(house, g.open, foe.x, foe.z, me.x, me.z), tell = (type, more) => out.push({ type, id: foe.id, kind: foe.kind, x: foe.x, z: foe.z, ...more });
+  // Stryker disable EqualityOperator: a distance is never exactly the limit of its sight
+  const kind = KINDS[foe.kind];
+  const { me } = g;
+  const d = far(foe, me);
+  const sees = d < kind.sees && clear(house, g.open, foe.x, foe.z, me.x, me.z);
+  const tell = (type, more) => out.push({ type, id: foe.id, kind: foe.kind, x: foe.x, z: foe.z, ...more });
+  // Stryker restore EqualityOperator
   foe.cool = Math.max(0, foe.cool - dt);
   // In step by step, a warning given while Ivo was acting only starts to run with his next action.
   if (!(foe.mode === 'warn' && foe.fresh)) foe.left = Math.max(0, foe.left - dt);
   const go = (x, z, pace) => {
-    const way = Math.atan2(z - foe.z, x - foe.x); turn(foe, way, 7 * dt);
-    walk(house, g.open, foe, Math.cos(way) * pace * dt, Math.sin(way) * pace * dt); apart(g, foe);
+    const way = Math.atan2(z - foe.z, x - foe.x);
+    turn(foe, way, 7 * dt);
+    walk(house, g.open, foe, Math.cos(way) * pace * dt, Math.sin(way) * pace * dt);
+    apart(g, foe);
   };
-  const toCell = (goal, pace) => { const map = flood(house, g.open, goal), here = cellAt(house, foe.x, foe.z); if (map[here] === FAR) return; const m = middle(house, downhill(house, map, here)); go(m.x, m.z, pace); };
+  const toCell = (goal, pace) => {
+    const map = flood(house, g.open, goal);
+    const here = cellAt(house, foe.x, foe.z);
+    if (map[here] === FAR) return;
+    const m = middle(house, downhill(house, map, here));
+    go(m.x, m.z, pace);
+  };
 
   if (foe.mode === 'work' || foe.mode === 'home') {
-    // Stryker disable next-line EqualityOperator: a distance is never exactly the limit
-    if (sees && (d < kind.sees * 0.75 || foe.mode === 'work')) { foe.mode = 'notice'; foe.left = 0.55; tell('notice'); return; }
-    const { round } = house.foes[foe.id], goal = middle(house, round[foe.at]);
-    // Stryker disable next-line EqualityOperator: a distance is never exactly the limit
-    if (far(foe, goal) < 0.3) { foe.mode = 'work'; if (!foe.left) { foe.at = (foe.at + 1) % round.length; foe.left = 2 + chance(g) * 2; tell('work'); } return; }
+    // Stryker disable EqualityOperator: a distance is never exactly the limit
+    if (sees && (d < kind.sees * 0.75 || foe.mode === 'work')) {
+      foe.mode = 'notice';
+      foe.left = 0.55;
+      tell('notice');
+      return;
+    }
+    // Stryker restore EqualityOperator
+    const { round } = house.foes[foe.id];
+    const goal = middle(house, round[foe.at]);
+    // Stryker disable EqualityOperator: a distance is never exactly the limit
+    if (far(foe, goal) < 0.3) {
+      foe.mode = 'work';
+      if (!foe.left) {
+        foe.at = (foe.at + 1) % round.length;
+        foe.left = 2 + chance(g) * 2;
+        tell('work');
+      }
+      return;
+    }
+    // Stryker restore EqualityOperator
     if (foe.left && foe.mode === 'work') return;
     toCell(round[foe.at], kind.pace * 0.45);
   } else if (foe.mode === 'notice') {
-    turn(foe, Math.atan2(me.z - foe.z, me.x - foe.x), 6 * dt); if (!foe.left) { foe.mode = 'hunt'; foe.lost = 0; }
+    turn(foe, Math.atan2(me.z - foe.z, me.x - foe.x), 6 * dt);
+    if (!foe.left) {
+      foe.mode = 'hunt';
+      foe.lost = 0;
+    }
   } else if (foe.mode === 'hunt') {
     foe.lost = sees ? 0 : foe.lost + dt;
-    // Stryker disable next-line EqualityOperator: a sum of ticks is never exactly four seconds
-    if (foe.lost > 4) { foe.mode = 'home'; tell('giveUp'); return; }
-    const busy = g.foes.filter(f => f.mode === 'warn' || f.mode === 'strike').length;
-    // Stryker disable next-line EqualityOperator: a distance is never exactly the limit
-    if (sees && d < kind.near && !foe.cool && busy < AT_ONCE) {
-      const way = Math.atan2(me.z - foe.z, me.x - foe.x); Object.assign(foe, { mode: 'warn', left: kind.warn, yaw: way, dx: Math.cos(way), dz: Math.sin(way), fresh: !!g.act }); tell('warn', { lasts: kind.warn }); return;
+    // Stryker disable EqualityOperator: a sum of ticks is never exactly four seconds
+    if (foe.lost > 4) {
+      foe.mode = 'home';
+      tell('giveUp');
+      return;
     }
-    // Stryker disable next-line EqualityOperator: a distance is never exactly the limit
-    if (sees && d < kind.near * 0.85) { turn(foe, Math.atan2(me.z - foe.z, me.x - foe.x), 7 * dt); return; }
-    if (sees && clear(house, g.open, foe.x, foe.z, me.x, me.z, true)) go(me.x, me.z, kind.pace); else toCell(cellAt(house, me.x, me.z), kind.pace);
+    // Stryker restore EqualityOperator
+    const busy = g.foes.filter(f => f.mode === 'warn' || f.mode === 'strike').length;
+    // Stryker disable EqualityOperator: a distance is never exactly the limit
+    if (sees && d < kind.near && !foe.cool && busy < AT_ONCE) {
+      // Stryker restore EqualityOperator
+      const way = Math.atan2(me.z - foe.z, me.x - foe.x);
+      Object.assign(foe, { mode: 'warn', left: kind.warn, yaw: way, dx: Math.cos(way), dz: Math.sin(way), fresh: !!g.act });
+      tell('warn', { lasts: kind.warn });
+      return;
+    }
+    // Stryker disable EqualityOperator: a distance is never exactly the limit
+    if (sees && d < kind.near * 0.85) {
+      turn(foe, Math.atan2(me.z - foe.z, me.x - foe.x), 7 * dt);
+      return;
+    }
+    // Stryker restore EqualityOperator
+    if (sees && clear(house, g.open, foe.x, foe.z, me.x, me.z, true)) go(me.x, me.z, kind.pace);
+    else toCell(cellAt(house, me.x, me.z), kind.pace);
   } else if (foe.mode === 'warn') {
     if (foe.left) return;
-    foe.mode = 'strike'; foe.left = kind.strike; tell('strike');
-    // Stryker disable next-line EqualityOperator: a distance is never exactly the limit
-    if (kind.sweep && d < kind.sweep && sees) hurt(g, about(g, kind.hit), foe, out);
+    foe.mode = 'strike';
+    foe.left = kind.strike;
+    tell('strike');
+    // Stryker disable EqualityOperator: a distance is never exactly the limit
+    const swept = kind.sweep && d < kind.sweep && sees;
+    // Stryker restore EqualityOperator
+    if (swept) hurt(g, about(g, kind.hit), foe, out);
   } else if (foe.mode === 'strike') {
     if (kind.rush) {
       walk(house, g.open, foe, foe.dx * kind.rush * dt, foe.dz * kind.rush * dt);
-      // Stryker disable next-line EqualityOperator: a distance is never exactly the limit
-      const reach = foe.r + me.r; if (far(foe, me) < reach + 0.1) { foe.left = 0; hurt(g, about(g, kind.hit), foe, out); }
+      // Stryker disable EqualityOperator: a distance is never exactly the limit
+      const reach = foe.r + me.r;
+      if (far(foe, me) < reach + 0.1) {
+        foe.left = 0;
+        hurt(g, about(g, kind.hit), foe, out);
+      }
+      // Stryker restore EqualityOperator
       apart(g, foe);
     }
-    if (!foe.left) { foe.mode = 'rest'; foe.left = kind.rest; }
-  } else if (!foe.left) { foe.mode = 'hunt'; foe.lost = 0; foe.cool = 0.3; }
-}
-// Nobody stands inside anybody: the one who moved gives way.
-function apart(g, foe) {
-  for (const o of [g.me, ...g.foes.filter(lively)]) {      // itself among them: no distance, so left alone
-    // Stryker disable next-line EqualityOperator: at exactly touching, pushing apart moves nothing
-    const d = far(foe, o), reach = foe.r + o.r; if (d >= reach || d === 0) continue;
-    foe.x = o.x + (foe.x - o.x) / d * reach; foe.z = o.z + (foe.z - o.z) / d * reach;
+    if (!foe.left) {
+      foe.mode = 'rest';
+      foe.left = kind.rest;
+    }
+  } else if (!foe.left) {
+    foe.mode = 'hunt';
+    foe.lost = 0;
+    foe.cool = 0.3;
   }
 }
+
+// Nobody stands inside anybody: the one who moved gives way.
+function apart(g, foe) {
+  for (const o of [g.me, ...g.foes.filter(lively)]) {
+    // itself among them: no distance, so left alone
+    // Stryker disable EqualityOperator: at exactly touching, pushing apart moves nothing
+    const d = far(foe, o);
+    const reach = foe.r + o.r;
+    if (d >= reach || d === 0) continue;
+    // Stryker restore EqualityOperator
+    foe.x = o.x + ((foe.x - o.x) / d) * reach;
+    foe.z = o.z + ((foe.z - o.z) / d) * reach;
+  }
+}
+
 export function hurt(g, amount, from, out) {
-  const { me } = g; me.hp = Math.max(0, me.hp - amount); out.push({ type: 'hurt', amount, id: from.id, x: from.x, z: from.z });
+  const { me } = g;
+  me.hp = Math.max(0, me.hp - amount);
+  out.push({ type: 'hurt', amount, id: from.id, x: from.x, z: from.z });
   if (!me.hp) out.push({ type: 'fall' });
 }
+
 // A seal is put on one of them. The last one makes it plain furniture again.
 export function seal(g, foe, amount, out) {
-  foe.hp = Math.max(0, foe.hp - amount); out.push({ type: 'seal', id: foe.id, kind: foe.kind, x: foe.x, z: foe.z, amount });
-  if (!foe.hp) { foe.mode = 'served'; out.push({ type: 'served', id: foe.id, kind: foe.kind, x: foe.x, z: foe.z }); } else if (foe.mode === 'work' || foe.mode === 'home') { foe.mode = 'notice'; foe.left = 0.3; }
+  foe.hp = Math.max(0, foe.hp - amount);
+  out.push({ type: 'seal', id: foe.id, kind: foe.kind, x: foe.x, z: foe.z, amount });
+  if (!foe.hp) {
+    foe.mode = 'served';
+    out.push({ type: 'served', id: foe.id, kind: foe.kind, x: foe.x, z: foe.z });
+  } else if (foe.mode === 'work' || foe.mode === 'home') {
+    foe.mode = 'notice';
+    foe.left = 0.3;
+  }
 }

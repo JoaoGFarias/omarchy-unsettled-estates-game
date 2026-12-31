@@ -2,23 +2,104 @@
 // The dark is only drawn, in ink; light fills it in with colour. One material does all of it: flat colours laid on in
 // washes, hatching where the light thins out, and patterns (boards, flags, paper) as lines worked out on the spot, so
 // there are no pictures to load. A second pass puts an outline round everything.
-const DARK = PALETTE.mode === 'dark', clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rgb = hex => parts(hex).map(v => v / 255), dye = (hex, name, k) => blend(hex, PALETTE[name], k);
-const GROUND = DARK ? blend(PALETTE.background, '#000000', 0.42) : blend(PALETTE.background, PALETTE.foreground, 0.1), INK = DARK ? blend(PALETTE.background, '#000000', 0.72) : blend(PALETTE.foreground, '#000000', 0.45), PALE = DARK ? blend(PALETTE.foreground, PALETTE.background, 0.42) : INK;
-const HUES = { fire: rgb(blend(PALETTE.orange, '#ffb45e', 0.5)), lamp: rgb(blend(PALETTE.yellow, '#ffdf9e', 0.55)), day: rgb(blend(PALETTE.blue, '#ffffff', 0.55)) };
-const TINT = {
-  oak: dye('#a8733f', 'orange', 0.18), dark: dye('#6f4527', 'red', 0.12), pale: dye('#cda56d', 'yellow', 0.2), plaster: dye('#e2d3b0', 'yellow', 0.1), stone: dye('#a09a8e', 'cyan', 0.12), slate: dye('#5d646b', 'blue', 0.2), iron: dye('#5a5f68', 'blue', 0.15), brass: dye('#d9a441', 'yellow', 0.35), copper: dye('#c9713f', 'orange', 0.35),
-  paper: '#f3e9cf', linen: dye('#ece4d2', 'foreground', 0.08), earth: dye('#5b4433', 'muted', 0.2), leather: dye('#7d4b2f', 'orange', 0.1), skin: dye('#c98f68', 'orange', 0.1), leaf: dye('#6c8a45', 'green', 0.45), wax: dye('#c2263a', 'red', 0.45), wine: dye('#8c3346', 'red', 0.3), sea: dye('#3f7f86', 'cyan', 0.4), night: dye('#3b4a78', 'blue', 0.4), plum: dye('#6e4a80', 'magenta', 0.4), moss: dye('#64794a', 'green', 0.35), flame: '#ffd27a', day: dye('#dfeaf2', 'blue', 0.12), bottle: dye('#3f7a58', 'green', 0.35), wallpaper: dye('#7fa08c', 'cyan', 0.3), rug: dye('#a3424a', 'red', 0.35),
+const DARK = PALETTE.mode === 'dark';
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const rgb = hex => parts(hex).map(v => v / 255);
+const dye = (hex, name, k) => blend(hex, PALETTE[name], k);
+const GROUND = DARK ? blend(PALETTE.background, '#000000', 0.42) : blend(PALETTE.background, PALETTE.foreground, 0.1);
+const INK = DARK ? blend(PALETTE.background, '#000000', 0.72) : blend(PALETTE.foreground, '#000000', 0.45);
+const PALE = DARK ? blend(PALETTE.foreground, PALETTE.background, 0.42) : INK;
+const HUES = {
+  fire: rgb(blend(PALETTE.orange, '#ffb45e', 0.5)),
+  lamp: rgb(blend(PALETTE.yellow, '#ffdf9e', 0.55)),
+  day: rgb(blend(PALETTE.blue, '#ffffff', 0.55)),
 };
-const KIND = { plain: 0, boards: 1, flags: 2, panel: 3, paper: 4, stone: 5, tile: 6, slats: 7, wood: 8, cloth: 9, runner: 10, earth: 11, books: 12, plaster: 13, script: 14, dial: 15 };
 
-const dice = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
-// Soft noise comes from a small table of chances, blended by the card: one look-up instead of four sums.
-const GRAIN = new THREE.DataTexture(Uint8Array.from({ length: 65536 }, (_, i) => dice(i, 11) * 256), 256, 256, THREE.RedFormat); GRAIN.wrapS = GRAIN.wrapT = THREE.RepeatWrapping; GRAIN.minFilter = GRAIN.magFilter = THREE.LinearFilter; GRAIN.needsUpdate = true;
-const ink = {                      // shared by every material, so one change reaches all of them
-  uNoise: { value: GRAIN }, uGlow: { value: null }, uWay: { value: null }, uSize: { value: new THREE.Vector2(1, 1) }, uLantern: { value: V() }, uLanternHue: { value: V(...HUES.lamp) }, uLanternPower: { value: 1 }, uTime: { value: 0 }, uDay: { value: 0 }, uFlicker: { value: 1 },
-  uGround: { value: V(...rgb(GROUND)) }, uInk: { value: V(...rgb(INK)) }, uPale: { value: V(...rgb(PALE)) }, uDark: { value: DARK ? 1 : 0 }, uCast: { value: null }, uCastAt: { value: new THREE.Matrix4() }, uFar: { value: new THREE.Vector2(15, 34) },
+const TINT = {
+  oak: dye('#a8733f', 'orange', 0.18),
+  dark: dye('#6f4527', 'red', 0.12),
+  pale: dye('#cda56d', 'yellow', 0.2),
+  plaster: dye('#e2d3b0', 'yellow', 0.1),
+  stone: dye('#a09a8e', 'cyan', 0.12),
+  slate: dye('#5d646b', 'blue', 0.2),
+  iron: dye('#5a5f68', 'blue', 0.15),
+  brass: dye('#d9a441', 'yellow', 0.35),
+  copper: dye('#c9713f', 'orange', 0.35),
+  paper: '#f3e9cf',
+  linen: dye('#ece4d2', 'foreground', 0.08),
+  earth: dye('#5b4433', 'muted', 0.2),
+  leather: dye('#7d4b2f', 'orange', 0.1),
+  skin: dye('#c98f68', 'orange', 0.1),
+  leaf: dye('#6c8a45', 'green', 0.45),
+  wax: dye('#c2263a', 'red', 0.45),
+  wine: dye('#8c3346', 'red', 0.3),
+  sea: dye('#3f7f86', 'cyan', 0.4),
+  night: dye('#3b4a78', 'blue', 0.4),
+  plum: dye('#6e4a80', 'magenta', 0.4),
+  moss: dye('#64794a', 'green', 0.35),
+  flame: '#ffd27a',
+  day: dye('#dfeaf2', 'blue', 0.12),
+  bottle: dye('#3f7a58', 'green', 0.35),
+  wallpaper: dye('#7fa08c', 'cyan', 0.3),
+  rug: dye('#a3424a', 'red', 0.35),
 };
+
+const KIND = {
+  plain: 0,
+  boards: 1,
+  flags: 2,
+  panel: 3,
+  paper: 4,
+  stone: 5,
+  tile: 6,
+  slats: 7,
+  wood: 8,
+  cloth: 9,
+  runner: 10,
+  earth: 11,
+  books: 12,
+  plaster: 13,
+  script: 14,
+  dial: 15,
+};
+
+const dice = (a, b = 0) => {
+  const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+  return s - Math.floor(s);
+};
+
+// Soft noise comes from a small table of chances, blended by the card: one look-up instead of four sums.
+const GRAIN = new THREE.DataTexture(
+  Uint8Array.from({ length: 65536 }, (_, i) => dice(i, 11) * 256),
+  256,
+  256,
+  THREE.RedFormat,
+);
+GRAIN.wrapS = GRAIN.wrapT = THREE.RepeatWrapping;
+GRAIN.minFilter = GRAIN.magFilter = THREE.LinearFilter;
+GRAIN.needsUpdate = true;
+const ink = {
+  // shared by every material, so one change reaches all of them
+  uNoise: { value: GRAIN },
+  uGlow: { value: null },
+  uWay: { value: null },
+  uSize: { value: new THREE.Vector2(1, 1) },
+  uLantern: { value: V() },
+  uLanternHue: { value: V(...HUES.lamp) },
+  uLanternPower: { value: 1 },
+  uTime: { value: 0 },
+  uDay: { value: 0 },
+  uFlicker: { value: 1 },
+  uGround: { value: V(...rgb(GROUND)) },
+  uInk: { value: V(...rgb(INK)) },
+  uPale: { value: V(...rgb(PALE)) },
+  uDark: { value: DARK ? 1 : 0 },
+  uCast: { value: null },
+  uCastAt: { value: new THREE.Matrix4() },
+  uFar: { value: new THREE.Vector2(15, 34) },
+};
+
 const NOISE = `
   float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 uniform sampler2D uNoise; float soft(vec2 p) { vec2 i = floor(p), f = p - i; f = f * f * (3. - 2. * f); return texture(uNoise, (i + f + .5) / 256.).r; }`;
@@ -60,9 +141,21 @@ const FRAGMENT = `
     else if (kind == 7) { float row = floor(p.x / .3); marks = line(p.x, .3, .014); base *= .8 + .25 * hash(vec2(row, 1.)); faint = line(p.x + soft(vec2(p.y * .7, row)) * .12, .075, .006) * .6; }
     else if (kind == 8) { float along = a.y > .7 ? p.y : p.x; faint = line(along + soft(p * 1.6 + vMat.y * 40.) * .16, .05, .005) * .8; base *= .93 + .12 * soft(p * 3. + vMat.y * 17.); }
     else if (kind == 9) { faint = line(p.x + soft(p * vec2(2., .8)) * .14, .085, .006) * .8; base *= .92 + .16 * soft(p * vec2(9., 1.4)); }
-    else if (kind == 10) { float x = p.x - vMat.w, y = p.y, side = abs(x) - .72; if (side < 0.) { base = vec3(${rgb(TINT.rug).map(v => v.toFixed(3)).join()}); vec2 u = vec2(x, mod(y, 1.1) - .55); float d = abs(u.x) + abs(u.y) * .8 - .3; base = mix(base, vec3(.9, .78, .55), (smoothstep(.01, -.01, abs(d) - .03) + smoothstep(.01, -.01, abs(side + .12) - .03)) * .8); marks = max(edge(side, 0., .02), edge(side, -.07, .01)); } else { marks = line(p.x, .24, .012); faint = line(p.x + soft(vec2(p.y * .8, 2.)) * .1, .06, .006) * .5; } }
+    else if (kind == 10) { float x = p.x - vMat.w, y = p.y, side = abs(x) - .72; if (side < 0.) { base = vec3(${rgb(TINT.rug)
+      .map(v => v.toFixed(3))
+      .join()}); vec2 u = vec2(x, mod(y, 1.1) - .55); float d = abs(u.x) + abs(u.y) * .8 - .3; base = mix(base, vec3(.9, .78, .55), (smoothstep(.01, -.01, abs(d) - .03) + smoothstep(.01, -.01, abs(side + .12) - .03)) * .8); marks = max(edge(side, 0., .02), edge(side, -.07, .01)); } else { marks = line(p.x, .24, .012); faint = line(p.x + soft(vec2(p.y * .8, 2.)) * .1, .06, .006) * .5; } }
     else if (kind == 11) { float r = soft(p * 3.1), root = abs(soft(p * vec2(1.6, 1.1) + 7.) - .5), pebble = soft(p * 5.5 + 3.); base *= .7 + .6 * r; if (pebble > .7) base = mix(base, vec3(.72, .68, .6), .8); marks = max(edge(pebble, .7, .02), (1. - smoothstep(.012, .03, root)) * .9); faint = line(p.y + r * .7, .11, .01) * .7; }
-    else if (kind == 12) { float x = p.x + 3., b = floor(x / .058), h = hash(vec2(b, floor(p.y / .38) + vMat.y * 30.)); base = mix(base, h < .3 ? vec3(${rgb(TINT.wine).map(v => v.toFixed(3)).join()}) : h < .55 ? vec3(${rgb(TINT.sea).map(v => v.toFixed(3)).join()}) : h < .8 ? vec3(${rgb(TINT.leather).map(v => v.toFixed(3)).join()}) : vec3(${rgb(TINT.pale).map(v => v.toFixed(3)).join()}), .85); marks = line(x, .058, .007); faint = edge(mod(p.y, .38), .2 + h * .05, .012); }
+    else if (kind == 12) { float x = p.x + 3., b = floor(x / .058), h = hash(vec2(b, floor(p.y / .38) + vMat.y * 30.)); base = mix(base, h < .3 ? vec3(${rgb(
+      TINT.wine,
+    )
+      .map(v => v.toFixed(3))
+      .join()}) : h < .55 ? vec3(${rgb(TINT.sea)
+      .map(v => v.toFixed(3))
+      .join()}) : h < .8 ? vec3(${rgb(TINT.leather)
+      .map(v => v.toFixed(3))
+      .join()}) : vec3(${rgb(TINT.pale)
+      .map(v => v.toFixed(3))
+      .join()}), .85); marks = line(x, .058, .007); faint = edge(mod(p.y, .38), .2 + h * .05, .012); }
     else if (kind == 13) { float c = abs(soft(p * 1.1 + 4.) - .5); base *= .94 + .1 * soft(p * 1.8); faint = max((1. - smoothstep(.003, .012, c)) * .7 * smoothstep(.6, .75, soft(p * .7 + 9.)), smoothstep(.83, .85, soft(p * 4.)) * .4); }
     else if (kind == 14) { float row = floor(p.y / .034), len = .55 + .45 * hash(vec2(row, vMat.y * 9.)); marks = line(p.y, .034, .01) * step(.25, soft(vec2(p.x * 70., row))) * step(fract(p.x * 1.0 + .5), len) * .8; }
     // Light: the lamps from their picture, looked up a little way off the surface, and the lantern, with its shadow.
@@ -83,40 +176,113 @@ const FRAGMENT = `
     if (vMat.z > 0.) col = mix(col, base, vMat.z);
     vec3 pen = mix(uPale, uInk, smoothstep(.12, .42, coat)); float bare = uDark > .5 ? mix(.3, .8, smoothstep(.1, .45, coat)) : mix(.42, .72, coat);
     col = mix(col, uInk, hatch); col = mix(col, pen, clamp(marks * bare + faint * bare * .42, 0., 1.));
-    col = mix(col, vec3(${rgb(TINT.wax).map(v => v.toFixed(3)).join()}), uFlash * .7);
+    col = mix(col, vec3(${rgb(TINT.wax)
+      .map(v => v.toFixed(3))
+      .join()}), uFlash * .7);
     float fog = smoothstep(uFar.x, uFar.y, vFar) * (1. - uDay * .7); col = mix(col, uGround, fog); coat *= 1. - fog;
     oInk = vec4(col, coat); oForm = vec4(normalize(vView).xy, vMat.y, vFar);
   }`;
 const inks = [];
 function inkMaterial({ near = false, sway = 0, side = THREE.FrontSide } = {}) {
-  const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERTEX, fragmentShader: FRAGMENT, side, uniforms: { ...ink, uNear: { value: near ? 1 : 0 }, uSway: { value: sway }, uFlash: { value: 0 } } }); inks.push(m); return m;
+  const m = new THREE.ShaderMaterial({
+    glslVersion: THREE.GLSL3,
+    vertexShader: VERTEX,
+    fragmentShader: FRAGMENT,
+    side,
+    uniforms: { ...ink, uNear: { value: near ? 1 : 0 }, uSway: { value: sway }, uFlash: { value: 0 } },
+  });
+  inks.push(m);
+  return m;
 }
+
 const castMaterial = new THREE.MeshBasicMaterial({ color: '#000000', side: THREE.DoubleSide });
 
 // Collects shapes into one mesh. Colours go in as '#rrggbb'; every shape gets a number of its own, for its outline.
 let _shapeId = 0;
 class Etching {
-  constructor() { this.at = []; this.up = []; this.tint = []; this.mat = []; this.from = new THREE.Matrix4(); }
+  constructor() {
+    this.at = [];
+    this.up = [];
+    this.tint = [];
+    this.mat = [];
+    this.from = new THREE.Matrix4();
+  }
   put(geometry, color, { kind = 'wood', glow = 0, param = 0, at = null, id = null } = {}) {
-    const g = geometry.index ? geometry.toNonIndexed() : geometry, m = at ? this.from.clone().multiply(at) : this.from, nm = new THREE.Matrix3().getNormalMatrix(m), p = V(), n = V(), c = rgb(color), me = id ?? (_shapeId = (_shapeId + 0.6180339) % 1), { position, normal } = g.attributes;
-    for (let i = 0; i < position.count; i++) { p.fromBufferAttribute(position, i).applyMatrix4(m); n.fromBufferAttribute(normal, i).applyMatrix3(nm).normalize(); this.at.push(p.x, p.y, p.z); this.up.push(n.x, n.y, n.z); this.tint.push(...c); this.mat.push(KIND[kind], me, glow, param); }
+    const g = geometry.index ? geometry.toNonIndexed() : geometry;
+    const m = at ? this.from.clone().multiply(at) : this.from;
+    const nm = new THREE.Matrix3().getNormalMatrix(m);
+    const p = V();
+    const n = V();
+    const c = rgb(color);
+    const me = id ?? (_shapeId = (_shapeId + 0.6180339) % 1);
+    const { position, normal } = g.attributes;
+    for (let i = 0; i < position.count; i++) {
+      p.fromBufferAttribute(position, i).applyMatrix4(m);
+      n.fromBufferAttribute(normal, i).applyMatrix3(nm).normalize();
+      this.at.push(p.x, p.y, p.z);
+      this.up.push(n.x, n.y, n.z);
+      this.tint.push(...c);
+      this.mat.push(KIND[kind], me, glow, param);
+    }
     return this;
   }
   mesh(material) {
-    const g = new THREE.BufferGeometry(); for (const [name, list, size] of [['position', this.at, 3], ['normal', this.up, 3], ['aTint', this.tint, 3], ['aMat', this.mat, 4]]) g.setAttribute(name, new THREE.Float32BufferAttribute(list, size));
-    g.computeBoundingSphere(); return new THREE.Mesh(g, material);
+    const g = new THREE.BufferGeometry();
+    for (const [name, list, size] of [
+      ['position', this.at, 3],
+      ['normal', this.up, 3],
+      ['aTint', this.tint, 3],
+      ['aMat', this.mat, 4],
+    ])
+      g.setAttribute(name, new THREE.Float32BufferAttribute(list, size));
+    g.computeBoundingSphere();
+    return new THREE.Mesh(g, material);
   }
 }
 
 // ---- The page: what was drawn, outlined and put on paper ---------------------------------------------------------------
-const world = new THREE.Scene(), eye = new THREE.PerspectiveCamera(70, 1, 0.05, 90), caster = new THREE.PerspectiveCamera(112, 1, 0.12, 14); eye.rotation.order = caster.rotation.order = 'YXZ'; eye.layers.enable(1);
-let sheet = null, castSheet = null, page_ = null;
-const paper = { uNoise: ink.uNoise, uInkMap: { value: null }, uFormMap: { value: null }, uPixel: { value: new THREE.Vector2() }, uThick: { value: 1 }, uGround: ink.uGround, uInk: ink.uInk, uPale: ink.uPale, uDark: ink.uDark, uHurt: { value: 0 }, uFall: { value: 0 }, uTime: ink.uTime, uGlowOn: { value: 1 }, uWax: { value: V(...rgb(TINT.wax)) } };
+const world = new THREE.Scene();
+const eye = new THREE.PerspectiveCamera(70, 1, 0.05, 90);
+const caster = new THREE.PerspectiveCamera(112, 1, 0.12, 14);
+eye.rotation.order = caster.rotation.order = 'YXZ';
+eye.layers.enable(1);
+let sheet = null;
+let castSheet = null;
+let page_ = null;
+const paper = {
+  uNoise: ink.uNoise,
+  uInkMap: { value: null },
+  uFormMap: { value: null },
+  uPixel: { value: new THREE.Vector2() },
+  uThick: { value: 1 },
+  uGround: ink.uGround,
+  uInk: ink.uInk,
+  uPale: ink.uPale,
+  uDark: ink.uDark,
+  uHurt: { value: 0 },
+  uFall: { value: 0 },
+  uTime: ink.uTime,
+  uGlowOn: { value: 1 },
+  uWax: { value: V(...rgb(TINT.wax)) },
+};
+
 function buildPaper() {
-  sheet = new THREE.WebGLRenderTarget(4, 4, { count: 2, samples: 2, type: THREE.UnsignedByteType, minFilter: THREE.LinearFilter }); sheet.textures[1].type = THREE.HalfFloatType; sheet.textures[1].minFilter = sheet.textures[1].magFilter = THREE.NearestFilter;
-  castSheet = new THREE.WebGLRenderTarget(1024, 1024, { depthTexture: new THREE.DepthTexture(1024, 1024, THREE.UnsignedIntType) }); ink.uCast.value = castSheet.depthTexture;
-  paper.uInkMap.value = sheet.textures[0]; paper.uFormMap.value = sheet.textures[1];
-  page_ = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false, uniforms: paper, vertexShader: 'out vec2 vAt; void main() { vAt = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: `
+  sheet = new THREE.WebGLRenderTarget(4, 4, { count: 2, samples: 2, type: THREE.UnsignedByteType, minFilter: THREE.LinearFilter });
+  sheet.textures[1].type = THREE.HalfFloatType;
+  sheet.textures[1].minFilter = sheet.textures[1].magFilter = THREE.NearestFilter;
+  castSheet = new THREE.WebGLRenderTarget(1024, 1024, { depthTexture: new THREE.DepthTexture(1024, 1024, THREE.UnsignedIntType) });
+  ink.uCast.value = castSheet.depthTexture;
+  paper.uInkMap.value = sheet.textures[0];
+  paper.uFormMap.value = sheet.textures[1];
+  page_ = new THREE.Mesh(
+    new THREE.PlaneGeometry(2, 2),
+    new THREE.ShaderMaterial({
+      glslVersion: THREE.GLSL3,
+      depthTest: false,
+      depthWrite: false,
+      uniforms: paper,
+      vertexShader: 'out vec2 vAt; void main() { vAt = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+      fragmentShader: `
     precision highp float; in vec2 vAt; out vec4 oColor; uniform sampler2D uInkMap, uFormMap; uniform vec2 uPixel; uniform vec3 uGround, uInk, uPale, uWax; uniform float uThick, uDark, uHurt, uFall, uTime, uGlowOn; ${NOISE}
     void main() {
       vec2 px = vAt / uPixel / uThick, shiver = (vec2(soft(px / 23.), soft(px / 23. + 50.)) - .5) * 1.5, at = vAt + shiver * uPixel * uThick; vec2 r = uPixel * uThick * .85;
@@ -130,24 +296,72 @@ function buildPaper() {
       col = mix(col, uWax, smoothstep(.55 - uHurt * .5, .75, rim * 1.5 + soft(vAt * 11.) * .22) * uHurt * .8);
       float spill = soft(vAt * 5.) * .55 + soft(vAt * 17.) * .25 + soft(vAt * 60.) * .06 + length(m) * .35; col = mix(uInk, col, smoothstep(uFall * 1.25 - .04, uFall * 1.25, spill + .02)); if (uFall <= 0.) col = max(col, vec3(0.));
       oColor = vec4(col, 1.);
-    }` })); page_.frustumCulled = false; scene.background = null; scene.fog = null; scene.add(page_); renderer.info.autoReset = false; renderer.shadowMap.enabled = false;
+    }`,
+    }),
+  );
+  page_.frustumCulled = false;
+  scene.background = null;
+  scene.fog = null;
+  scene.add(page_);
+  renderer.info.autoReset = false;
+  renderer.shadowMap.enabled = false;
 }
-function fitSheet() { const size = renderer.getDrawingBufferSize(new THREE.Vector2()); if (sheet.width !== size.x || sheet.height !== size.y) sheet.setSize(size.x, size.y); paper.uPixel.value.set(1 / size.x, 1 / size.y); paper.uThick.value = Math.max(0.9, size.y / 850); eye.aspect = size.x / size.y; eye.updateProjectionMatrix(); }
+
+function fitSheet() {
+  const size = renderer.getDrawingBufferSize(new THREE.Vector2());
+  if (sheet.width !== size.x || sheet.height !== size.y) sheet.setSize(size.x, size.y);
+  paper.uPixel.value.set(1 / size.x, 1 / size.y);
+  paper.uThick.value = Math.max(0.9, size.y / 850);
+  eye.aspect = size.x / size.y;
+  eye.updateProjectionMatrix();
+}
+
 const cost = { calls: 0, triangles: 0 };
 const _toCast = new THREE.Matrix4();
 function drawWorld() {
-  renderer.info.reset(); world.background = null; paper.uGlowOn.value = comfort.glow ? 1 : 0;
-  caster.updateMatrixWorld(); ink.uCastAt.value.multiplyMatrices(caster.projectionMatrix, _toCast.copy(caster.matrixWorld).invert()); ink.uLantern.value.copy(caster.position);
-  world.overrideMaterial = castMaterial; renderer.setRenderTarget(castSheet); renderer.clear(); renderer.render(world, caster); world.overrideMaterial = null;
-  renderer.setClearColor(new THREE.Color().setRGB(...rgb(GROUND), THREE.LinearSRGBColorSpace), 0); renderer.setRenderTarget(sheet); renderer.clear(); renderer.render(world, eye); renderer.setRenderTarget(null);
-  cost.calls = renderer.info.render.calls + 1; cost.triangles = renderer.info.render.triangles;
+  renderer.info.reset();
+  world.background = null;
+  paper.uGlowOn.value = comfort.glow ? 1 : 0;
+  caster.updateMatrixWorld();
+  ink.uCastAt.value.multiplyMatrices(caster.projectionMatrix, _toCast.copy(caster.matrixWorld).invert());
+  ink.uLantern.value.copy(caster.position);
+  world.overrideMaterial = castMaterial;
+  renderer.setRenderTarget(castSheet);
+  renderer.clear();
+  renderer.render(world, caster);
+  world.overrideMaterial = null;
+  renderer.setClearColor(new THREE.Color().setRGB(...rgb(GROUND), THREE.LinearSRGBColorSpace), 0);
+  renderer.setRenderTarget(sheet);
+  renderer.clear();
+  renderer.render(world, eye);
+  renderer.setRenderTarget(null);
+  cost.calls = renderer.info.render.calls + 1;
+  cost.triangles = renderer.info.render.triangles;
 }
 
 // ---- Things that hang in the air: haloes round flames, dust, splashes of wax and ink, glints --------------------------------
-const AIR = 160, air = { n: 0, at: new Float32Array(AIR * 4), hue: new Float32Array(AIR * 4), mesh: null };
+const AIR = 160;
+const air = { n: 0, at: new Float32Array(AIR * 4), hue: new Float32Array(AIR * 4), mesh: null };
 function buildAir() {
-  const g = new THREE.InstancedBufferGeometry(), quad = new THREE.PlaneGeometry(2, 2); g.index = quad.index; g.setAttribute('position', quad.attributes.position); for (const [name, list] of [['aAt', air.at], ['aHue', air.hue]]) g.setAttribute(name, new THREE.InstancedBufferAttribute(list, 4).setUsage(THREE.DynamicDrawUsage));
-  air.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, transparent: true, depthWrite: false, uniforms: { uNoise: ink.uNoise, uTime: ink.uTime, uDark: ink.uDark }, vertexShader: 'in vec4 aAt, aHue; out vec2 vP; out vec4 vHue; void main() { vP = position.xy; vHue = aHue; vec4 v = viewMatrix * vec4(aAt.xyz, 1.); v.xy += position.xy * aAt.w; gl_Position = projectionMatrix * v; }', fragmentShader: `
+  const g = new THREE.InstancedBufferGeometry();
+  const quad = new THREE.PlaneGeometry(2, 2);
+  g.index = quad.index;
+  g.setAttribute('position', quad.attributes.position);
+  for (const [name, list] of [
+    ['aAt', air.at],
+    ['aHue', air.hue],
+  ])
+    g.setAttribute(name, new THREE.InstancedBufferAttribute(list, 4).setUsage(THREE.DynamicDrawUsage));
+  air.mesh = new THREE.Mesh(
+    g,
+    new THREE.ShaderMaterial({
+      glslVersion: THREE.GLSL3,
+      transparent: true,
+      depthWrite: false,
+      uniforms: { uNoise: ink.uNoise, uTime: ink.uTime, uDark: ink.uDark },
+      vertexShader:
+        'in vec4 aAt, aHue; out vec2 vP; out vec4 vHue; void main() { vP = position.xy; vHue = aHue; vec4 v = viewMatrix * vec4(aAt.xyz, 1.); v.xy += position.xy * aAt.w; gl_Position = projectionMatrix * v; }',
+      fragmentShader: `
     precision highp float; in vec2 vP; in vec4 vHue; layout(location = 0) out vec4 oInk; layout(location = 1) out vec4 oForm; uniform float uTime, uDark; ${NOISE}
     void main() {
       float r = length(vP), a = atan(vP.y, vP.x), k = floor(vHue.a), s = fract(vHue.a), o = 0.;
@@ -156,8 +370,26 @@ function buildAir() {
       else if (k < 3.) o = step(r + soft(vec2(a * 2., s * 9.)) * .45, .85) * min(1., s * 3.);
       else { float x = abs(vP.x) + abs(vP.y) * .0; o = s * max(smoothstep(.09, .0, abs(vP.x) * (1. + r * 2.)) , smoothstep(.09, .0, abs(vP.y) * (1. + r * 2.))) * smoothstep(1., .2, r); }
       if (o < .004) discard; oInk = vec4(vHue.rgb, o); oForm = vec4(0.);
-    }` })); air.mesh.frustumCulled = false; air.mesh.renderOrder = 5; air.mesh.layers.set(1); world.add(air.mesh);
+    }`,
+    }),
+  );
+  air.mesh.frustumCulled = false;
+  air.mesh.renderOrder = 5;
+  air.mesh.layers.set(1);
+  world.add(air.mesh);
 }
+
 // sort: 0 halo, 1 dust, 2 splash, 3 glint. strength 0 to 1.
-function float_(x, y, z, size, hue, sort, strength) { if (air.n >= AIR) return; air.at.set([x, y, z, size], air.n * 4); air.hue.set([...hue, sort + clamp(strength, 0, 0.999)], air.n * 4); air.n++; }
-function airDone() { air.mesh.geometry.instanceCount = air.n; air.mesh.geometry.attributes.aAt.needsUpdate = air.mesh.geometry.attributes.aHue.needsUpdate = true; air.mesh.visible = air.n > 0; air.n = 0; }
+function float_(x, y, z, size, hue, sort, strength) {
+  if (air.n >= AIR) return;
+  air.at.set([x, y, z, size], air.n * 4);
+  air.hue.set([...hue, sort + clamp(strength, 0, 0.999)], air.n * 4);
+  air.n++;
+}
+
+function airDone() {
+  air.mesh.geometry.instanceCount = air.n;
+  air.mesh.geometry.attributes.aAt.needsUpdate = air.mesh.geometry.attributes.aHue.needsUpdate = true;
+  air.mesh.visible = air.n > 0;
+  air.n = 0;
+}

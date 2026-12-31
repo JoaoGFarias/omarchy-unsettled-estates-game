@@ -10,6 +10,7 @@
     "coverage": "node --test --experimental-test-coverage --test-coverage-include=src/chance.js --test-coverage-include=src/estate.js --test-coverage-include=src/space.js --test-coverage-include=src/solve.js --test-coverage-include=src/glim.js --test-coverage-include=src/foes.js --test-coverage-include=src/visit.js --test-coverage-include=src/steps.js --test-coverage-include=src/bundle.js --test-coverage-include=src/casebook.js --test-coverage-include=src/shared/kit.js --test-coverage-include=src/shared/binds.js --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100",
     "mutation": "bash scripts/mutation.sh",
     "check": "npm test && npm run coverage && npm run mutation",
+    "tidy": "bash scripts/tidy.sh",
     "browser": "bash scripts/browser.sh"
   },
   "mutationParts": 5,
