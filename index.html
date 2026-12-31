@@ -2739,6 +2739,8 @@ const BORROWED = {
     { id: 'cradle', look: 'cradle', at: [27, 12], face: 'n', block: true, tells: 'tCradle', clue: true }, { id: 'oars', look: 'oars', at: [20, 14], face: 'w', block: true, tells: 'tOars', clue: true }, { id: 'bakerHook', look: 'keyHook', loose: 'key', at: [29, 14], face: 'e', tells: 'tBakerHook', gives: ['bakerKey'] }, { look: 'wardrobe', at: [21, 15], face: 's', block: true }, { look: 'wardrobe', at: [26, 15], face: 's', block: true }, { look: 'armchair', at: [28, 11], face: 'n', block: true }, { look: 'nightstand', at: [29, 11], face: 'n', block: true },
     // The stones, the church clock, and a key without a label
     { id: 'stones', look: 'strongbox', at: [15, 2], face: 'e', block: true, tells: 'tStones', clue: true }, { id: 'churchClock', look: 'tallClock', at: [11, 1], face: 'n', block: true, tells: 'tChurchClock' }, { id: 'ownHook', look: 'keyHook', loose: 'key', at: [9, 2], face: 'w', tells: 'tOwnHook', gives: ['ownKey'] }, { look: 'barrel', at: [15, 6], face: 'n', block: true }, { look: 'barrel', at: [14, 6], face: 'n', block: true }, { look: 'rack', at: [12, 4], face: 'n', block: true },
+    // All the rest of the one thousand one hundred and six, wherever there was room
+    ...[[12, 12, 'w'], [12, 14, 'w'], [18, 13, 'e'], [17, 15, 's'], [10, 8, 'n'], [22, 8, 'n'], [2, 11, 'n'], [4, 11, 'n'], [7, 11, 'n'], [8, 11, 'n'], [10, 15, 's'], [1, 15, 's'], [7, 2, 'e'], [7, 6, 's'], [1, 3, 'w'], [17, 5, 'w'], [23, 6, 's'], [22, 1, 'n'], [17, 1, 'n'], [20, 12, 'w'], [22, 11, 'n'], [26, 11, 'n'], [23, 15, 's'], [29, 13, 'e'], [12, 1, 'n'], [13, 1, 'n']].map(([x, y, face]) => ({ look: 'hoard', at: [x, y], face, block: true })),
     // Her own room
     { id: 'emptyRoom', look: 'bed', at: [29, 2], face: 'e', block: true, tells: 'tEmptyRoom', clue: true }, { id: 'listStand', look: 'nightstand', at: [27, 1], face: 'n', block: true, tells: 'tListStand', gives: ['list'], clue: true },
   ],
@@ -3111,6 +3113,22 @@ const PROPS = {
   cradle(e) { box_(e, 0.95, 0.05, 0.5, 0, 0.3, 0, T_.oak); for (const z of [-0.25, 0.25]) box_(e, 0.95, 0.3, 0.04, 0, 0.46, z, T_.oak); for (const [x, h] of [[-0.48, 0.52], [0.48, 0.34]]) { box_(e, 0.04, h, 0.54, x, 0.28 + h / 2, 0, T_.oak); tube(e, 0.03, 0.03, 0.7, x, 0.05, 0, T_.dark, { n: 6 }, Math.PI / 2); box_(e, 0.05, 0.24, 0.05, x, 0.17, 0, T_.dark); } box_(e, 0.85, 0.08, 0.42, 0, 0.4, 0, T_.linen, { kind: 'cloth' }); },
   oars(e) { for (const [x, lean] of [[-0.2, 0.09], [0.22, -0.07]]) { tube(e, 0.025, 0.025, 1.7, x, 1.1, -0.84, T_.pale, { n: 8 }, 0.08, 0, lean); box_(e, 0.17, 0.6, 0.03, x - lean * 0.9, 0.31, -0.76, T_.pale, {}, 0.08, 0, lean); } },
   keyHook(e) { box_(e, 0.3, 0.42, 0.03, 0, 1.55, -0.975, T_.oak); tube(e, 0.01, 0.01, 0.09, 0, 1.68, -0.93, T_.brass, { kind: 'plain', n: 6 }, Math.PI / 2 - 0.4); paperAt(e, 0.22, 0.12, 0, 1.4, -0.95); },
+  // Other people's things, piled up, each with its label. No two piles are alike.
+  hoard(e, t) {
+    const k = t.at[0] * 7 + t.at[1] * 3, d = i => dice(k, i), tag = (x, y, z, ry = 0) => { paperAt(e, 0.13, 0.08, x, y, z, 0, ry, 0.12); }, pick = i => [T_.oak, T_.pale, T_.sea, T_.leather, T_.moss, T_.wine][Math.floor(d(i) * 6)];
+    const tops = [-0.56, 0.06, 0.62].map((x, i) => { const w = 0.5 + d(i) * 0.12, h = 0.42 + d(i + 3) * 0.5, z = -0.6 + d(i + 6) * 0.14, ry = (d(i + 9) - 0.5) * 0.3; box_(e, w, h, 0.56, x, h / 2, z, pick(i + 12), {}, 0, ry); box_(e, w + 0.03, 0.05, 0.59, x, h - 0.05, z, T_.dark, {}, 0, ry); tag(x + 0.05, h * 0.55, z + 0.31, ry); return [x, h, z]; });
+    const on = [
+      (x, y, z) => { spun(e, [[0, 0], [0.16, 0], [0.18, 0.1], [0.12, 0.22], [0.04, 0.24], [0.03, 0.29], [0, 0.29]], x, y, z, T_.copper, { kind: 'plain' }); tube(e, 0.02, 0.03, 0.2, x + 0.2, y + 0.16, z, T_.copper, { kind: 'plain', n: 7 }, 0, 0, -0.7); tag(x, y + 0.1, z + 0.19); },
+      (x, y, z) => { const old = e.from; e.from = old.clone().multiply(place_(x, y + 0.63, z, Math.PI, d(20) * 3)); stoolAt(e, 0, 0); e.from = old; tag(x + 0.1, y + 0.05, z + 0.22); },
+      (x, y, z) => { box_(e, 0.4, 0.62, 0.24, x, y + 0.31, z, T_.dark); faceAt(e, 0.13, x, y + 0.42, z + 0.13, 3 + d(21) * 8); tag(x, y + 0.12, z + 0.13); },
+      (x, y, z) => { for (let i = 0; i < 6; i++) box_(e, 0.36 - i * 0.015, 0.07, 0.27, x, y + 0.035 + i * 0.071, z, [T_.wine, T_.leather, T_.sea, T_.plum][i % 4], { kind: 'plain' }, 0, (dice(k + i, 5) - 0.5) * 0.5); mugAt(e, x, y + 0.43, z, T_.paper); },
+      (x, y, z) => { box_(e, 0.52, 0.16, 0.36, x, y + 0.08, z, T_.leather, { kind: 'cloth' }); box_(e, 0.42, 0.14, 0.32, x + 0.03, y + 0.23, z, T_.sea, { kind: 'cloth' }, 0, 0.2); tag(x, y + 0.09, z + 0.19); },
+      (x, y, z) => { spun(e, [[0, 0], [0.09, 0], [0.13, 0.12], [0.07, 0.26], [0.1, 0.36], [0, 0.34]], x - 0.08, y, z, T_.wallpaper, { kind: 'plain' }); bottleAt(e, x + 0.14, y, z + 0.06, T_.bottle, 1.1); tag(x - 0.08, y + 0.14, z + 0.14); },
+    ];
+    tops.forEach(([x, y, z], i) => on[(Math.floor(d(30) * 6) + i * (d(31) > 0.5 ? 1 : 5)) % 6](x, y, z));
+    // Behind and before the boxes: a rug rolled up, a wheel, umbrellas.
+    if (d(40) > 0.5) { tube(e, 0.11, 0.11, 1.9, -0.86, 0.95, -0.84, T_.plum, { kind: 'cloth', n: 10 }, 0, 0, -0.06); tag(-0.84, 1.2, -0.71); } else { e.put(new THREE.TorusGeometry(0.42, 0.035, 6, 22), T_.oak, { at: place_(0.3, 0.43, -0.2, -0.22) }); for (let i = 0; i < 4; i++) box_(e, 0.03, 0.82, 0.03, 0.3, 0.43, -0.2, T_.oak, {}, -0.22, 0, i * Math.PI / 4); tag(0.3, 0.43, -0.16); }
+  },
   wardrobe(e) { box_(e, 1.3, 2.2, 0.62, 0, 1.1, -0.66, T_.oak); for (const x of [-0.32, 0.32]) { box_(e, 0.56, 1.7, 0.03, x, 1.2, -0.34, T_.pale); ball(e, 0.028, x * 0.25, 1.15, -0.31, T_.brass, { kind: 'plain' }); } box_(e, 1.44, 0.12, 0.72, 0, 2.24, -0.64, T_.dark); box_(e, 0.8, 0.25, 0.42, -0.1, 2.42, -0.66, T_.leather, { kind: 'cloth' }); },
 };
 const HEXES = { fire: blend(PALETTE.orange, '#ff8a3a', 0.55), soup: blend('#d8a24a', PALETTE.yellow, 0.2) };

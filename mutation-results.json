@@ -1,0 +1,110 @@
+{
+  "src/casebook.js": {
+    "changes": 29,
+    "failed": 29,
+    "endless": 0,
+    "unnoticed": 0,
+    "ignored": 0,
+    "fingerprint": "056110790f3c",
+    "date": "2026-12-31"
+  },
+  "src/chance.js": {
+    "changes": 4,
+    "failed": 4,
+    "endless": 0,
+    "unnoticed": 0,
+    "ignored": 0,
+    "fingerprint": "1dc8daa8e27a",
+    "date": "2026-12-31"
+  },
+  "src/estate.js": {
+    "changes": 239,
+    "failed": 239,
+    "endless": 0,
+    "unnoticed": 0,
+    "ignored": 1,
+    "fingerprint": "f960216e0ec5",
+    "date": "2026-12-31"
+  },
+  "src/space.js": {
+    "changes": 190,
+    "failed": 174,
+    "endless": 16,
+    "unnoticed": 0,
+    "ignored": 12,
+    "fingerprint": "b529f7fd8227",
+    "date": "2026-12-31"
+  },
+  "src/solve.js": {
+    "changes": 125,
+    "failed": 116,
+    "endless": 9,
+    "unnoticed": 0,
+    "ignored": 0,
+    "fingerprint": "ee8b2ed37cf7",
+    "date": "2026-12-31"
+  },
+  "src/glim.js": {
+    "changes": 134,
+    "failed": 125,
+    "endless": 9,
+    "unnoticed": 0,
+    "ignored": 18,
+    "fingerprint": "d61d1042704d",
+    "date": "2026-12-31"
+  },
+  "src/foes.js": {
+    "changes": 278,
+    "failed": 277,
+    "endless": 1,
+    "unnoticed": 0,
+    "ignored": 25,
+    "fingerprint": "4f87d21bf7bc",
+    "date": "2026-12-31"
+  },
+  "src/visit.js": {
+    "changes": 434,
+    "failed": 431,
+    "endless": 3,
+    "unnoticed": 0,
+    "ignored": 27,
+    "fingerprint": "da819104ca35",
+    "date": "2026-12-31"
+  },
+  "src/steps.js": {
+    "changes": 160,
+    "failed": 155,
+    "endless": 5,
+    "unnoticed": 0,
+    "ignored": 6,
+    "fingerprint": "eb6955048998",
+    "date": "2026-12-31"
+  },
+  "src/shared/kit.js": {
+    "changes": 259,
+    "failed": 247,
+    "endless": 12,
+    "unnoticed": 0,
+    "ignored": 0,
+    "fingerprint": "b59a3b565e0e",
+    "date": "2026-12-31"
+  },
+  "src/shared/binds.js": {
+    "changes": 244,
+    "failed": 244,
+    "endless": 0,
+    "unnoticed": 0,
+    "ignored": 0,
+    "fingerprint": "60a4b47b444d",
+    "date": "2026-12-31"
+  },
+  "src/bundle.js": {
+    "changes": 143,
+    "failed": 143,
+    "endless": 0,
+    "unnoticed": 0,
+    "ignored": 0,
+    "fingerprint": "ac922abec824",
+    "date": "2026-12-31"
+  }
+}
