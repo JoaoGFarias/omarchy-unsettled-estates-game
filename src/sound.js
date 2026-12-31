@@ -45,22 +45,22 @@ function tone_(at, freq, seconds, { type = 'triangle', to = freq, volume = 0.15,
 function rush_(at, seconds, { volume = 0.2, tone = 1200, band = false, wait = 0, soft: soft_ = 0.004, to = tone } = {}) {
   if (!sounding()) return;
   if (!_hiss) noise(0.001, 0.0001);
-  const t = _audio.currentTime + wait;
-  const s = _audio.createBufferSource();
-  const f = _audio.createBiquadFilter();
-  const g_ = _audio.createGain();
-  s.buffer = _hiss;
-  s.loop = true;
-  f.type = band ? 'bandpass' : 'lowpass';
-  f.frequency.setValueAtTime(tone, t);
-  f.frequency.exponentialRampToValueAtTime(to, t + seconds);
-  f.Q.value = band ? 2.5 : 0.5;
-  g_.gain.setValueAtTime(0.0001, t);
-  g_.gain.exponentialRampToValueAtTime(volume, t + soft_);
-  g_.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
-  s.connect(f).connect(g_).connect(out_(at, 1));
-  s.start(t, Math.random() * 0.8);
-  s.stop(t + seconds + 0.02);
+  const start = _audio.currentTime + wait;
+  const source = _audio.createBufferSource();
+  const filter = _audio.createBiquadFilter();
+  const gain = _audio.createGain();
+  source.buffer = _hiss;
+  source.loop = true;
+  filter.type = band ? 'bandpass' : 'lowpass';
+  filter.frequency.setValueAtTime(tone, start);
+  filter.frequency.exponentialRampToValueAtTime(to, start + seconds);
+  filter.Q.value = band ? 2.5 : 0.5;
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(volume, start + soft_);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + seconds);
+  source.connect(filter).connect(gain).connect(out_(at, 1));
+  source.start(start, Math.random() * 0.8);
+  source.stop(start + seconds + 0.02);
 }
 
 const wood = (at, pitch = 1, volume = 0.22) => {

@@ -561,50 +561,50 @@ function splash(x, y, z, hue, n = 10, power = 2) {
 
 const WAX = rgb(TINT.wax);
 const DUST = rgb(blend(TINT.paper, TINT.pale, 0.4));
-function react(e) {
-  const c = crew[e.id];
-  const big = e.kind ? e.kind[0].toUpperCase() + e.kind.slice(1) : '';
-  if (e.type === 'swing') {
+function react(event) {
+  const c = crew[event.id];
+  const big = event.kind ? event.kind[0].toUpperCase() + event.kind.slice(1) : '';
+  if (event.type === 'swing') {
     hands.blow = STRIKE;
     noise_('swing');
-  } else if (e.type === 'miss') noise_('miss');
-  else if (e.type === 'seal') {
+  } else if (event.type === 'miss') noise_('miss');
+  else if (event.type === 'seal') {
     c.flash = 0.6;
     noise_('seal');
     const a = visit.me.yaw;
-    splash(e.x - Math.cos(a) * 0.3, e.kind === 'stool' ? 0.9 : 1.35, e.z - Math.sin(a) * 0.3, WAX, 12, 2.4);
+    splash(event.x - Math.cos(a) * 0.3, event.kind === 'stool' ? 0.9 : 1.35, event.z - Math.sin(a) * 0.3, WAX, 12, 2.4);
     shake = 0.05;
-  } else if (e.type === 'served') {
-    noise_('served', e);
-    splash(e.x, 0.6, e.z, DUST, 16, 1.6);
+  } else if (event.type === 'served') {
+    noise_('served', event);
+    splash(event.x, 0.6, event.z, DUST, 16, 1.6);
     herald(say(`served${big}`), 2.4);
     tell(say(`served${big}`));
-  } else if (e.type === 'notice') {
-    noise_(`notice${big}`, e);
-    caption(`h${big}Notice`, e);
-  } else if (e.type === 'warn') {
-    noise_(`warn${big}`, e);
-    caption(`h${big}Warn`, e);
-  } else if (e.type === 'strike') noise_(`strike${big}`, e);
-  else if (e.type === 'work') noise_(`work${big}`, e);
-  else if (e.type === 'hurt') {
+  } else if (event.type === 'notice') {
+    noise_(`notice${big}`, event);
+    caption(`h${big}Notice`, event);
+  } else if (event.type === 'warn') {
+    noise_(`warn${big}`, event);
+    caption(`h${big}Warn`, event);
+  } else if (event.type === 'strike') noise_(`strike${big}`, event);
+  else if (event.type === 'work') noise_(`work${big}`, event);
+  else if (event.type === 'hurt') {
     shownHurt = 1;
     noise_('hurt');
-    aimAt = { x: e.x, z: e.z, left: 0.8 };
+    aimAt = { x: event.x, z: event.z, left: 0.8 };
     tell(`${say('health')} ${Math.ceil(visit.me.hp)}`);
-  } else if (e.type === 'fall') {
+  } else if (event.type === 'fall') {
     falling = 0.001;
     noise_('fall');
-  } else if (e.type === 'door') {
-    noise_('door', e);
-  } else if (e.type === 'opened') relight(visit.open, !!visit.settled);
-  else if (e.type === 'locked' || e.type === 'bolted') {
-    noise_('locked', e);
-    const text = e.type === 'bolted' ? say('boltedSays') : say(house.plan.says.locked[e.needs]);
+  } else if (event.type === 'door') {
+    noise_('door', event);
+  } else if (event.type === 'opened') relight(visit.open, !!visit.settled);
+  else if (event.type === 'locked' || event.type === 'bolted') {
+    noise_('locked', event);
+    const text = event.type === 'bolted' ? say('boltedSays') : say(house.plan.says.locked[event.needs]);
     herald(text, 2.4);
     urge(text);
-  } else if (e.type === 'room') {
-    const name = say(house.plan.rooms[e.room].name);
+  } else if (event.type === 'room') {
+    const name = say(house.plan.rooms[event.room].name);
     $('room').textContent = name;
     $('room').className = 'show';
     clearTimeout(react.timer);
@@ -612,34 +612,34 @@ function react(e) {
       $('room').className = '';
     }, 2600);
     tell(name);
-  } else if (e.type === 'read') {
+  } else if (event.type === 'read') {
     noise_('read');
-    if (e.first && e.clue) noise_('note');
-    if (e.gives.length) noise_('found');
-    if (built.loose[e.id] && e.gives.length) built.loose[e.id].visible = false;
+    if (event.first && event.clue) noise_('note');
+    if (event.gives.length) noise_('found');
+    if (built.loose[event.id] && event.gives.length) built.loose[event.id].visible = false;
     score = visit.read.filter(id => id !== 'stairs').length;
-    openNote(nameOf(e.id), [say(e.tells)], {
-      found: e.gives.length
+    openNote(nameOf(event.id), [say(event.tells)], {
+      found: event.gives.length
         ? say('found', {
             what: listed(
-              e.gives.map(what => say(what)),
+              event.gives.map(what => say(what)),
               LANG,
             ),
           })
         : null,
     });
-  } else if (e.type === 'heal') {
+  } else if (event.type === 'heal') {
     noise_('heal');
     herald(say('healed'));
-  } else if (e.type === 'nothing') {
+  } else if (event.type === 'nothing') {
     quiet = 0.2;
     noise_('bump');
     urge(say('nothing'));
-  } else if (e.type === 'decide')
+  } else if (event.type === 'decide')
     openNote(nameOf(house.plan.settle.at), [say(house.plan.says.decide)], {
-      ways: [...e.ways.map(way => [way, () => rest(way)]), ['notYet', () => closeNote()]],
+      ways: [...event.ways.map(way => [way, () => rest(way)]), ['notYet', () => closeNote()]],
     });
-  else if (e.type === 'leave') finish();
+  else if (event.type === 'leave') finish();
 }
 
 // The bell. The house lets go: the lamps burn low, day comes in at the windows, and the colours come back everywhere.

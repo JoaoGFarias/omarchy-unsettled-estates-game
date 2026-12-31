@@ -6,20 +6,20 @@ import { HEALTH, enter, wake } from './visit.js';
 const FORMAT = 1;
 const round = v => Math.round(v * 100) / 100;
 const spot = o => [round(o.x), round(o.z), round(o.yaw)];
-export function bundle(g, house) {
+export function bundle(visit, house) {
   return {
     v: FORMAT,
     house: house.plan.id,
-    seed: g.seed,
-    t: round(g.t),
-    me: [...spot(g.me), round(g.me.hp)],
-    open: g.open.map((_, id) => (g.opening.includes(id) ? 1 : 0)),
-    has: g.has,
-    read: g.read,
-    used: g.used,
-    foes: g.foes.map(f => (lively(f) ? round(f.hp) : [f.mode, ...spot(f)])),
-    settled: g.settled,
-    falls: g.falls,
+    seed: visit.seed,
+    t: round(visit.t),
+    me: [...spot(visit.me), round(visit.me.hp)],
+    open: visit.open.map((_, id) => (visit.opening.includes(id) ? 1 : 0)),
+    has: visit.has,
+    read: visit.read,
+    used: visit.used,
+    foes: visit.foes.map(f => (lively(f) ? round(f.hp) : [f.mode, ...spot(f)])),
+    settled: visit.settled,
+    falls: visit.falls,
   };
 }
 
@@ -49,9 +49,9 @@ export function unbundle(data, house) {
     (settled !== null && !house.plan.settle.ways.includes(settled))
   )
     return null;
-  const g = enter(house, data.seed);
+  const visit = enter(house, data.seed);
   const [x, z, yaw, hp] = me;
-  Object.assign(g, {
+  Object.assign(visit, {
     t: data.t,
     open: open.map(v => (v ? 1 : 0)),
     opening: house.doors.map(d => d.id).filter(id => open[id]),
@@ -62,22 +62,22 @@ export function unbundle(data, house) {
     falls: data.falls,
   });
   // The household goes back to its work; what was served or let go stays where it stood.
-  g.foes = foes.map((f, id) =>
+  visit.foes = foes.map((f, id) =>
     Array.isArray(f)
       ? { ...raise(house, house.foes[id], id), mode: f[0], x: f[1], z: f[2], yaw: f[3], hp: 0 }
-      : { ...raise(house, house.foes[id], id), hp: Math.min(f, g.foes[id].hp) },
+      : { ...raise(house, house.foes[id], id), hp: Math.min(f, visit.foes[id].hp) },
   );
   if (!hp) {
-    wake(g, house);
-    return g;
+    wake(visit, house);
+    return visit;
   }
   const cell = cellAt(house, x, z);
   const door = house.door[cell];
-  const free = house.solid[cell] === false && !house.block[cell] && (door < 0 || g.open[door] === 1);
-  g.me.hp = Math.min(HEALTH, hp);
+  const free = house.solid[cell] === false && !house.block[cell] && (door < 0 || visit.open[door] === 1);
+  visit.me.hp = Math.min(HEALTH, hp);
   if (free) {
-    Object.assign(g.me, { x, z, yaw });
-    if (door < 0) g.room = house.room[cell];
+    Object.assign(visit.me, { x, z, yaw });
+    if (door < 0) visit.room = house.room[cell];
   }
-  return g;
+  return visit;
 }

@@ -70,15 +70,15 @@ export function faults(plan) {
   const floor = ([x, y]) => /[A-Z]/.test(plan.rows[y]?.[x] ?? '');
   if (plan.rows.some(row => row.length !== w)) return ['the rows are not equally long'];
   plan.rows.forEach((row, y) =>
-    [...row].forEach((c, x) => {
-      if (c === '#') return;
+    [...row].forEach((letter, x) => {
+      if (letter === '#') return;
       if (!x || !y || x === w - 1 || y === h - 1) out.push(`open at the edge: ${x},${y}`);
-      if (/[A-Z]/.test(c)) {
-        if (!plan.rooms[c]) out.push(`no room ${c}: ${x},${y}`);
+      if (/[A-Z]/.test(letter)) {
+        if (!plan.rooms[letter]) out.push(`no room ${letter}: ${x},${y}`);
         return;
       }
-      if (!plan.doors[c]) {
-        out.push(`no door ${c}: ${x},${y}`);
+      if (!plan.doors[letter]) {
+        out.push(`no door ${letter}: ${x},${y}`);
         return;
       }
       const open = [
@@ -88,7 +88,7 @@ export function faults(plan) {
         [x, y + 1],
       ].map(floor);
       if (open.join() !== 'true,true,false,false' && open.join() !== 'false,false,true,true')
-        out.push(`door ${c} does not stand between two rooms`);
+        out.push(`door ${letter} does not stand between two rooms`);
     }),
   );
   const given = new Set(givenBy(plan.things));

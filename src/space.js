@@ -68,33 +68,33 @@ function settleIn(house, open, body) {
 export function clear(house, open, ax, az, bx, bz, low = false) {
   const dx = bx - ax;
   const dz = bz - az;
-  const sx = Math.sign(dx);
-  const sz = Math.sign(dz);
-  let c = cellAt(house, ax, az);
-  let t = 0;
+  const stepX = Math.sign(dx);
+  const stepZ = Math.sign(dz);
+  let cell = cellAt(house, ax, az);
+  let passed = 0;
   // Stryker disable EqualityOperator: s is never 0 after the first test
   const edge = (o, d, s) => (s === 0 ? Infinity : ((Math.floor(o / CELL) + (s > 0 ? 1 : 0)) * CELL - o) / d);
   // Stryker restore EqualityOperator
-  let tx = edge(ax, dx, sx);
-  let tz = edge(az, dz, sz);
+  let nextX = edge(ax, dx, stepX);
+  let nextZ = edge(az, dz, stepZ);
   for (;;) {
-    if (house.solid[c] || (low && house.block[c] && t > 0)) return false;
-    const out = Math.min(tx, tz, 1);
+    if (house.solid[cell] || (low && house.block[cell] && passed > 0)) return false;
+    const out = Math.min(nextX, nextZ, 1);
     // Stryker disable EqualityOperator: differs only for a point exactly on a shut door's middle line, where nobody can be
-    if (shut(house, open, c)) {
-      const m = middle(house, c);
-      const at = house.doors[house.door[c]].along === 'x' ? (m.x - ax) / dx : (m.z - az) / dz;
-      if (at >= t && at <= out) return false;
+    if (shut(house, open, cell)) {
+      const m = middle(house, cell);
+      const at = house.doors[house.door[cell]].along === 'x' ? (m.x - ax) / dx : (m.z - az) / dz;
+      if (at >= passed && at <= out) return false;
     }
     // Stryker restore EqualityOperator
     if (out === 1) return true;
-    t = out;
-    if (tx < tz) {
-      c += sx;
-      tx += CELL / Math.abs(dx);
+    passed = out;
+    if (nextX < nextZ) {
+      cell += stepX;
+      nextX += CELL / Math.abs(dx);
     } else {
-      c += sz * house.w;
-      tz += CELL / Math.abs(dz);
+      cell += stepZ * house.w;
+      nextZ += CELL / Math.abs(dz);
     }
   }
 }

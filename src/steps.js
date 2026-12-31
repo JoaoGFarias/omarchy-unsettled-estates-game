@@ -24,18 +24,18 @@ export const ACTS = {
 const square = yaw => Math.round(yaw / QUARTER);
 
 // Puts Ivo in the middle of his cell, looking along a wall. For going over from flowing play.
-export function align(g, house) {
-  let c = cellAt(house, g.me.x, g.me.z);
-  if (house.block[c]) c = nearestFree(g, house, c);
-  Object.assign(g.me, middle(house, c), { yaw: square(g.me.yaw) * QUARTER });
-  g.act = null;
+export function align(visit, house) {
+  let c = cellAt(house, visit.me.x, visit.me.z);
+  if (house.block[c]) c = nearestFree(visit, house, c);
+  Object.assign(visit.me, middle(house, c), { yaw: square(visit.me.yaw) * QUARTER });
+  visit.act = null;
 }
 
 // Stryker disable ArithmeticOperator: the same four cells either way, only the order of two exactly as near
-const nearestFree = (g, house, c) => {
+const nearestFree = (visit, house, c) => {
   const far = i => {
     const m = middle(house, i);
-    return Math.hypot(m.x - g.me.x, m.z - g.me.z);
+    return Math.hypot(m.x - visit.me.x, m.z - visit.me.z);
   };
   return [1, -1, house.w, -house.w]
     .map(d => c + d)
@@ -45,10 +45,10 @@ const nearestFree = (g, house, c) => {
 
 // Stryker restore ArithmeticOperator
 // Begins an action. Says 'wall' or 'foe' if there is no room for that step, and then no time passes.
-export function act(g, house, name) {
+export function act(visit, house, name) {
   const { lasts, ahead = 0, side = 0 } = ACTS[name];
-  const from = cellAt(house, g.me.x, g.me.z);
-  const k = ((square(g.me.yaw) % 4) + 4) % 4;
+  const from = cellAt(house, visit.me.x, visit.me.z);
+  const k = ((square(visit.me.yaw) % 4) + 4) % 4;
   const [fx, fz] = [
     [1, 0],
     [0, 1],
@@ -60,44 +60,50 @@ export function act(g, house, name) {
     if (house.solid[to] || house.block[to]) return 'wall';
     // Stryker disable EqualityOperator: a distance is never exactly the limit
     const m = middle(house, to);
-    if (g.foes.some(f => lively(f) && Math.hypot(f.x - m.x, f.z - m.z) < f.r + g.me.r + 0.15)) return 'foe';
+    if (visit.foes.some(f => lively(f) && Math.hypot(f.x - m.x, f.z - m.z) < f.r + visit.me.r + 0.15)) return 'foe';
   }
   // Stryker restore EqualityOperator
-  g.act = {
+  visit.act = {
     name,
     left: Math.round(lasts / TICK),
     whole: Math.round(lasts / TICK),
     from,
     to,
-    yaw: square(g.me.yaw),
+    yaw: square(visit.me.yaw),
     struck: false,
     tried: false,
   };
-  for (const foe of g.foes) foe.fresh = false;
+  for (const foe of visit.foes) foe.fresh = false;
   return null;
 }
 
 // One tick of the action under way. Without one the world stands still.
-export function follow(g, house) {
-  const { act: a } = g;
-  if (!a) return [];
-  const { ahead = 0, side = 0, turn = 0 } = ACTS[a.name];
-  const first = a.left === a.whole;
-  const input = { ahead, side, spin: (turn * QUARTER) / a.whole, use: a.name === 'use' && first, strike: a.name === 'strike' && !a.struck };
+export function follow(visit, house) {
+  const { act: doing } = visit;
+  if (!doing) return [];
+  const { ahead = 0, side = 0, turn = 0 } = ACTS[doing.name];
+  const first = doing.left === doing.whole;
+  const input = {
+    ahead,
+    side,
+    spin: (turn * QUARTER) / doing.whole,
+    use: doing.name === 'use' && first,
+    strike: doing.name === 'strike' && !doing.struck,
+  };
   // A blow asked for too early waits until his arm is free, unless something raises itself meanwhile.
-  const waits = a.name === 'strike' && !a.struck && g.me.cool > 0;
-  const out = tick(g, house, input);
-  if (out.some(e => e.type === 'swing')) a.struck = true;
-  if (waits && !a.struck) {
-    if (out.some(e => e.type === 'warn')) g.act = null;
+  const waits = doing.name === 'strike' && !doing.struck && visit.me.cool > 0;
+  const out = tick(visit, house, input);
+  if (out.some(e => e.type === 'swing')) doing.struck = true;
+  if (waits && !doing.struck) {
+    if (out.some(e => e.type === 'warn')) visit.act = null;
     return out;
   }
-  a.left--;
+  doing.left--;
   // A step into a shut door only pushes it: he stays where he was, and the next step goes through.
-  if (a.tried && shut(house, g.open, a.to)) Object.assign(g.me, middle(house, a.from));
-  if (a.left > 0) return out;
-  const reached = cellAt(house, g.me.x, g.me.z) === a.to && !a.tried;
-  Object.assign(g.me, middle(house, reached ? a.to : a.from), { yaw: (a.yaw + turn) * QUARTER });
-  g.act = null;
+  if (doing.tried && shut(house, visit.open, doing.to)) Object.assign(visit.me, middle(house, doing.from));
+  if (doing.left > 0) return out;
+  const reached = cellAt(house, visit.me.x, visit.me.z) === doing.to && !doing.tried;
+  Object.assign(visit.me, middle(house, reached ? doing.to : doing.from), { yaw: (doing.yaw + turn) * QUARTER });
+  visit.act = null;
   return out;
 }
