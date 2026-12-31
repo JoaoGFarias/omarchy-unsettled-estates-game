@@ -13,7 +13,9 @@ The [story](docs/STORY.md) and the [walkthrough](docs/WALKTHROUGH.md) give every
 
 ## Install
 
-Not published yet, so there is nothing to install from. To try it, put this folder beside your other Game Vibes games, where `three.min.js` lies one folder up, and open `index.html`.
+```bash
+omarchy games vibes install https://github.com/JoaoGFarias/omarchy-unsettled-estates-game.git
+```
 
 ## Play
 

@@ -4,11 +4,11 @@ This is a job for a person. You do not need to know the game or its code. Work t
 
 ## The game
 
-You walk through a sunken inn in first person, read what you find, and put wax seals on furniture that attacks: stools and coat stands. The goal: find out whose inn it was, find two things, take them to the bell in the taproom, choose what to do, and leave by the stairs. It takes about ten minutes. There are two ways to move: **Flowing** (real time) and **Step by step** (the house waits for you).
+You walk through sunken houses in first person, read what you find, and put wax seals on furniture that attacks: stools and coat stands. There are four houses. Each opens when the one before is settled, and one is enough for this audit. In the first, an inn, find out whose it was, find two things, take them to the bell in the taproom, choose what to do, and leave by the stairs. That takes about ten minutes. If you get stuck, the [walkthrough](docs/WALKTHROUGH.md) says where everything is.There are two ways to move: **Flowing** (real time) and **Step by step** (the house waits for you).
 
 ## Start
 
-Needs Omarchy. The game is not published yet: you need a copy of its folder, placed beside another Game Vibes game so that `three.min.js` lies one folder up. Open its `index.html` in Chromium.
+Needs Omarchy. Install it with `omarchy games vibes install https://github.com/JoaoGFarias/omarchy-unsettled-estates-game.git`, then open **Unsettled Estates** in Game Vibes. For the steps that need Chromium's own switches, open its `index.html` in Chromium.
 
 - **Options:** press **O** on the title, pause or end screen: **Language**, **Movement** (As the system says, Less, Full), **Glow**, **Sound**, **How to move**, **Turning**, **Mouse**, **Captions**, **Log**. **Esc** goes back.
 - **Log:** Options, **Log**, then **Show** or **Save as a file**.
