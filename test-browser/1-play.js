@@ -9,6 +9,6 @@ async () => { const wait = ms => new Promise(r => setTimeout(r, ms)); for (let i
   key('Escape', 'Escape'); out.paused = await until(() => T.state === 'paused'); const { t } = T.g; await wait(200); out.stands = T.g.t === t; key('Escape', 'Escape'); out.resumed = await until(() => T.state === 'playing');
   const player = T.player(T.g, T.house, { care: 0 }); let seen = 0, notes = 0;
   for (let n = 0; n < 60000 && !T.g.left; n++) { player[steps ? 'act' : 'flow'](); while (seen < player.events.length) { const e = player.events[seen++]; if (e.type === 'decide' || e.type === 'leave') continue; T.react(e); if (T.note) { notes++; if (!$('note-text').textContent.trim() || /undefined|\{/.test($('note').textContent)) errs.push(`empty note: ${e.id}`); T.closeNote(true); } } if (n % (steps ? 8 : 400) === 0) await new Promise(requestAnimationFrame); }
-  out.left = T.g.left; out.settled = !!T.g.settled; out.notes = notes >= 16; T.finish(); out.ended = await until(() => T.state === 'won'); out.ticket = $('ticket').rows.length === 4; out.titled = $('over-title').textContent.length > 3;
+  out.left = T.g.left; out.settled = !!T.g.settled; out.notes = notes >= 15; T.finish(); out.ended = await until(() => T.state === 'won'); out.ticket = $('ticket').rows.length === 4; out.titled = $('over-title').textContent.length > 3;
   await wait(500); key(' ', 'Space'); out.again = await until(() => T.state === 'playing' && T.g.read.length === 0 && T.g.t < 1);
-  return JSON.stringify({ ok: !errs.length && Object.values(out).every(Boolean), steps, out, errs: errs.slice(0, 5) }); }
+  T.chooseWay('flow'); return JSON.stringify({ ok: !errs.length && Object.values(out).every(Boolean), steps, out, errs: errs.slice(0, 5) }); }

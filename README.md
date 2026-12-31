@@ -1,6 +1,6 @@
 # Unsettled Estates
 
-A house in which something was left unsettled doesn't rest. The lamps keep burning, the furniture goes on with its work, and nobody who comes in is let near. Ivo is sent to such houses with a lantern, a seal and a writ: he finds out whose house it was, puts right what was left, and leaves.
+When somebody dies with a matter unsettled, their house sinks into the ground. The lamps keep burning down there, and the furniture goes on with its work and lets nobody near. Ivo goes down with a lantern, a seal and a writ: he finds out whose house it was, puts right what was left open, and the house comes up again.
 
 This is the first estate, the Clockless Inn: nine rooms, made by hand. It takes about ten minutes.
 

@@ -13,12 +13,14 @@ const TINT = {
 const KIND = { plain: 0, boards: 1, flags: 2, panel: 3, paper: 4, stone: 5, tile: 6, slats: 7, wood: 8, cloth: 9, runner: 10, earth: 11, books: 12, plaster: 13, script: 14, dial: 15 };
 
 const ink = {                      // shared by every material, so one change reaches all of them
-  uGlow: { value: null }, uWay: { value: null }, uSize: { value: new THREE.Vector2(1, 1) }, uLantern: { value: V() }, uLanternHue: { value: V(...HUES.lamp) }, uLanternPower: { value: 1 }, uTime: { value: 0 }, uDay: { value: 0 }, uFlicker: { value: 1 },
+  uNoise: { value: GRAIN }, uGlow: { value: null }, uWay: { value: null }, uSize: { value: new THREE.Vector2(1, 1) }, uLantern: { value: V() }, uLanternHue: { value: V(...HUES.lamp) }, uLanternPower: { value: 1 }, uTime: { value: 0 }, uDay: { value: 0 }, uFlicker: { value: 1 },
   uGround: { value: V(...rgb(GROUND)) }, uInk: { value: V(...rgb(INK)) }, uPale: { value: V(...rgb(PALE)) }, uDark: { value: DARK ? 1 : 0 }, uCast: { value: null }, uCastAt: { value: new THREE.Matrix4() }, uFar: { value: new THREE.Vector2(15, 34) },
 };
+// Soft noise comes from a small table of chances, blended by the card: one look-up instead of four sums.
+const GRAIN = new THREE.DataTexture(Uint8Array.from({ length: 65536 }, (_, i) => dice(i, 11) * 256), 256, 256, THREE.RedFormat); GRAIN.wrapS = GRAIN.wrapT = THREE.RepeatWrapping; GRAIN.minFilter = GRAIN.magFilter = THREE.LinearFilter; GRAIN.needsUpdate = true;
 const NOISE = `
   float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-  float soft(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }`;
+uniform sampler2D uNoise; float soft(vec2 p) { vec2 i = floor(p), f = p - i; f = f * f * (3. - 2. * f); return texture(uNoise, (i + f + .5) / 256.).r; }`;
 const VERTEX = `
   in vec3 aTint; in vec4 aMat; out vec3 vTint, vWorld, vLocal, vN, vLN, vView; out vec4 vMat; out float vFar; uniform float uNear, uSway, uTime;
   void main() {
@@ -72,10 +74,10 @@ const FRAGMENT = `
     float coat = .22 * smoothstep(.07 - e, .07 + e, u) + .26 * smoothstep(.17 - e, .17 + e, u) + .27 * smoothstep(.33 - e, .33 + e * 1.4, u) + .25 * smoothstep(.58 - e, .58 + e * 2., u); coat = mix(coat, clamp(u * 1.45, 0., 1.), .5);
     if (kind == 15 || vMat.z > 0.) coat = max(coat, vMat.z);
     // Hatching: its lines keep about the same width on the screen, however far away the surface is.
-    float foot = max(length(fwidth(hp)), 1e-4), lod = log2(foot * 260.), whole = floor(lod), part = lod - whole; vec2 h1 = hp / exp2(whole), h2 = h1 * .5; float wob2 = (soft(hp * 3.) - .5) * .05; float dim = 1. - clamp(coat, 0., 1.);
-    #define HATCH(q, k) (1. - smoothstep(k - .1, k + .14, abs(fract(q * 14.) - .5) * 2.))
+    float foot = max(length(fwidth(hp)), 1e-4), lod = log2(foot * 260.), whole = floor(lod), part = lod - whole; vec2 h1 = hp / exp2(whole), h2 = h1 * .5; float wob2 = (soft(hp * 2.) - .5) * .008; float dim = 1. - clamp(coat, 0., 1.);
+    #define HATCH(q, k) (1. - smoothstep(k - .1, k + .14, abs(fract((q) * 40.) - .5) * 2.))
     float one = mix(HATCH((h1.x + h1.y) * .7 + wob2, dim * .55), HATCH((h2.x + h2.y) * .7 + wob2, dim * .55), part), two = mix(HATCH((h1.x - h1.y) * .7 + wob2, dim * .5), HATCH((h2.x - h2.y) * .7 + wob2, dim * .5), part);
-    float hatch = max(one * smoothstep(.2, .5, dim), two * smoothstep(.55, .8, dim)) * (uDark > .5 ? smoothstep(0., .25, coat) * .5 : .34) * (uNear > .5 ? .6 : 1.);
+    float hatch = max(one * smoothstep(.2, .5, dim), two * smoothstep(.55, .8, dim)) * (uDark > .5 ? smoothstep(0., .25, coat) * .5 : .28) * (uNear > .5 ? .6 : 1.);
     vec3 lit = base * mix(vec3(1.), hue, uDark > .5 ? .55 : .28) * (uDark > .5 ? 1.06 : 1.12), col = mix(uGround * (uDark > .5 ? 1. + .3 * dot(base, vec3(.33)) : 1. - .1 * (1. - dot(base, vec3(.33)))), min(lit, 1.), coat);
     if (vMat.z > 0.) col = mix(col, base, vMat.z);
     vec3 pen = mix(uPale, uInk, smoothstep(.12, .42, coat)); float bare = uDark > .5 ? mix(.3, .8, smoothstep(.1, .45, coat)) : mix(.42, .72, coat);
@@ -108,7 +110,7 @@ class Etching {
 // ---- The page: what was drawn, outlined and put on paper ---------------------------------------------------------------
 const world = new THREE.Scene(), eye = new THREE.PerspectiveCamera(70, 1, 0.05, 90), caster = new THREE.PerspectiveCamera(112, 1, 0.12, 14); eye.rotation.order = caster.rotation.order = 'YXZ'; eye.layers.enable(1);
 let sheet = null, castSheet = null, page_ = null;
-const paper = { uInkMap: { value: null }, uFormMap: { value: null }, uPixel: { value: new THREE.Vector2() }, uThick: { value: 1 }, uGround: ink.uGround, uInk: ink.uInk, uPale: ink.uPale, uDark: ink.uDark, uHurt: { value: 0 }, uFall: { value: 0 }, uTime: ink.uTime, uGlowOn: { value: 1 }, uWax: { value: V(...rgb(TINT.wax)) } };
+const paper = { uNoise: ink.uNoise, uInkMap: { value: null }, uFormMap: { value: null }, uPixel: { value: new THREE.Vector2() }, uThick: { value: 1 }, uGround: ink.uGround, uInk: ink.uInk, uPale: ink.uPale, uDark: ink.uDark, uHurt: { value: 0 }, uFall: { value: 0 }, uTime: ink.uTime, uGlowOn: { value: 1 }, uWax: { value: V(...rgb(TINT.wax)) } };
 function buildPaper() {
   sheet = new THREE.WebGLRenderTarget(4, 4, { count: 2, samples: 4, type: THREE.UnsignedByteType, minFilter: THREE.LinearFilter }); sheet.textures[1].type = THREE.HalfFloatType; sheet.textures[1].minFilter = sheet.textures[1].magFilter = THREE.NearestFilter;
   castSheet = new THREE.WebGLRenderTarget(1024, 1024, { depthTexture: new THREE.DepthTexture(1024, 1024, THREE.UnsignedIntType) }); ink.uCast.value = castSheet.depthTexture;
@@ -144,7 +146,7 @@ function drawWorld() {
 const AIR = 160, air = { n: 0, at: new Float32Array(AIR * 4), hue: new Float32Array(AIR * 4), mesh: null };
 function buildAir() {
   const g = new THREE.InstancedBufferGeometry(), quad = new THREE.PlaneGeometry(2, 2); g.index = quad.index; g.setAttribute('position', quad.attributes.position); for (const [name, list] of [['aAt', air.at], ['aHue', air.hue]]) g.setAttribute(name, new THREE.InstancedBufferAttribute(list, 4).setUsage(THREE.DynamicDrawUsage));
-  air.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, transparent: true, depthWrite: false, uniforms: { uTime: ink.uTime, uDark: ink.uDark }, vertexShader: 'in vec4 aAt, aHue; out vec2 vP; out vec4 vHue; void main() { vP = position.xy; vHue = aHue; vec4 v = viewMatrix * vec4(aAt.xyz, 1.); v.xy += position.xy * aAt.w; gl_Position = projectionMatrix * v; }', fragmentShader: `
+  air.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, transparent: true, depthWrite: false, uniforms: { uNoise: ink.uNoise, uTime: ink.uTime, uDark: ink.uDark }, vertexShader: 'in vec4 aAt, aHue; out vec2 vP; out vec4 vHue; void main() { vP = position.xy; vHue = aHue; vec4 v = viewMatrix * vec4(aAt.xyz, 1.); v.xy += position.xy * aAt.w; gl_Position = projectionMatrix * v; }', fragmentShader: `
     precision highp float; in vec2 vP; in vec4 vHue; layout(location = 0) out vec4 oInk; layout(location = 1) out vec4 oForm; uniform float uTime, uDark; ${NOISE}
     void main() {
       float r = length(vP), a = atan(vP.y, vP.x), k = floor(vHue.a), s = fract(vHue.a), o = 0.;
