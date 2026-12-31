@@ -68,4 +68,4 @@ async () => {
   out.pauseFocus = document.activeElement.closest('#paused') !== null;
   if (cut().length) errs.push(`pause cut off: ${cut()}`);
   return JSON.stringify({ ok: !errs.length && Object.values(out).every(Boolean), out, lang: document.documentElement.lang, errs });
-};
+}

@@ -68,4 +68,4 @@ async () => {
   out.again = await until(() => T.state === 'playing' && T.g.read.length === 0 && T.g.t < 1);
   T.chooseWay('flow');
   return JSON.stringify({ ok: !errs.length && Object.values(out).every(Boolean), steps, out, errs: errs.slice(0, 5) });
-};
+}

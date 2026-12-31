@@ -55,4 +55,4 @@ async () => {
   T.put(13, 18, 90);
   out.left = await press('e', 'KeyE', () => T.state === 'won');
   return JSON.stringify({ ok: !errs.length && Object.values(out).every(Boolean), out, way: T.g.settled, errs });
-};
+}

@@ -54,4 +54,4 @@ async () => {
     T.show('title');
   }
   return JSON.stringify({ ok: !errs.length && Object.values(out).every(Boolean), turn, out, errs });
-};
+}

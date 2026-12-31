@@ -73,4 +73,4 @@ async () => {
   T.forget();
   T.chooseWay('flow');
   return JSON.stringify({ ok: !errs.length && Object.values(out).every(Boolean), out, errs: errs.slice(0, 6) });
-};
+}
