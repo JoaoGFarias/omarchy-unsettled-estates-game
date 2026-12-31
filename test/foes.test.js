@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { AT_ONCE, KINDS, hurt, live, lively, raise, seal } from '../src/foes.js';
+import { AT_ONCE, HIT, KINDS, SPREAD, hurt, live, lively, raise, seal, sealsFor } from '../src/foes.js';
 import { HEALTH, TICK, enter, tick } from '../src/visit.js';
 import { bare, hall } from '../testlib/plans.js';
 
@@ -33,3 +33,6 @@ test('health never goes below nothing, and he falls once', () => { const g = { m
 test('once he has fallen nobody strikes him again', () => { const house = hall([[4, 5], [6, 5]].map(at => ({ kind: 'coat', at }))), g = enter(house, 2); g.me.hp = 5; for (const [i, f] of g.foes.entries()) Object.assign(f, { x: i ? 12.5 : 9.5, z: 11, mode: 'warn', left: TICK / 2 }); assert.deepEqual(types(tick(g, house, {})), ['strike', 'hurt', 'fall']); });
 test('a warning given during an action waits for the next one', () => { const { house, g, foe } = meet('coat', { x: 9.4, z: 11, mode: 'hunt' }); g.act = {}; tick(g, house, {}); assert.equal(foe.fresh, true); run(g, house, 2); assert.deepEqual([foe.mode, foe.left], ['warn', KINDS.coat.warn]); foe.fresh = false; run(g, house, 1); assert.notEqual(foe.mode, 'warn'); });
 test('everyone starts at work, at its own place', () => { const house = hall([{ kind: 'coat', at: [2, 3] }]), f = raise(house, house.foes[0], 0); assert.deepEqual([f.x, f.z, f.hp, f.r, f.mode], [5, 7, 52, 0.4, 'work']); });
+test('health just over three of the weakest seals needs a fourth', () => { KINDS.test = { health: HIT * (1 - SPREAD) * 3 + 0.1 }; try { assert.equal(sealsFor('test'), 4); } finally { delete KINDS.test; } });
+test('having noticed him it comes at once, with nothing to wait for', () => { const { house, g, foe } = meet('stool', { x: 8, z: 11, mode: 'notice', left: 0 }); tick(g, house, {}); assert.deepEqual([foe.mode, foe.cool], ['hunt', 0]); assert.deepEqual(types(tick(g, house, {})), ['warn']); });
+test('furniture that is served is in nobody’s way', () => { const house = hall([[3, 5], [4, 5]].map(at => ({ kind: 'coat', at }))), g = enter(house, 2); Object.assign(g.me, { x: 17, z: 11, hp: 1e6 }); const [mover, done] = g.foes; Object.assign(mover, { mode: 'hunt', x: 7.5, z: 11 }); Object.assign(done, { mode: 'served', x: 8, z: 11 }); tick(g, house, {}); assert.ok(mover.x > 7.5 && mover.x < 8); });

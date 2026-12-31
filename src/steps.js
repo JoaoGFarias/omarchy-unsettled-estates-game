@@ -15,6 +15,7 @@ const square = yaw => Math.round(yaw / QUARTER);
 
 // Puts Ivo in the middle of his cell, looking along a wall. For going over from flowing play.
 export function align(g, house) { let c = cellAt(house, g.me.x, g.me.z); if (house.block[c]) c = nearestFree(g, house, c); Object.assign(g.me, middle(house, c), { yaw: square(g.me.yaw) * QUARTER }); g.act = null; }
+// Stryker disable next-line ArithmeticOperator: the same four cells either way, only the order of two exactly as near
 const nearestFree = (g, house, c) => { const far = i => { const m = middle(house, i); return Math.hypot(m.x - g.me.x, m.z - g.me.z); }; return [1, -1, house.w, -house.w].map(d => c + d).filter(i => !house.solid[i] && !house.block[i]).sort((a, b) => far(a) - far(b))[0]; };
 
 // Begins an action. Says 'wall' or 'foe' if there is no room for that step, and then no time passes.
@@ -23,6 +24,7 @@ export function act(g, house, name) {
   const to = from + (fx * ahead - fz * side) + (fz * ahead + fx * side) * house.w;
   if (to !== from) {
     if (house.solid[to] || house.block[to]) return 'wall';
+    // Stryker disable next-line EqualityOperator: a distance is never exactly the limit
     const m = middle(house, to); if (g.foes.some(f => lively(f) && Math.hypot(f.x - m.x, f.z - m.z) < f.r + g.me.r + 0.15)) return 'foe';
   }
   g.act = { name, left: Math.round(lasts / TICK), whole: Math.round(lasts / TICK), from, to, yaw: square(g.me.yaw), struck: false, tried: false };

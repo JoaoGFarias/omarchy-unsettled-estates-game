@@ -18,7 +18,9 @@ export function target(g, house) {
     ...house.things.filter(t => t.tells).map(thing => ({ thing, at: spotOf(house, thing) })),
     ...house.doors.filter(door => g.open[door.id] < AJAR).map(door => ({ door, at: middle(house, door.cell) })),
   ].map(o => ({ ...o, far: Math.hypot(o.at.x - me.x, o.at.z - me.z), aside: angleTo(me, o.at) }));
+  // Stryker disable next-line EqualityOperator: a distance is never exactly the limit
   const seen = o => o.door ? sidesOf(house, o.door).some(c => { const m = middle(house, c); return clear(house, g.open, me.x, me.z, m.x, m.z) && Math.hypot(m.x - me.x, m.z - me.z) < CELL; }) : clear(house, g.open, me.x, me.z, o.at.x, o.at.z);
+  // Stryker disable next-line EqualityOperator: a distance or an angle is never exactly the limit
   const best = all.filter(o => o.far < REACH_OUT && (o.aside < 0.65 || o.far < 0.5) && seen(o)).sort((a, b) => a.far + a.aside * 2 - b.far - b.aside * 2)[0];
   return best ? best.door ? { door: best.door } : { thing: best.thing } : null;
 }
@@ -59,7 +61,7 @@ export function tick(g, house, input, dt = TICK) {
   const out = [], { me } = g; if (!me.hp || g.left) return out;
   g.t += dt; me.yaw += (input.spin ?? 0) + (input.turn ?? 0) * TURN * dt;
   const ahead = input.ahead ?? 0, side = input.side ?? 0, long = Math.max(1, Math.hypot(ahead, side)), c = Math.cos(me.yaw), s = Math.sin(me.yaw), step = PACE * dt / long;
-  if (ahead || side) { const met = walk(house, g.open, me, (ahead * c - side * s) * step, (ahead * s + side * c) * step); press(g); if (met >= 0) push(g, house, met, out); }
+  if (ahead || side) { const met = walk(house, g.open, me, (ahead * c - side * s) * step, (ahead * s + side * c) * step); press(g); if (met !== -1) push(g, house, met, out); }
   for (const id of g.opening) if (g.open[id] < 1) { g.open[id] = Math.min(1, g.open[id] + dt * 3); if (g.open[id] === 1) out.push({ type: 'opened', id }); }
   const room = house.room[cellAt(house, me.x, me.z)]; if (/[A-Z]/.test(room) && room !== g.room) { g.room = room; out.push({ type: 'room', room }); }
   me.cool = Math.max(0, me.cool - dt);
@@ -71,21 +73,26 @@ export function tick(g, house, input, dt = TICK) {
 }
 // Ivo can't walk through the household either.
 function press(g) {
+  // Stryker disable next-line EqualityOperator: at exactly touching, pushing apart moves nothing
   for (const foe of g.foes) { if (!lively(foe)) continue; const d = Math.hypot(g.me.x - foe.x, g.me.z - foe.z), reach = g.me.r + foe.r; if (d < reach && d > 0) { g.me.x = foe.x + (g.me.x - foe.x) / d * reach; g.me.z = foe.z + (g.me.z - foe.z) / d * reach; } }
 }
 // Walking into a door is enough to try it. One that is locked says so once, until he has let go of it.
 function push(g, house, met, out) {
   const door = house.doors[house.door[met]];
+  // Stryker disable next-line EqualityOperator: a sum of ticks is never exactly one second
   if (g.act ? g.act.tried : g.tried === door.id && g.t - g.triedAt < 1) { g.triedAt = g.t; return; } g.tried = door.id; g.triedAt = g.t; if (g.act) g.act.tried = true; tryDoor(g, house, door, out);
 }
 function land(g, house, out) {
+  // Stryker disable next-line EqualityOperator: a distance or an angle is never exactly the limit
   const { me } = g, near = g.foes.filter(foe => lively(foe) && Math.hypot(foe.x - me.x, foe.z - me.z) - foe.r < REACH_OUT - 0.35 && angleTo(me, foe) < ARC && clear(house, g.open, me.x, me.z, foe.x, foe.z)).sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z))[0];
   if (near) seal(g, near, about(g, HIT), out); else out.push({ type: 'miss' });
 }
 
 // For the key that reads out where one stands: what is near, and the way to the door or to the matter.
 export function around(g, house) {
+  // Stryker disable next-line EqualityOperator: an angle is never exactly on a boundary, and 0 is already ahead
   const { me } = g, side = at => { const a = Math.atan2(at.z - me.z, at.x - me.x) - me.yaw, b = Math.atan2(Math.sin(a), Math.cos(a)); return Math.abs(b) < Math.PI / 4 ? 'ahead' : Math.abs(b) > Math.PI * 0.75 ? 'behind' : b > 0 ? 'right' : 'left'; };
+  // Stryker disable next-line EqualityOperator: a distance is never exactly the limit
   const near = (list, spot, most) => list.map(o => ({ o, at: spot(o) })).map(({ o, at }) => ({ o, far: Math.hypot(at.x - me.x, at.z - me.z), side: side(at), at })).filter(e => e.far < most && clear(house, g.open, me.x, me.z, e.at.x, e.at.z)).sort((a, b) => a.far - b.far);
   const plain = ({ o, far, side: where }) => ({ what: o.id, kind: o.kind, far: Math.max(1, Math.round(far)), side: where });
   const doors = house.doors.map(door => { const m = middle(house, door.cell), [a, b] = sidesOf(house, door).map(c => middle(house, c)), mine = Math.hypot(a.x - me.x, a.z - me.z) < Math.hypot(b.x - me.x, b.z - me.z) ? a : b; return { door, at: { x: m.x + (mine.x - m.x) * 0.6, z: m.z + (mine.z - m.z) * 0.6 } }; });

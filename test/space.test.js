@@ -28,3 +28,6 @@ test('the way to a cell is counted from everywhere, round furniture and through 
   assert.deepEqual([map[27], map[28], map[14], map[30], map[31], map[35], map[36], map[37], map[0]], [0, 1, 1, 3, 4, 8, FAR, 12, FAR]); assert.equal(flood(house, [0, 1], 27)[31], FAR);
   assert.deepEqual([downhill(house, map, 29), downhill(house, map, 14), downhill(house, map, 27)], [28, 27, 27]);
 });
+test('a shut door that one only comes near is not run into', () => { assert.equal(walk(bare(), [0, 0], { x: 7, z: 5, r: 0.35 }, 0.1, 0), -1); });
+test('who finds himself deep inside a wall or a door is not flung away', () => { const house = bare(); for (const [x, z] of [[1, 1], [9, 5]]) { const body = { x, z, r: 0.35 }; assert.equal(walk(house, [0, 0], body, 0, 0), -1); assert.ok(Number.isFinite(body.x) && Number.isFinite(body.z)); } });
+test('with no way there is no next step, and of two as short the eastern one is taken', () => { const house = hall(), map = flood(house, [], 27); assert.equal(downhill(house, map, 47), 48); const shut_ = bare(), closed = flood(shut_, [0, 0], 27); assert.equal(downhill(shut_, closed, 33), 33); });

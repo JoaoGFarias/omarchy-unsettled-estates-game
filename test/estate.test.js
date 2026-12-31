@@ -20,7 +20,7 @@ test('a door in a wall from left to right is gone through up or down', () => {
 test('cells and metres fit together', () => { const house = bare(); assert.equal(cellAt(house, 3.9, 2), 14); assert.deepEqual(middle(house, 28), { x: 5, z: 5 }); assert.deepEqual(['e', 's', 'w', 'n'].map(f => yawOf(f) / Math.PI), [0, 0.5, 1, 1.5]); });
 test('one stands round furniture, and right in front of what hangs on a wall', () => {
   const house = bare(), thing = id => house.things.find(t => t.id === id);
-  assert.deepEqual(beside(house, thing('shelf')).sort((a, b) => a - b), [23, 35, 37, 49]);
+  assert.deepEqual(beside(house, thing('shelf')), [37, 49, 35, 23]);       // east, south, west, north: the solver goes to the first
   assert.deepEqual(beside(house, thing('hook')), [19]);
 });
 test('a good plan has no faults', () => assert.deepEqual(faults(small()), []));
@@ -36,4 +36,10 @@ test('whoever makes a plan is told what is wrong with it', () => {
   wrong({ things: [...things, { at: [0, 0] }] }, 'thing in the earth'); wrong({ foes: [{ kind: 'stool', at: [1, 9] }] }, 'foe in the earth'); wrong({ lamps: [{ at: [4, 1] }] }, 'lamp in the earth'); wrong({ start: [40, 1] }, 'start in the earth');
   wrong({ start: [10, 2] }, 'something stands on 10,2'); wrong({ foes: [{ kind: 'stool', at: [9, 1], round: [[10, 2]] }] }, 'something stands on 10,2');
   assert.deepEqual(faults(small({ rows: ['#####', '#AAA#', '##1##', '#BBB#', '#####'], doors: { 1: { kind: 'plain' } }, start: [1, 1], settle: { at: 'out', needs: [] }, things: [{ id: 'out', at: [1, 1], exit: true }] })), []);
+});
+test('two doors side by side in one wall are both gone through up or down', () => { const house = readPlan(small({ rows: ['######', '#AAAA#', '##12##', '#BBBB#', '######'], doors: { 1: { kind: 'plain' }, 2: { kind: 'plain' } }, start: [1, 1], things: [] })); assert.deepEqual(house.doors.map(d => d.along), ['z', 'z']); });
+test('a foe needs no round, and only things that have a name can be twins', () => {
+  assert.deepEqual(faults(small({ foes: [{ kind: 'stool', at: [6, 3] }] })), []); assert.deepEqual(bare({ foes: [{ kind: 'stool', at: [6, 3] }] }).foes[0].round, [45]);
+  assert.deepEqual(faults(small({ things: [...small().things, { at: [3, 1] }, { at: [3, 2] }] })), []);
+  assert.deepEqual(faults(small({ doors: { 1: { kind: 'plain' }, 2: { kind: 'key' } } })), ['nothing gives undefined']);
 });

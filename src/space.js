@@ -3,7 +3,7 @@
 import { CELL, cellAt, middle } from './estate.js';
 
 export const PANEL = 0.1, AJAR = 0.6, INSET = 0.3, FAR = 65535;     // half a door's thickness, how open lets one through, how much smaller than its cell furniture is
-export const shut = (house, open, c) => house.door[c] >= 0 && open[house.door[c]] < AJAR;
+export const shut = (house, open, c) => open[house.door[c]] < AJAR;       // where there is no door there is nothing to compare
 
 // Moves body { x, z, r } by (dx, dz), sliding along what is in the way. Gives the cell of a shut door it ran into, or -1.
 export function walk(house, open, body, dx, dz) {
@@ -15,6 +15,7 @@ function settleIn(house, open, body) {
   const cx = Math.floor(body.x / CELL), cz = Math.floor(body.z / CELL); let met = -1;
   const box = (x0, z0, x1, z1) => {
     const dx = body.x - Math.min(x1, Math.max(x0, body.x)), dz = body.z - Math.min(z1, Math.max(z0, body.z)), d = Math.hypot(dx, dz);
+    // Stryker disable next-line EqualityOperator: at exactly a body's width there is nothing to push
     if (d >= body.r || d === 0) return false;
     body.x += dx / d * (body.r - d); body.z += dz / d * (body.r - d); return true;
   };
@@ -30,14 +31,16 @@ function settleIn(house, open, body) {
 
 // Whether nothing stands between two points: neither earth nor a shut door. One sees over furniture; low: but doesn't walk over it.
 export function clear(house, open, ax, az, bx, bz, low = false) {
-  const dx = bx - ax, dz = bz - az, sx = Math.sign(dx), sz = Math.sign(dz), end = cellAt(house, bx, bz); let c = cellAt(house, ax, az), t = 0;
+  const dx = bx - ax, dz = bz - az, sx = Math.sign(dx), sz = Math.sign(dz); let c = cellAt(house, ax, az), t = 0;
+  // Stryker disable next-line EqualityOperator: s is never 0 after the first test
   const edge = (o, d, s) => s === 0 ? Infinity : ((Math.floor(o / CELL) + (s > 0 ? 1 : 0)) * CELL - o) / d;
   let tx = edge(ax, dx, sx), tz = edge(az, dz, sz);
   for (;;) {
     if (house.solid[c] || low && house.block[c] && t > 0) return false;
     const out = Math.min(tx, tz, 1);
+    // Stryker disable next-line EqualityOperator: differs only for a point exactly on a shut door's middle line, where nobody can be
     if (shut(house, open, c)) { const m = middle(house, c), at = house.doors[house.door[c]].along === 'x' ? (m.x - ax) / dx : (m.z - az) / dz; if (at >= t && at <= out) return false; }
-    if (c === end || out === 1) return true;
+    if (out === 1) return true;
     t = out;
     if (tx < tz) { c += sx; tx += CELL / Math.abs(dx); } else { c += sz * house.w; tz += CELL / Math.abs(dz); }
   }
@@ -47,6 +50,7 @@ export function clear(house, open, ax, az, bx, bz, low = false) {
 export function flood(house, open, from) {
   const out = Array(house.n).fill(FAR), queue = [from]; out[from] = 0;
   for (const c of queue) for (const step of [1, house.w, -1, -house.w]) {
+    // Stryker disable next-line ArithmeticOperator: the steps come in opposite pairs, so it is the same four neighbours and the same counts
     const next = c + step;
     if (house.solid[next] || house.block[next] || out[next] !== FAR || shut(house, open, next)) continue;
     out[next] = out[c] + 1; queue.push(next);

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ARC, HEALTH, LANDS, REACH_OUT, STRIKE, TICK, around, enter, ready, settle, spotOf, target, tick, wake } from '../src/visit.js';
+import { ARC, HEALTH, LANDS, PACE, REACH_OUT, STRIKE, TICK, around, enter, ready, settle, spotOf, target, tick, wake } from '../src/visit.js';
+import { AJAR } from '../src/space.js';
 import { KINDS, HIT, SPREAD, about, sealsFor } from '../src/foes.js';
 import { chance } from '../src/chance.js';
 import { bare, hall, small } from '../testlib/plans.js';
@@ -12,7 +13,7 @@ test('chance comes from the number in the state, and only from there', () => {
   const g = { seed: 1 }, list = Array.from({ length: 4 }, () => chance(g)); assert.deepEqual(list.map(v => v.toFixed(6)), ['0.627074', '0.002736', '0.527447', '0.981051']);
   const h = { seed: 5 }, many = Array.from({ length: 2000 }, () => chance(h)); assert.ok(many.every(v => v >= 0 && v < 1)); near(many.reduce((a, b) => a + b) / 2000, 0.5, 0.03);
 });
-test('a visit starts on the doorstep, whole, with every door shut', () => { const house = bare(), g = enter(house, -1); assert.deepEqual([g.seed, g.me.x, g.me.z, g.me.yaw, g.me.hp, g.open, g.room], [4294967295, 3, 5, 0, HEALTH, [0, 0], 'A']); assert.deepEqual(JSON.parse(JSON.stringify(g)), g); });
+test('a visit starts on the doorstep, whole, with every door shut', () => { const house = bare(), g = enter(house, -1); assert.deepEqual([g.seed, g.me.x, g.me.z, g.me.yaw, g.me.hp, g.open, g.room], [4294967295, 3, 5, 0, HEALTH, [0, 0], 'A']); assert.deepEqual([g.opening, g.has, g.read, g.used], [[], [], [], []]); assert.deepEqual(JSON.parse(JSON.stringify(g)), g); });
 test('he walks four metres a second, aslant no faster, and turns', () => {
   const house = hall(), g = enter(house, 1); put(g, 5, 11); run(g, house, { ahead: 1 }, 1); near(g.me.x, 9); run(g, house, { ahead: -1 }, 0.5); near(g.me.x, 7); run(g, house, { side: 1 }, 0.5); near(g.me.z, 13); run(g, house, { ahead: 1, side: -1 }, 1); near(Math.hypot(g.me.x - 7, g.me.z - 13), 4); assert.ok(g.me.x > 7 && g.me.z < 13);
   run(g, house, { ahead: 0.5 }, 0.5); near(g.me.x, 7 + 4 * Math.SQRT1_2 + 1); run(g, house, { turn: 1 }, 1); near(g.me.yaw, 2.6); tick(g, house, { spin: -2.6 }); near(g.me.yaw, 0);
@@ -39,7 +40,7 @@ test('the matter is settled at its place, with everything it needs, in a way tha
 });
 test('he can leave only when it is settled, and then nothing moves any more', () => { const house = bare(), g = enter(house, 1); put(g, 3, 3, -Math.PI / 2); assert.equal(tick(g, house, { use: true })[0].type, 'read'); g.settled = 'one'; assert.deepEqual(tick(g, house, { use: true }), [{ type: 'leave' }]); const { t } = g; assert.deepEqual(tick(g, house, { ahead: 1 }), []); assert.equal(g.t, t); });
 test('soup helps once, and only when it is needed', () => {
-  const { things } = small(), house = bare({ things: [...things, { id: 'soup', at: [3, 1], face: 'n', tells: 'x', heals: 40 }] }), g = enter(house, 1), eat = () => types(tick(g, house, { use: true })); put(g, 7, 3, -Math.PI / 2); assert.deepEqual(eat(), ['read']); g.me.hp = 20; assert.deepEqual(eat(), ['heal', 'read']); assert.equal(g.me.hp, 60); assert.deepEqual(eat(), ['read']); wake(g, house); put(g, 7, 3, -Math.PI / 2); g.me.hp = 50; eat(); assert.equal(g.me.hp, HEALTH);
+  const { things } = small(), house = bare({ things: [...things, { id: 'soup', at: [3, 1], face: 'n', tells: 'x', heals: 40 }] }), g = enter(house, 1), eat = () => types(tick(g, house, { use: true })); put(g, 7, 3, -Math.PI / 2); assert.deepEqual(eat(), ['read']); g.me.hp = 20; assert.deepEqual(eat(), ['heal', 'read']); assert.equal(g.me.hp, 60); assert.deepEqual(eat(), ['read']); wake(g, house); assert.deepEqual(g.used, []); put(g, 7, 3, -Math.PI / 2); g.me.hp = 50; eat(); assert.equal(g.me.hp, HEALTH);
 });
 
 const facing = (kind = 'coat', d = 1.6, aside = 0) => { const house = hall([{ kind, at: [5, 5] }]), g = enter(house, 3); put(g, 7, 11); Object.assign(g.foes[0], { x: 7 + Math.cos(aside) * d, z: 11 + Math.sin(aside) * d, mode: 'rest', left: 99 }); return { house, g, foe: g.foes[0] }; };
@@ -63,4 +64,19 @@ test('he can ask where he stands', () => {
   const house = bare({ foes: [{ kind: 'stool', at: [3, 3] }] }), g = enter(house, 1); g.read.push('bell'); g.me.hp = 11.2;
   assert.deepEqual(around(g, house), { room: 'A', hp: 12, foes: [{ what: 0, kind: 'stool', far: 4, side: 'ahead' }], things: [{ what: 'out', kind: undefined, far: 3, side: 'left' }], doors: [{ what: 'plain', far: 5, side: 'ahead' }], out: { steps: 0, side: 'here' } });
   g.open = [1, 0]; put(g, 15, 5, Math.PI / 2); const a = around(g, house); assert.deepEqual([a.doors.map(d => [d.what, d.side]), a.out, a.things.map(t => [t.what, t.side])], [[['key', 'left'], ['open', 'right']], { steps: 6, side: 'right' }, [['hook', 'behind']]]); g.me.yaw = Math.PI; assert.equal(around(g, house).out.side, 'ahead'); g.me.yaw = 0; assert.equal(around(g, house).out.side, 'behind'); g.me.yaw = -Math.PI / 2; assert.equal(around(g, house).out.side, 'left');
+});
+test('a door that stands ajar far enough to pass is open to the hand and to the ear', () => { const house = bare(), g = enter(house, 1); put(g, 7, 5); g.open = [AJAR, 0]; assert.equal(target(g, house), null); assert.equal(around(g, house).doors[0].what, 'open'); });
+test('a door is reached for only from close to one of its sides', () => { const house = bare(), g = enter(house, 1); put(g, 7.9, 3, Math.atan2(2, 1.1)); assert.equal(target(g, house), null); });
+test('looking counts for twice as much as nearness', () => {
+  const house = hall([], { things: [{ id: 'near', at: [5, 5], face: 'n', tells: 'x' }, { id: 'far', at: [6, 5], face: 'w', tells: 'x' }] }), g = enter(house, 1), of = (yaw, h = house) => { put(g, 10, 11, yaw); return target(g, h).thing.id; }, turned = { ...house, things: [...house.things].reverse() };
+  for (const h of [house, turned]) assert.deepEqual([-0.05, -0.2, -0.55].map(yaw => of(yaw, h)), ['far', 'near', 'near']);
+});
+test('a thing that gives nothing adds nothing to what he carries', () => { const house = bare(), g = enter(house, 1); put(g, 5, 3, -Math.PI / 2); const [read] = tick(g, house, { use: true }); assert.deepEqual([read.id, read.gives, g.has], ['bell', [], []]); });
+test('standing still he is not moved, and walking onto the very spot of another does no harm', () => {
+  const { house, g, foe } = facing('coat', 0.5); tick(g, house, {}); assert.equal(g.me.x, 7); Object.assign(foe, { x: 7 + PACE * TICK, z: 11 }); tick(g, house, { ahead: 1 }); assert.ok(Number.isFinite(g.me.x) && Number.isFinite(g.me.z));
+});
+test('a door just tried does not keep another from being tried', () => { const house = bare(), g = enter(house, 1); g.tried = 1; g.triedAt = 0; put(g, 8.5, 5); assert.deepEqual(types(tick(g, house, { ahead: 1 })), ['door']); });
+test('in a doorway, and where two ways home are as short, he is told the same every time', () => {
+  const house = bare(), g = enter(house, 1); g.open = [1, 0]; put(g, 9, 5); assert.deepEqual(around(g, house).doors.find(d => d.what === 'open'), { what: 'open', far: 1, side: 'ahead' });
+  const room = hall(), h = enter(room, 1); put(h, 15, 7); assert.deepEqual(around(h, room).out, { steps: 4, side: 'right' });
 });

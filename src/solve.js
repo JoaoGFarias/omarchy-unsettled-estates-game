@@ -1,6 +1,6 @@
 // ---- The solver: walks a house from its door and says whether it can be entered, settled and left -------------------
 // Doors stay open and what is found is kept, so nothing done can close a way: going on until nothing new turns up is a proof.
-import { beside, sidesOf } from './estate.js';
+import { beside, givenBy, sidesOf } from './estate.js';
 import { FAR, flood } from './space.js';
 
 // without: something that is taken away first, to see whether it is needed.
@@ -12,7 +12,7 @@ export function solve(house, without = null) {
     const from = flood(house, open, at), left = house.things.filter(t => t.tells && !done.includes(t.id) && near(t).length).sort((a, b) => from[near(a)[0]] - from[near(b)[0]]);
     if (left.length) {
       const [thing] = left; go(near(thing)[0]); done.push(thing.id); news = true;
-      for (const what of thing.gives ?? []) if (what !== without) has.add(what);
+      for (const what of givenBy([thing])) if (what !== without) has.add(what);
       continue;
     }
     for (const door of house.doors) {

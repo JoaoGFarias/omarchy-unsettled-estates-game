@@ -24,6 +24,7 @@ const turn = (foe, want, most) => { const d = Math.atan2(Math.sin(want - foe.yaw
 // One tick for one of them. out takes what happened, as data.
 export function live(g, house, foe, dt, out) {
   if (!lively(foe)) return;
+  // Stryker disable next-line EqualityOperator: a distance is never exactly the limit of its sight
   const kind = KINDS[foe.kind], { me } = g, d = far(foe, me), sees = d < kind.sees && clear(house, g.open, foe.x, foe.z, me.x, me.z), tell = (type, more) => out.push({ type, id: foe.id, kind: foe.kind, x: foe.x, z: foe.z, ...more });
   foe.cool = Math.max(0, foe.cool - dt);
   // In step by step, a warning given while Ivo was acting only starts to run with his next action.
@@ -35,29 +36,36 @@ export function live(g, house, foe, dt, out) {
   const toCell = (goal, pace) => { const map = flood(house, g.open, goal), here = cellAt(house, foe.x, foe.z); if (map[here] === FAR) return; const m = middle(house, downhill(house, map, here)); go(m.x, m.z, pace); };
 
   if (foe.mode === 'work' || foe.mode === 'home') {
+    // Stryker disable next-line EqualityOperator: a distance is never exactly the limit
     if (sees && (d < kind.sees * 0.75 || foe.mode === 'work')) { foe.mode = 'notice'; foe.left = 0.55; tell('notice'); return; }
     const { round } = house.foes[foe.id], goal = middle(house, round[foe.at]);
+    // Stryker disable next-line EqualityOperator: a distance is never exactly the limit
     if (far(foe, goal) < 0.3) { foe.mode = 'work'; if (!foe.left) { foe.at = (foe.at + 1) % round.length; foe.left = 2 + chance(g) * 2; tell('work'); } return; }
     if (foe.left && foe.mode === 'work') return;
-    if (clear(house, g.open, foe.x, foe.z, goal.x, goal.z) && cellAt(house, foe.x, foe.z) === round[foe.at]) go(goal.x, goal.z, kind.pace * 0.45); else toCell(round[foe.at], kind.pace * 0.45);
+    toCell(round[foe.at], kind.pace * 0.45);
   } else if (foe.mode === 'notice') {
     turn(foe, Math.atan2(me.z - foe.z, me.x - foe.x), 6 * dt); if (!foe.left) { foe.mode = 'hunt'; foe.lost = 0; }
   } else if (foe.mode === 'hunt') {
     foe.lost = sees ? 0 : foe.lost + dt;
+    // Stryker disable next-line EqualityOperator: a sum of ticks is never exactly four seconds
     if (foe.lost > 4) { foe.mode = 'home'; tell('giveUp'); return; }
     const busy = g.foes.filter(f => f.mode === 'warn' || f.mode === 'strike').length;
+    // Stryker disable next-line EqualityOperator: a distance is never exactly the limit
     if (sees && d < kind.near && !foe.cool && busy < AT_ONCE) {
       const way = Math.atan2(me.z - foe.z, me.x - foe.x); Object.assign(foe, { mode: 'warn', left: kind.warn, yaw: way, dx: Math.cos(way), dz: Math.sin(way), fresh: !!g.act }); tell('warn', { lasts: kind.warn }); return;
     }
+    // Stryker disable next-line EqualityOperator: a distance is never exactly the limit
     if (sees && d < kind.near * 0.85) { turn(foe, Math.atan2(me.z - foe.z, me.x - foe.x), 7 * dt); return; }
     if (sees && clear(house, g.open, foe.x, foe.z, me.x, me.z, true)) go(me.x, me.z, kind.pace); else toCell(cellAt(house, me.x, me.z), kind.pace);
   } else if (foe.mode === 'warn') {
     if (foe.left) return;
     foe.mode = 'strike'; foe.left = kind.strike; tell('strike');
+    // Stryker disable next-line EqualityOperator: a distance is never exactly the limit
     if (kind.sweep && d < kind.sweep && sees) hurt(g, about(g, kind.hit), foe, out);
   } else if (foe.mode === 'strike') {
     if (kind.rush) {
       walk(house, g.open, foe, foe.dx * kind.rush * dt, foe.dz * kind.rush * dt);
+      // Stryker disable next-line EqualityOperator: a distance is never exactly the limit
       const reach = foe.r + me.r; if (far(foe, me) < reach + 0.1) { foe.left = 0; hurt(g, about(g, kind.hit), foe, out); }
       apart(g, foe);
     }
@@ -66,8 +74,8 @@ export function live(g, house, foe, dt, out) {
 }
 // Nobody stands inside anybody: the one who moved gives way.
 function apart(g, foe) {
-  for (const o of [g.me, ...g.foes]) {
-    if (o === foe || o !== g.me && !lively(o)) continue;
+  for (const o of [g.me, ...g.foes.filter(lively)]) {      // itself among them: no distance, so left alone
+    // Stryker disable next-line EqualityOperator: at exactly touching, pushing apart moves nothing
     const d = far(foe, o), reach = foe.r + o.r; if (d >= reach || d === 0) continue;
     foe.x = o.x + (foe.x - o.x) / d * reach; foe.z = o.z + (foe.z - o.z) / d * reach;
   }

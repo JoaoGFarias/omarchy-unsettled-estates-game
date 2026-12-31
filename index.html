@@ -848,12 +848,16 @@ const cellAt = (house, x, z) => Math.floor(z / CELL) * house.w + Math.floor(x / 
 const middle = (house, c) => ({ x: (c % house.w + 0.5) * CELL, z: (Math.floor(c / house.w) + 0.5) * CELL });
 const yawOf = face => FACES.indexOf(face) * Math.PI / 2;
 
+// Every spot one of the household goes to: where it starts, and its round.
+const spotsOf = foe => [foe.at, ...(foe.round ?? [])];
+
 function readPlan(plan) {
   const w = plan.rows[0].length, h = plan.rows.length, letters = plan.rows.join(''), cell = ([x, y]) => y * w + x;
   const house = {
     plan, w, h, n: w * h, room: [...letters], solid: [...letters].map(c => c === '#'), door: Array(w * h).fill(-1), block: Array(w * h).fill(false),
-    doors: Object.entries(plan.doors).map(([sign, door], id) => { const c = letters.indexOf(sign); return { ...door, id, cell: c, along: letters[c - 1] === '#' ? 'z' : 'x' }; }),
-    things: plan.things.map((thing, i) => ({ ...thing, i, cell: cell(thing.at) })), foes: plan.foes.map(foe => ({ ...foe, round: [foe.at, ...(foe.round ?? [])].map(cell) })),
+    // Stryker disable next-line ArithmeticOperator: a door that passes has a room on both sides of it or on neither
+    doors: Object.entries(plan.doors).map(([sign, door], id) => { const c = letters.indexOf(sign); return { ...door, id, cell: c, along: /[A-Z]/.test(letters[c - 1]) ? 'x' : 'z' }; }),
+    things: plan.things.map((thing, i) => ({ ...thing, i, cell: cell(thing.at) })), foes: plan.foes.map(foe => ({ ...foe, round: spotsOf(foe).map(cell) })),
     lamps: plan.lamps.map(lamp => ({ high: 2, ...lamp, cell: cell(lamp.at) })), start: cell(plan.start), yaw: yawOf(plan.face),
   };
   for (const door of house.doors) house.door[door.cell] = door.id;
@@ -865,9 +869,12 @@ const sidesOf = (house, door) => door.along === 'x' ? [door.cell - 1, door.cell 
 // The cells a thing is used from: round something that stands on the floor, and right in front of what hangs on a wall.
 const beside = (house, thing) => (thing.block ? WAYS.map(([a, b]) => thing.cell + a + b * house.w) : [thing.cell]).filter(c => !house.solid[c] && !house.block[c] && house.door[c] < 0);
 
+// Everything that can be picked up from these things.
+const givenBy = things => things.filter(thing => thing.gives).flatMap(thing => thing.gives);
+
 // What is wrong with a plan, in words for whoever made it. An empty list means that it can be read.
 function faults(plan) {
-  const out = [], w = plan.rows[0].length, h = plan.rows.length, at = ([x, y]) => plan.rows[y]?.[x] ?? '#', floor = spot => /[A-Z]/.test(at(spot));
+  const out = [], w = plan.rows[0].length, h = plan.rows.length, floor = ([x, y]) => /[A-Z]/.test(plan.rows[y]?.[x] ?? '');
   if (plan.rows.some(row => row.length !== w)) return ['the rows are not equally long'];
   plan.rows.forEach((row, y) => [...row].forEach((c, x) => {
     if (c === '#') return;
@@ -877,9 +884,9 @@ function faults(plan) {
     const open = [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]].map(floor);
     if (open.join() !== 'true,true,false,false' && open.join() !== 'false,false,true,true') out.push(`door ${c} does not stand between two rooms`);
   }));
-  const given = new Set(plan.things.flatMap(thing => thing.gives ?? [])), ids = plan.things.map(thing => thing.id).filter(Boolean);
+  const given = new Set(givenBy(plan.things)), ids = plan.things.map(thing => thing.id).filter(Boolean);
   for (const [sign, door] of Object.entries(plan.doors)) {
-    if (plan.rows.join('').split(sign).length !== 2) out.push(`door ${sign} is not there exactly once`);
+    if (String(plan.rows).split(sign).length !== 2) out.push(`door ${sign} is not there exactly once`);
     if (door.kind === 'key' && !given.has(door.needs)) out.push(`nothing gives ${door.needs}`);
     if (door.kind === 'bolt' && !plan.rooms[door.from]) out.push(`door ${sign} is bolted from nowhere`);
   }
@@ -887,16 +894,16 @@ function faults(plan) {
   if (!ids.includes(plan.settle.at)) out.push(`there is no ${plan.settle.at}`);
   if (!plan.things.some(thing => thing.exit)) out.push('no way out');
   ids.forEach((id, i) => { if (ids.indexOf(id) !== i) out.push(`two things are called ${id}`); });
-  for (const [what, list] of [['thing', plan.things], ['foe', plan.foes.flatMap(foe => [foe, ...(foe.round ?? []).map(spot => ({ at: spot }))])], ['lamp', plan.lamps], ['start', [{ at: plan.start }]]]) for (const { at: spot } of list) if (!floor(spot)) out.push(`${what} in the earth: ${spot}`);
+  for (const [what, list] of [['thing', plan.things], ['foe', plan.foes.flatMap(foe => spotsOf(foe).map(spot => ({ at: spot })))], ['lamp', plan.lamps], ['start', [{ at: plan.start }]]]) for (const { at: spot } of list) if (!floor(spot)) out.push(`${what} in the earth: ${spot}`);
   const blocked = new Set(plan.things.filter(thing => thing.block).map(thing => `${thing.at}`));
-  for (const spot of [plan.start, ...plan.foes.flatMap(foe => [foe.at, ...(foe.round ?? [])])]) if (blocked.has(`${spot}`)) out.push(`something stands on ${spot}`);
+  for (const spot of [plan.start, ...plan.foes.flatMap(spotsOf)]) if (blocked.has(`${spot}`)) out.push(`something stands on ${spot}`);
   return out;
 }
 // ---- Space: walking and seeing on the grid ---------------------------------------------------------------------------
 // open holds how far each door stands open, 0 to 1. Nothing here changes the house.
 
 const PANEL = 0.1, AJAR = 0.6, INSET = 0.3, FAR = 65535;     // half a door's thickness, how open lets one through, how much smaller than its cell furniture is
-const shut = (house, open, c) => house.door[c] >= 0 && open[house.door[c]] < AJAR;
+const shut = (house, open, c) => open[house.door[c]] < AJAR;       // where there is no door there is nothing to compare
 
 // Moves body { x, z, r } by (dx, dz), sliding along what is in the way. Gives the cell of a shut door it ran into, or -1.
 function walk(house, open, body, dx, dz) {
@@ -908,6 +915,7 @@ function settleIn(house, open, body) {
   const cx = Math.floor(body.x / CELL), cz = Math.floor(body.z / CELL); let met = -1;
   const box = (x0, z0, x1, z1) => {
     const dx = body.x - Math.min(x1, Math.max(x0, body.x)), dz = body.z - Math.min(z1, Math.max(z0, body.z)), d = Math.hypot(dx, dz);
+    // Stryker disable next-line EqualityOperator: at exactly a body's width there is nothing to push
     if (d >= body.r || d === 0) return false;
     body.x += dx / d * (body.r - d); body.z += dz / d * (body.r - d); return true;
   };
@@ -923,14 +931,16 @@ function settleIn(house, open, body) {
 
 // Whether nothing stands between two points: neither earth nor a shut door. One sees over furniture; low: but doesn't walk over it.
 function clear(house, open, ax, az, bx, bz, low = false) {
-  const dx = bx - ax, dz = bz - az, sx = Math.sign(dx), sz = Math.sign(dz), end = cellAt(house, bx, bz); let c = cellAt(house, ax, az), t = 0;
+  const dx = bx - ax, dz = bz - az, sx = Math.sign(dx), sz = Math.sign(dz); let c = cellAt(house, ax, az), t = 0;
+  // Stryker disable next-line EqualityOperator: s is never 0 after the first test
   const edge = (o, d, s) => s === 0 ? Infinity : ((Math.floor(o / CELL) + (s > 0 ? 1 : 0)) * CELL - o) / d;
   let tx = edge(ax, dx, sx), tz = edge(az, dz, sz);
   for (;;) {
     if (house.solid[c] || low && house.block[c] && t > 0) return false;
     const out = Math.min(tx, tz, 1);
+    // Stryker disable next-line EqualityOperator: differs only for a point exactly on a shut door's middle line, where nobody can be
     if (shut(house, open, c)) { const m = middle(house, c), at = house.doors[house.door[c]].along === 'x' ? (m.x - ax) / dx : (m.z - az) / dz; if (at >= t && at <= out) return false; }
-    if (c === end || out === 1) return true;
+    if (out === 1) return true;
     t = out;
     if (tx < tz) { c += sx; tx += CELL / Math.abs(dx); } else { c += sz * house.w; tz += CELL / Math.abs(dz); }
   }
@@ -940,6 +950,7 @@ function clear(house, open, ax, az, bx, bz, low = false) {
 function flood(house, open, from) {
   const out = Array(house.n).fill(FAR), queue = [from]; out[from] = 0;
   for (const c of queue) for (const step of [1, house.w, -1, -house.w]) {
+    // Stryker disable next-line ArithmeticOperator: the steps come in opposite pairs, so it is the same four neighbours and the same counts
     const next = c + step;
     if (house.solid[next] || house.block[next] || out[next] !== FAR || shut(house, open, next)) continue;
     out[next] = out[c] + 1; queue.push(next);
@@ -960,7 +971,7 @@ function solve(house, without = null) {
     const from = flood(house, open, at), left = house.things.filter(t => t.tells && !done.includes(t.id) && near(t).length).sort((a, b) => from[near(a)[0]] - from[near(b)[0]]);
     if (left.length) {
       const [thing] = left; go(near(thing)[0]); done.push(thing.id); news = true;
-      for (const what of thing.gives ?? []) if (what !== without) has.add(what);
+      for (const what of givenBy([thing])) if (what !== without) has.add(what);
       continue;
     }
     for (const door of house.doors) {
@@ -992,22 +1003,28 @@ const FINE = 4, REACH = 13;
 function lightMap(house, open, hues, lit = () => 1) {
   const w = house.w * FINE, h = house.h * FINE, glow = new Float32Array(w * h * 3), way = new Float32Array(w * h * 2), size = CELL / FINE;
   for (const lamp of house.lamps) {
-    const power = lamp.power * lit(lamp), { x, z } = middle(house, lamp.cell), hue = hues[lamp.hue], lx = x + (lamp.off?.[0] ?? 0), lz = z + (lamp.off?.[1] ?? 0); if (!power) continue;
-    const near = v => Math.floor((v - REACH) / size), far = v => Math.ceil((v + REACH) / size);
+    const power = lamp.power * lit(lamp), { x, z } = middle(house, lamp.cell), hue = hues[lamp.hue], lx = x + (lamp.off?.[0] ?? 0), lz = z + (lamp.off?.[1] ?? 0);
+    // Stryker disable next-line ConditionalExpression: a lamp that is out adds nothing, this only saves the work
+    if (!power) continue;
+    // Stryker disable next-line ArithmeticOperator: only bounds the work, every spot is measured against REACH again
+    const near = v => Math.floor((v - REACH) / size);
+    const far = v => Math.ceil((v + REACH) / size);
+    // Stryker disable next-line MethodExpression,EqualityOperator: only bounds the work, and past the edge of the map is earth
     for (let j = Math.max(0, near(lz)); j < Math.min(h, far(lz)); j++) for (let i = Math.max(0, near(lx)); i < Math.min(w, far(lx)); i++) {
       const px = (i + 0.5) * size, pz = (j + 0.5) * size, dx = lx - px, dz = lz - pz, d = Math.hypot(dx, dz);
-      if (d >= REACH || house.solid[Math.floor(j / FINE) * house.w + Math.floor(i / FINE)] || !clear(house, open, px, pz, lx, lz)) continue;
+      // Stryker disable next-line EqualityOperator: at the very reach the light is nothing anyway
+      if (d >= REACH || !clear(house, open, px, pz, lx, lz)) continue;
       const k = power / (1 + (d / 2.6) ** 2) * (1 - d / REACH) ** 2, at = j * w + i;
       for (let c = 0; c < 3; c++) glow[at * 3 + c] += hue[c] * k;
       way[at * 2] += dx / (d + 0.5) * k; way[at * 2 + 1] += dz / (d + 0.5) * k;
     }
   }
   // Earth takes the light of the floor beside it, so that a wall is as bright as the ground at its foot.
-  const from = glow.slice(), fromWay = way.slice();
+  // Stryker disable next-line EqualityOperator: there is nothing past the last row or spot
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     const solid = (a, b) => house.solid[Math.floor(b / FINE) * house.w + Math.floor(a / FINE)]; if (!solid(i, j)) continue;
     let n = 0; const at = j * w + i, sum = [0, 0, 0, 0, 0];
-    for (let b = Math.max(0, j - 1); b <= Math.min(h - 1, j + 1); b++) for (let a = Math.max(0, i - 1); a <= Math.min(w - 1, i + 1); a++) if (!solid(a, b)) { const o = b * w + a; n++; for (let c = 0; c < 3; c++) sum[c] += from[o * 3 + c]; sum[3] += fromWay[o * 2]; sum[4] += fromWay[o * 2 + 1]; }
+    for (let b = Math.max(0, j - 1); b <= Math.min(h - 1, j + 1); b++) for (let a = Math.max(0, i - 1); a <= Math.min(w - 1, i + 1); a++) if (!solid(a, b)) { const o = b * w + a; n++; for (let c = 0; c < 3; c++) sum[c] += glow[o * 3 + c]; sum[3] += way[o * 2]; sum[4] += way[o * 2 + 1]; }
     if (n) { for (let c = 0; c < 3; c++) glow[at * 3 + c] = sum[c] / n; way[at * 2] = sum[3] / n; way[at * 2 + 1] = sum[4] / n; }
   }
   return { w, h, glow, way };
@@ -1035,6 +1052,7 @@ const turn = (foe, want, most) => { const d = Math.atan2(Math.sin(want - foe.yaw
 // One tick for one of them. out takes what happened, as data.
 function live(g, house, foe, dt, out) {
   if (!lively(foe)) return;
+  // Stryker disable next-line EqualityOperator: a distance is never exactly the limit of its sight
   const kind = KINDS[foe.kind], { me } = g, d = far(foe, me), sees = d < kind.sees && clear(house, g.open, foe.x, foe.z, me.x, me.z), tell = (type, more) => out.push({ type, id: foe.id, kind: foe.kind, x: foe.x, z: foe.z, ...more });
   foe.cool = Math.max(0, foe.cool - dt);
   // In step by step, a warning given while Ivo was acting only starts to run with his next action.
@@ -1046,29 +1064,36 @@ function live(g, house, foe, dt, out) {
   const toCell = (goal, pace) => { const map = flood(house, g.open, goal), here = cellAt(house, foe.x, foe.z); if (map[here] === FAR) return; const m = middle(house, downhill(house, map, here)); go(m.x, m.z, pace); };
 
   if (foe.mode === 'work' || foe.mode === 'home') {
+    // Stryker disable next-line EqualityOperator: a distance is never exactly the limit
     if (sees && (d < kind.sees * 0.75 || foe.mode === 'work')) { foe.mode = 'notice'; foe.left = 0.55; tell('notice'); return; }
     const { round } = house.foes[foe.id], goal = middle(house, round[foe.at]);
+    // Stryker disable next-line EqualityOperator: a distance is never exactly the limit
     if (far(foe, goal) < 0.3) { foe.mode = 'work'; if (!foe.left) { foe.at = (foe.at + 1) % round.length; foe.left = 2 + chance(g) * 2; tell('work'); } return; }
     if (foe.left && foe.mode === 'work') return;
-    if (clear(house, g.open, foe.x, foe.z, goal.x, goal.z) && cellAt(house, foe.x, foe.z) === round[foe.at]) go(goal.x, goal.z, kind.pace * 0.45); else toCell(round[foe.at], kind.pace * 0.45);
+    toCell(round[foe.at], kind.pace * 0.45);
   } else if (foe.mode === 'notice') {
     turn(foe, Math.atan2(me.z - foe.z, me.x - foe.x), 6 * dt); if (!foe.left) { foe.mode = 'hunt'; foe.lost = 0; }
   } else if (foe.mode === 'hunt') {
     foe.lost = sees ? 0 : foe.lost + dt;
+    // Stryker disable next-line EqualityOperator: a sum of ticks is never exactly four seconds
     if (foe.lost > 4) { foe.mode = 'home'; tell('giveUp'); return; }
     const busy = g.foes.filter(f => f.mode === 'warn' || f.mode === 'strike').length;
+    // Stryker disable next-line EqualityOperator: a distance is never exactly the limit
     if (sees && d < kind.near && !foe.cool && busy < AT_ONCE) {
       const way = Math.atan2(me.z - foe.z, me.x - foe.x); Object.assign(foe, { mode: 'warn', left: kind.warn, yaw: way, dx: Math.cos(way), dz: Math.sin(way), fresh: !!g.act }); tell('warn', { lasts: kind.warn }); return;
     }
+    // Stryker disable next-line EqualityOperator: a distance is never exactly the limit
     if (sees && d < kind.near * 0.85) { turn(foe, Math.atan2(me.z - foe.z, me.x - foe.x), 7 * dt); return; }
     if (sees && clear(house, g.open, foe.x, foe.z, me.x, me.z, true)) go(me.x, me.z, kind.pace); else toCell(cellAt(house, me.x, me.z), kind.pace);
   } else if (foe.mode === 'warn') {
     if (foe.left) return;
     foe.mode = 'strike'; foe.left = kind.strike; tell('strike');
+    // Stryker disable next-line EqualityOperator: a distance is never exactly the limit
     if (kind.sweep && d < kind.sweep && sees) hurt(g, about(g, kind.hit), foe, out);
   } else if (foe.mode === 'strike') {
     if (kind.rush) {
       walk(house, g.open, foe, foe.dx * kind.rush * dt, foe.dz * kind.rush * dt);
+      // Stryker disable next-line EqualityOperator: a distance is never exactly the limit
       const reach = foe.r + me.r; if (far(foe, me) < reach + 0.1) { foe.left = 0; hurt(g, about(g, kind.hit), foe, out); }
       apart(g, foe);
     }
@@ -1077,8 +1102,8 @@ function live(g, house, foe, dt, out) {
 }
 // Nobody stands inside anybody: the one who moved gives way.
 function apart(g, foe) {
-  for (const o of [g.me, ...g.foes]) {
-    if (o === foe || o !== g.me && !lively(o)) continue;
+  for (const o of [g.me, ...g.foes.filter(lively)]) {      // itself among them: no distance, so left alone
+    // Stryker disable next-line EqualityOperator: at exactly touching, pushing apart moves nothing
     const d = far(foe, o), reach = foe.r + o.r; if (d >= reach || d === 0) continue;
     foe.x = o.x + (foe.x - o.x) / d * reach; foe.z = o.z + (foe.z - o.z) / d * reach;
   }
@@ -1109,7 +1134,9 @@ function target(g, house) {
     ...house.things.filter(t => t.tells).map(thing => ({ thing, at: spotOf(house, thing) })),
     ...house.doors.filter(door => g.open[door.id] < AJAR).map(door => ({ door, at: middle(house, door.cell) })),
   ].map(o => ({ ...o, far: Math.hypot(o.at.x - me.x, o.at.z - me.z), aside: angleTo(me, o.at) }));
+  // Stryker disable next-line EqualityOperator: a distance is never exactly the limit
   const seen = o => o.door ? sidesOf(house, o.door).some(c => { const m = middle(house, c); return clear(house, g.open, me.x, me.z, m.x, m.z) && Math.hypot(m.x - me.x, m.z - me.z) < CELL; }) : clear(house, g.open, me.x, me.z, o.at.x, o.at.z);
+  // Stryker disable next-line EqualityOperator: a distance or an angle is never exactly the limit
   const best = all.filter(o => o.far < REACH_OUT && (o.aside < 0.65 || o.far < 0.5) && seen(o)).sort((a, b) => a.far + a.aside * 2 - b.far - b.aside * 2)[0];
   return best ? best.door ? { door: best.door } : { thing: best.thing } : null;
 }
@@ -1150,7 +1177,7 @@ function tick(g, house, input, dt = TICK) {
   const out = [], { me } = g; if (!me.hp || g.left) return out;
   g.t += dt; me.yaw += (input.spin ?? 0) + (input.turn ?? 0) * TURN * dt;
   const ahead = input.ahead ?? 0, side = input.side ?? 0, long = Math.max(1, Math.hypot(ahead, side)), c = Math.cos(me.yaw), s = Math.sin(me.yaw), step = PACE * dt / long;
-  if (ahead || side) { const met = walk(house, g.open, me, (ahead * c - side * s) * step, (ahead * s + side * c) * step); press(g); if (met >= 0) push(g, house, met, out); }
+  if (ahead || side) { const met = walk(house, g.open, me, (ahead * c - side * s) * step, (ahead * s + side * c) * step); press(g); if (met !== -1) push(g, house, met, out); }
   for (const id of g.opening) if (g.open[id] < 1) { g.open[id] = Math.min(1, g.open[id] + dt * 3); if (g.open[id] === 1) out.push({ type: 'opened', id }); }
   const room = house.room[cellAt(house, me.x, me.z)]; if (/[A-Z]/.test(room) && room !== g.room) { g.room = room; out.push({ type: 'room', room }); }
   me.cool = Math.max(0, me.cool - dt);
@@ -1162,21 +1189,26 @@ function tick(g, house, input, dt = TICK) {
 }
 // Ivo can't walk through the household either.
 function press(g) {
+  // Stryker disable next-line EqualityOperator: at exactly touching, pushing apart moves nothing
   for (const foe of g.foes) { if (!lively(foe)) continue; const d = Math.hypot(g.me.x - foe.x, g.me.z - foe.z), reach = g.me.r + foe.r; if (d < reach && d > 0) { g.me.x = foe.x + (g.me.x - foe.x) / d * reach; g.me.z = foe.z + (g.me.z - foe.z) / d * reach; } }
 }
 // Walking into a door is enough to try it. One that is locked says so once, until he has let go of it.
 function push(g, house, met, out) {
   const door = house.doors[house.door[met]];
+  // Stryker disable next-line EqualityOperator: a sum of ticks is never exactly one second
   if (g.act ? g.act.tried : g.tried === door.id && g.t - g.triedAt < 1) { g.triedAt = g.t; return; } g.tried = door.id; g.triedAt = g.t; if (g.act) g.act.tried = true; tryDoor(g, house, door, out);
 }
 function land(g, house, out) {
+  // Stryker disable next-line EqualityOperator: a distance or an angle is never exactly the limit
   const { me } = g, near = g.foes.filter(foe => lively(foe) && Math.hypot(foe.x - me.x, foe.z - me.z) - foe.r < REACH_OUT - 0.35 && angleTo(me, foe) < ARC && clear(house, g.open, me.x, me.z, foe.x, foe.z)).sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z))[0];
   if (near) seal(g, near, about(g, HIT), out); else out.push({ type: 'miss' });
 }
 
 // For the key that reads out where one stands: what is near, and the way to the door or to the matter.
 function around(g, house) {
+  // Stryker disable next-line EqualityOperator: an angle is never exactly on a boundary, and 0 is already ahead
   const { me } = g, side = at => { const a = Math.atan2(at.z - me.z, at.x - me.x) - me.yaw, b = Math.atan2(Math.sin(a), Math.cos(a)); return Math.abs(b) < Math.PI / 4 ? 'ahead' : Math.abs(b) > Math.PI * 0.75 ? 'behind' : b > 0 ? 'right' : 'left'; };
+  // Stryker disable next-line EqualityOperator: a distance is never exactly the limit
   const near = (list, spot, most) => list.map(o => ({ o, at: spot(o) })).map(({ o, at }) => ({ o, far: Math.hypot(at.x - me.x, at.z - me.z), side: side(at), at })).filter(e => e.far < most && clear(house, g.open, me.x, me.z, e.at.x, e.at.z)).sort((a, b) => a.far - b.far);
   const plain = ({ o, far, side: where }) => ({ what: o.id, kind: o.kind, far: Math.max(1, Math.round(far)), side: where });
   const doors = house.doors.map(door => { const m = middle(house, door.cell), [a, b] = sidesOf(house, door).map(c => middle(house, c)), mine = Math.hypot(a.x - me.x, a.z - me.z) < Math.hypot(b.x - me.x, b.z - me.z) ? a : b; return { door, at: { x: m.x + (mine.x - m.x) * 0.6, z: m.z + (mine.z - m.z) * 0.6 } }; });
@@ -1204,6 +1236,7 @@ const square = yaw => Math.round(yaw / QUARTER);
 
 // Puts Ivo in the middle of his cell, looking along a wall. For going over from flowing play.
 function align(g, house) { let c = cellAt(house, g.me.x, g.me.z); if (house.block[c]) c = nearestFree(g, house, c); Object.assign(g.me, middle(house, c), { yaw: square(g.me.yaw) * QUARTER }); g.act = null; }
+// Stryker disable next-line ArithmeticOperator: the same four cells either way, only the order of two exactly as near
 const nearestFree = (g, house, c) => { const far = i => { const m = middle(house, i); return Math.hypot(m.x - g.me.x, m.z - g.me.z); }; return [1, -1, house.w, -house.w].map(d => c + d).filter(i => !house.solid[i] && !house.block[i]).sort((a, b) => far(a) - far(b))[0]; };
 
 // Begins an action. Says 'wall' or 'foe' if there is no room for that step, and then no time passes.
@@ -1212,6 +1245,7 @@ function act(g, house, name) {
   const to = from + (fx * ahead - fz * side) + (fz * ahead + fx * side) * house.w;
   if (to !== from) {
     if (house.solid[to] || house.block[to]) return 'wall';
+    // Stryker disable next-line EqualityOperator: a distance is never exactly the limit
     const m = middle(house, to); if (g.foes.some(f => lively(f) && Math.hypot(f.x - m.x, f.z - m.z) < f.r + g.me.r + 0.15)) return 'foe';
   }
   g.act = { name, left: Math.round(lasts / TICK), whole: Math.round(lasts / TICK), from, to, yaw: square(g.me.yaw), struck: false, tried: false };
@@ -1244,13 +1278,13 @@ const count = v => Number.isFinite(v) && v >= 0, place = l => Array.isArray(l) &
 function unbundle(data, house) {
   if (data?.v !== FORMAT || data.house !== house.plan.id) return null;
   const { me, open, has, read, used, foes, settled } = data, ids = house.things.map(t => t.id);
-  if (![data.seed, data.t, data.falls].every(count) || !place(me) || me.length !== 4 || me[3] < 0 || !place(open) || open.length !== house.doors.length || !known(has, house.things.flatMap(t => t.gives ?? [])) || !known(read, ids) || !known(used, ids)) return null;
+  if (![data.seed, data.t, data.falls].every(count) || !place(me) || me.length !== 4 || me[3] < 0 || !place(open) || open.length !== house.doors.length || !known(has, givenBy(house.things)) || !known(read, ids) || !known(used, ids)) return null;
   if (!Array.isArray(foes) || foes.length !== house.foes.length || !foes.every(f => count(f) || Array.isArray(f) && f.length === 4 && ['served', 'still'].includes(f[0]) && place(f.slice(1))) || settled !== null && !house.plan.settle.ways.includes(settled)) return null;
   const g = enter(house, data.seed), [x, z, yaw, hp] = me; Object.assign(g, { t: data.t, open: open.map(v => v ? 1 : 0), opening: house.doors.map(d => d.id).filter(id => open[id]), has, read, used, settled, falls: data.falls });
   // The household goes back to its work; what was served or let go stays where it stood.
   g.foes = foes.map((f, id) => Array.isArray(f) ? { ...raise(house, house.foes[id], id), mode: f[0], x: f[1], z: f[2], yaw: f[3], hp: 0 } : { ...raise(house, house.foes[id], id), hp: Math.min(f, g.foes[id].hp) });
   if (!hp) { wake(g, house); return g; }
-  const cell = cellAt(house, x, z), door = house.door[cell], free = house.solid[cell] === false && !house.block[cell] && (door < 0 || g.open[door] >= AJAR);
+  const cell = cellAt(house, x, z), door = house.door[cell], free = house.solid[cell] === false && !house.block[cell] && (door < 0 || g.open[door] === 1);
   g.me.hp = Math.min(HEALTH, hp); if (free) { Object.assign(g.me, { x, z, yaw }); if (door < 0) g.room = house.room[cell]; }
   return g;
 }

@@ -26,3 +26,7 @@ test('the Clockless Inn can be entered, settled and left, and everything in it c
   assert.deepEqual(faults(CLOCKLESS), []); const house = readPlan(CLOCKLESS); assert.deepEqual(unfit(house), []); const { order } = solve(house);
   for (const [first, then] of [['key', 'door 2'], ['door 2', 'keepsake'], ['door 3', 'door 4'], ['keepsake', 'settle'], ['settle', 'leave']]) assert.ok(order.indexOf(first) >= 0 && order.indexOf(first) < order.indexOf(then), `${first} before ${then}`);
 });
+test('every walk is counted, to a door too and back to where the matter is settled', () => {
+  const { things } = small(), far = [things[0], { id: 'bell', at: [1, 3], tells: 'x' }, ...things.slice(2)], doorsOnly = [things[0], { id: 'bell', at: [2, 1], tells: 'x', gives: ['cup', 'iron'] }];
+  assert.deepEqual([far, doorsOnly].map(list => solve(bare({ things: list })).steps), [33, 15]);
+});
