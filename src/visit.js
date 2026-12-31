@@ -59,7 +59,7 @@ export function tick(g, house, input, dt = TICK) {
   const out = [], { me } = g; if (!me.hp || g.left) return out;
   g.t += dt; me.yaw += (input.spin ?? 0) + (input.turn ?? 0) * TURN * dt;
   const ahead = input.ahead ?? 0, side = input.side ?? 0, long = Math.max(1, Math.hypot(ahead, side)), c = Math.cos(me.yaw), s = Math.sin(me.yaw), step = PACE * dt / long;
-  if (ahead || side) { const met = walk(house, g.open, me, (ahead * c - side * s) * step, (ahead * s + side * c) * step); press(g); if (met >= 0) push(g, house, met, input, out); }
+  if (ahead || side) { const met = walk(house, g.open, me, (ahead * c - side * s) * step, (ahead * s + side * c) * step); press(g); if (met >= 0) push(g, house, met, out); }
   for (const id of g.opening) if (g.open[id] < 1) { g.open[id] = Math.min(1, g.open[id] + dt * 3); if (g.open[id] === 1) out.push({ type: 'opened', id }); }
   const room = house.room[cellAt(house, me.x, me.z)]; if (/[A-Z]/.test(room) && room !== g.room) { g.room = room; out.push({ type: 'room', room }); }
   me.cool = Math.max(0, me.cool - dt);
@@ -74,7 +74,10 @@ function press(g) {
   for (const foe of g.foes) { if (!lively(foe)) continue; const d = Math.hypot(g.me.x - foe.x, g.me.z - foe.z), reach = g.me.r + foe.r; if (d < reach && d > 0) { g.me.x = foe.x + (g.me.x - foe.x) / d * reach; g.me.z = foe.z + (g.me.z - foe.z) / d * reach; } }
 }
 // Walking into a door is enough to try it. One that is locked says so once, until he has let go of it.
-function push(g, house, met, input, out) { const door = house.doors[house.door[met]]; if (g.act?.tried || g.tried === door.id && g.t - g.triedAt < 1) { g.triedAt = g.t; return; } g.tried = door.id; g.triedAt = g.t; if (g.act) g.act.tried = true; tryDoor(g, house, door, out); }
+function push(g, house, met, out) {
+  const door = house.doors[house.door[met]];
+  if (g.act ? g.act.tried : g.tried === door.id && g.t - g.triedAt < 1) { g.triedAt = g.t; return; } g.tried = door.id; g.triedAt = g.t; if (g.act) g.act.tried = true; tryDoor(g, house, door, out);
+}
 function land(g, house, out) {
   const { me } = g, near = g.foes.filter(foe => lively(foe) && Math.hypot(foe.x - me.x, foe.z - me.z) - foe.r < REACH_OUT - 0.35 && angleTo(me, foe) < ARC && clear(house, g.open, me.x, me.z, foe.x, foe.z)).sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z))[0];
   if (near) seal(g, near, about(g, HIT), out); else out.push({ type: 'miss' });

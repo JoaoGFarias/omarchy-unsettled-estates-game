@@ -17,7 +17,8 @@ if (process.argv.includes('--check')) {
 
 if (process.argv.includes('--scratch')) {
   const swap = (text, from, to) => { if (!text.includes(from)) throw Error(`no "${from}" in the page`); return text.replace(from, to); };
+  const bot = `const player = (() => {\n${read('testlib/bot.js').replace(/^import .*\n/gm, '').replace('export function', 'function')}\nreturn player; })();\n`;      // the player that the unit tests use, in the page too
   let scratch = swap(page, /const NAME = '[^']+/.exec(page)[0], `${/const NAME = '[^']+/.exec(page)[0]}-scratch`);
-  scratch = swap(scratch, 'build();\nif (typeof', read('testlib/hooks.js') + 'build();\nif (typeof');
+  scratch = swap(scratch, 'build();\nif (typeof', bot + read('testlib/hooks.js') + 'build();\nif (typeof');
   fs.writeFileSync(new URL('scratch.html', root), scratch.replace(/(^|; |  )buildGlow\((?=[\d.)])/gm, "$1if (!location.hash.includes('flat')) buildGlow("));
 }

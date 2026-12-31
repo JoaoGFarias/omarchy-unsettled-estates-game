@@ -49,7 +49,7 @@ export const CLOCKLESS = {
     { id: 'patch', look: 'patch', at: [10, 7], face: 'n', tells: 'tPatch', after: 'tPatchAfter' }, { id: 'board', look: 'slate', at: [18, 8], face: 'e', tells: 'tSlate', after: 'tSlateAfter' },
     // The kitchen
     { id: 'soup', look: 'stove', at: [1, 11], face: 'w', block: true, tells: 'tSoup', heals: 40 }, { look: 'worktable', at: [3, 11], face: 'e', block: true }, { look: 'worktable', at: [4, 11], face: 'e', block: true },
-    { look: 'dresser', at: [1, 9], face: 'n', block: true }, { look: 'dresser', at: [2, 9], face: 'n', block: true }, { look: 'sink', at: [6, 13], face: 's', block: true }, { look: 'pans', at: [3, 11], face: 'e' }, { look: 'sacks', at: [1, 13], face: 's', block: true },
+    { look: 'dresser', at: [1, 9], face: 'n', block: true }, { look: 'dresser', at: [2, 9], face: 'n', block: true }, { look: 'sink', at: [6, 13], face: 's', block: true }, { look: 'pans', at: [3, 11], face: 'w' }, { look: 'sacks', at: [1, 13], face: 's', block: true },
     // The cellar
     ...[[1, 2], [2, 2], [1, 3], [7, 2], [1, 7], [7, 7], [7, 6]].map(at => ({ look: 'barrel', at, face: 'n', block: true })), { look: 'rack', at: [3, 4], face: 'n', block: true }, { look: 'rack', at: [5, 5], face: 'n', block: true },
     { id: 'chalk', look: 'chalk', at: [4, 2], face: 'n', tells: 'tChalk', clue: true },

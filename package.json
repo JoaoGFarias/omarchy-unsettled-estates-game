@@ -7,14 +7,42 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node scripts/build.mjs --check && node --test",
-    "coverage": "node --test --experimental-test-coverage --test-coverage-include=src/rules.js --test-coverage-include=src/shared/kit.js --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100",
+    "coverage": "node --test --experimental-test-coverage --test-coverage-include=src/chance.js --test-coverage-include=src/estate.js --test-coverage-include=src/space.js --test-coverage-include=src/solve.js --test-coverage-include=src/glim.js --test-coverage-include=src/foes.js --test-coverage-include=src/visit.js --test-coverage-include=src/steps.js --test-coverage-include=src/shared/kit.js --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100",
     "mutation": "bash scripts/mutation.sh",
     "check": "npm test && npm run coverage && npm run mutation",
     "browser": "bash scripts/browser.sh"
   },
   "mutation": {
-    "src/rules.js": [
-      "test/rules.test.js"
+    "src/chance.js": [
+      "test/visit.test.js"
+    ],
+    "src/estate.js": [
+      "test/estate.test.js"
+    ],
+    "src/space.js": [
+      "test/space.test.js"
+    ],
+    "src/solve.js": [
+      "test/solve.test.js"
+    ],
+    "src/glim.js": [
+      "test/glim.test.js"
+    ],
+    "src/foes.js": [
+      "test/foes.test.js",
+      "test/visit.test.js",
+      "test/steps.test.js",
+      "test/inn.test.js"
+    ],
+    "src/visit.js": [
+      "test/visit.test.js",
+      "test/foes.test.js",
+      "test/steps.test.js",
+      "test/inn.test.js"
+    ],
+    "src/steps.js": [
+      "test/steps.test.js",
+      "test/inn.test.js"
     ],
     "src/shared/kit.js": [
       "test/kit.test.js"

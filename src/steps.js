@@ -42,6 +42,6 @@ export function follow(g, house) {
   if (a.moves && a.tried && shut(house, g.open, a.to)) { Object.assign(g.me, middle(house, a.from)); if (a.left > 0) return out; }
   if (a.left > 0) return out;
   const reached = cellAt(house, g.me.x, g.me.z) === a.to && !(a.moves && a.tried);
-  Object.assign(g.me, middle(house, a.moves && reached ? a.to : a.from), { yaw: (a.yaw + turn) * QUARTER }); g.act = null;
+  Object.assign(g.me, middle(house, reached ? a.to : a.from), { yaw: (a.yaw + turn) * QUARTER }); g.act = null;
   return out;
 }

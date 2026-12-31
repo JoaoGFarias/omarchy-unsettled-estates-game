@@ -1,5 +1,5 @@
 // ---- The household: furniture that goes on with its work --------------------------------------------------------------
-// Each kind punishes one habit. A stool rushes in a straight line, so backing away doesn't help: step aside. A coat
+// Each kind punishes one habit. A stool rushes in a straight line, so a step back doesn't help: step aside. A coat
 // stand sweeps all round itself, so circling doesn't help: step back. Every blow is announced, and nobody ever misses
 // by chance.
 import { chance } from './chance.js';
@@ -8,7 +8,7 @@ import { FAR, clear, downhill, flood, walk } from './space.js';
 
 export const HIT = 14, SPREAD = 0.05, AT_ONCE = 2;
 export const KINDS = {
-  stool: { health: 39, hit: 13, r: 0.34, pace: 3.1, near: 3.3, warn: 0.75, strike: 0.34, rest: 1.5, rush: 9, sees: 8 },
+  stool: { health: 39, hit: 13, r: 0.34, pace: 3.1, near: 3.3, warn: 0.75, strike: 0.5, rest: 1.5, rush: 9.5, sees: 8 },
   coat: { health: 52, hit: 13, r: 0.4, pace: 1.9, near: 1.75, warn: 0.95, strike: 0.2, rest: 1.35, rush: 0, sees: 7, sweep: 2.25 },
 };
 export const sealsFor = kind => Math.ceil(KINDS[kind].health / (HIT * (1 - SPREAD)));
@@ -56,7 +56,7 @@ export function live(g, house, foe, dt, out) {
   } else if (foe.mode === 'strike') {
     if (kind.rush) {
       walk(house, g.open, foe, foe.dx * kind.rush * dt, foe.dz * kind.rush * dt);
-      const reach = foe.r + me.r; if (far(foe, me) < reach + 0.1 && !foe.struck) { foe.struck = true; hurt(g, about(g, kind.hit), foe, out); }
+      const reach = foe.r + me.r; if (far(foe, me) < reach + 0.1 && !foe.struck) { foe.struck = true; foe.left = 0; hurt(g, about(g, kind.hit), foe, out); }
       apart(g, foe);
     }
     if (!foe.left) { foe.mode = 'rest'; foe.left = kind.rest; }

@@ -1,0 +1,19 @@
+// The whole first house, played by a bot through the same inputs as a person, in both ways to move.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { readPlan } from '../src/estate.js';
+import { enter } from '../src/visit.js';
+import { CLOCKLESS } from '../src/houses/clockless.js';
+import { player } from '../testlib/bot.js';
+
+const house = readPlan(CLOCKLESS), play = (seed, way, how) => { const g = enter(house, seed), p = player(g, house, how); let n = 0; while (!g.left && n++ < (way === 'act' ? 3000 : 60 * 900)) p[way](); return { g, n, events: p.events }; };
+for (const way of ['act', 'flow']) {
+  test(`a careful player finishes the inn (${way})`, () => { for (const seed of [1, 2, 3]) { const { g } = play(seed, way, {}); assert.deepEqual([g.left, g.settled, g.falls, g.read.length, g.foes.every(f => f.mode === 'served')], [true, 'readOut', 0, 16, true], `seed ${seed}`); } });
+  test(`one who never steps aside finishes it too, with bruises (${way})`, () => { const { g, events } = play(1, way, { care: 0, way: 'layDown' }); assert.deepEqual([g.left, g.settled], [true, 'layDown']); assert.ok(events.filter(e => e.type === 'hurt').length >= 4); });
+}
+test('the same visit runs the same way twice', () => assert.deepEqual(play(7, 'act', {}).g, play(7, 'act', {}).g));
+test('everything the house asks for has words', () => {
+  const src = new URL('../src/', import.meta.url), WORDS = new Function(`${fs.readFileSync(new URL('words.js', src), 'utf8')}\nreturn WORDS.en;`)(), keys = [...CLOCKLESS.things.filter(t => t.tells).flatMap(t => [t.tells, t.after ?? t.tells, `n${t.id[0].toUpperCase()}${t.id.slice(1)}`, ...(t.gives ?? [])]), ...CLOCKLESS.settle.ways.flatMap(w => [w, `${w}Says`]), ...CLOCKLESS.foes.map(f => f.kind), ...Object.values(CLOCKLESS.rooms).map(r => r.name)];
+  assert.deepEqual(keys.filter(key => !WORDS[key]), []);
+});
