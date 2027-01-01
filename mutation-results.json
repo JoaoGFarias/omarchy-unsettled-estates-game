@@ -65,13 +65,14 @@
     "date": "2026-12-31"
   },
   "src/foes.js": {
-    "changes": 278,
-    "failed": 277,
-    "endless": 1,
+    "changes": 281,
+    "failed": 281,
+    "endless": 0,
     "unnoticed": 0,
+    "limits": 0,
     "ignored": 25,
-    "fingerprint": "4f87d21bf7bc",
-    "date": "2026-12-31"
+    "fingerprint": "3a9944bb0bd0",
+    "date": "2027-01-01"
   },
   "src/visit.js": {
     "changes": 434,
