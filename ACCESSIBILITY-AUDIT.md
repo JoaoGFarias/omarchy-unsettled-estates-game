@@ -8,7 +8,7 @@ You walk through sunken houses in first person, read what you find, and put wax 
 
 ## Start
 
-Needs Omarchy. Install it with `omarchy games vibes install https://github.com/JoaoGFarias/omarchy-unsettled-estates-game.git`, then open **Unsettled Estates** in Game Vibes. For the steps that need Chromium's own switches, open its `index.html` in Chromium.
+Needs Omarchy. Install it with `omarchy games vibes install https://github.com/lantern-row-games/omarchy-unsettled-estates-game.git`, then open **Unsettled Estates** in Game Vibes. For the steps that need Chromium's own switches, open its `index.html` in Chromium.
 
 - **Options:** press **O** on the title, pause or end screen: **Language**, **Movement** (As the system says, Less, Full), **Glow**, **Sound**, **How to move**, **Turning**, **Mouse**, **Captions**, **Log**. **Esc** goes back.
 - **Log:** Options, **Log**, then **Show** or **Save as a file**.

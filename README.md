@@ -16,7 +16,7 @@ The [story](docs/STORY.md) and the [walkthrough](docs/WALKTHROUGH.md) give every
 ## Install
 
 ```bash
-omarchy games vibes install https://github.com/JoaoGFarias/omarchy-unsettled-estates-game.git
+omarchy games vibes install https://github.com/lantern-row-games/omarchy-unsettled-estates-game.git
 ```
 
 ## Play
