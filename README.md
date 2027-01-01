@@ -11,6 +11,8 @@ A first-person fantasy game for [Omarchy](https://omarchy.org) Game Vibes: go do
 
 The [story](docs/STORY.md) and the [walkthrough](docs/WALKTHROUGH.md) give everything away. [TECHNICAL.md](docs/TECHNICAL.md) says how it is built, and how to make a house of your own.
 
+**[Play in the browser](https://lantern-row-games.github.io/unsettled-estates/)**, with nothing to install. It needs a keyboard, a mouse or a gamepad.
+
 ## Install
 
 ```bash
