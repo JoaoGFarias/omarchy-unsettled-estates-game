@@ -1,55 +1,31 @@
 // ---- Space: walking and seeing on the grid ---------------------------------------------------------------------------
 // open holds how far each door stands open, 0 to 1. Nothing here changes the house.
+import { grid } from './shared/grid.js';
 import { CELL, cellAt, middle } from './estate.js';
 
+// Stryker disable ObjectLiteral: as wide as it would be anyway
+const cells = grid({ cell: CELL });
+
+// Stryker restore ObjectLiteral
 export const PANEL = 0.1;
 export const AJAR = 0.6;
 export const INSET = 0.3;
-export const FAR = 65535; // half a door's thickness, how open lets one through, how much smaller than its cell furniture is
+export const FAR = cells.far; // half a door's thickness, how open lets one through, how much smaller than its cell furniture is
 export const shut = (house, open, c) => open[house.door[c]] < AJAR; // where there is no door there is nothing to compare
 
 // Moves body { x, z, r } by (dx, dz), sliding along what is in the way. Gives the cell of a shut door it ran into, or -1.
 export function walk(house, open, body, dx, dz) {
-  const parts = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.2));
   let met = -1;
-  for (let i = 0; i < parts; i++) {
-    body.x += dx / parts;
-    body.z += dz / parts;
+  cells.walk(body, dx, dz, () => {
     met = Math.max(met, settleIn(house, open, body));
-  }
+  });
   return met;
 }
 
 function settleIn(house, open, body) {
-  const cx = Math.floor(body.x / CELL);
-  const cz = Math.floor(body.z / CELL);
   let met = -1;
-  const box = (x0, z0, x1, z1) => {
-    const dx = body.x - Math.min(x1, Math.max(x0, body.x));
-    const dz = body.z - Math.min(z1, Math.max(z0, body.z));
-    const d = Math.hypot(dx, dz);
-    // Stryker disable EqualityOperator: at exactly a body's width there is nothing to push
-    if (d >= body.r || d === 0) return false;
-    // Stryker restore EqualityOperator
-    body.x += (dx / d) * (body.r - d);
-    body.z += (dz / d) * (body.r - d);
-    return true;
-  };
-  // Straight neighbours before corners, so that sliding along a wall never catches on the join of two cells.
-  for (const [a, b] of [
-    [0, 0],
-    [1, 0],
-    [-1, 0],
-    [0, 1],
-    [0, -1],
-    [1, 1],
-    [1, -1],
-    [-1, 1],
-    [-1, -1],
-  ]) {
-    const c = (cz + b) * house.w + cx + a;
-    const x = (cx + a) * CELL;
-    const z = (cz + b) * CELL;
+  const box = (...sides) => cells.fromBox(body, ...sides);
+  cells.near(house.w, body, (c, x, z) => {
     const m = CELL / 2;
     if (house.solid[c]) box(x, z, x + CELL, z + CELL);
     else if (house.block[c]) box(x + INSET, z + INSET, x + CELL - INSET, z + CELL - INSET);
@@ -60,7 +36,7 @@ function settleIn(house, open, body) {
         : box(x, z + m - PANEL, x + CELL, z + m + PANEL))
     )
       met = c;
-  }
+  });
   return met;
 }
 
@@ -101,19 +77,8 @@ export function clear(house, open, ax, az, bx, bz, low = false) {
 
 // How many cells everyone has to walk to reach one cell, for the whole house at once: FAR where there is no way.
 export function flood(house, open, from) {
-  const out = Array(house.n).fill(FAR);
-  const queue = [from];
-  out[from] = 0;
-  for (const c of queue)
-    for (const step of [1, house.w, -1, -house.w]) {
-      // Stryker disable ArithmeticOperator: the steps come in opposite pairs, so it is the same four neighbours and the same counts
-      const next = c + step;
-      // Stryker restore ArithmeticOperator
-      if (house.solid[next] || house.block[next] || out[next] !== FAR || shut(house, open, next)) continue;
-      out[next] = out[c] + 1;
-      queue.push(next);
-    }
-  return out;
+  const closed = next => house.solid[next] || house.block[next] || shut(house, open, next);
+  return cells.flood(house.w, from, closed, Array(house.n));
 }
 
 // The neighbouring cell to walk to next, by such a map; the cell itself where there is none.

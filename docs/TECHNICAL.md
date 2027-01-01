@@ -12,6 +12,7 @@
 | `src/estate.js` | Reads a plan, and `faults` says what is wrong with it |
 | `src/solve.js` | Walks a house on paper. `unfit` proves that it can be entered, settled and left, that everything can be read, and that every key is needed |
 | `src/visit.js` | The rules of a visit, 60 steps a second. `tick` returns what happened, as data |
+| `src/shared/grid.js` | Walking in cells, sliding along what stands there, and finding the way. Shared with the other game in rooms. `grid({...})` takes whatever a game wants different: never change the file itself for one game |
 | `src/foes.js`, `src/space.js` | The furniture, and movement and sight |
 | `src/steps.js` | Step by step, on the same rules |
 | `src/casebook.js` | Which house is open, and what was decided |

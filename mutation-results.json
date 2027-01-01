@@ -1,4 +1,14 @@
 {
+  "src/shared/grid.js": {
+    "changes": 82,
+    "failed": 80,
+    "endless": 2,
+    "unnoticed": 0,
+    "limits": 0,
+    "ignored": 4,
+    "fingerprint": "9d3c04ee3a94",
+    "date": "2027-01-01"
+  },
   "src/casebook.js": {
     "changes": 29,
     "failed": 29,
@@ -27,13 +37,14 @@
     "date": "2026-12-31"
   },
   "src/space.js": {
-    "changes": 190,
-    "failed": 174,
-    "endless": 16,
-    "unnoticed": 0,
-    "ignored": 12,
-    "fingerprint": "b529f7fd8227",
-    "date": "2026-12-31"
+    "changes": 124,
+    "failed": 113,
+    "endless": 10,
+    "unnoticed": 1,
+    "limits": 0,
+    "ignored": 8,
+    "fingerprint": "ef3b39408ba8",
+    "date": "2027-01-01"
   },
   "src/solve.js": {
     "changes": 125,
