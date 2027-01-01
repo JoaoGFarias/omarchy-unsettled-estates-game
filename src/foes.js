@@ -60,7 +60,7 @@ export function live(visit, house, foe, dt, out) {
     const way = Math.atan2(z - foe.z, x - foe.x);
     turn(foe, way, 7 * dt);
     walk(house, visit.open, foe, Math.cos(way) * pace * dt, Math.sin(way) * pace * dt);
-    apart(visit, foe);
+    apart(visit, house, foe);
   };
   const toCell = (goal, pace) => {
     const map = flood(house, visit.open, goal);
@@ -145,7 +145,7 @@ export function live(visit, house, foe, dt, out) {
         hurt(visit, about(visit, kind.hit), foe, out);
       }
       // Stryker restore EqualityOperator
-      apart(visit, foe);
+      apart(visit, house, foe);
     }
     if (!foe.left) {
       foe.mode = 'rest';
@@ -158,8 +158,8 @@ export function live(visit, house, foe, dt, out) {
   }
 }
 
-// Nobody stands inside anybody: the one who moved gives way.
-function apart(visit, foe) {
+// Nobody stands inside anybody: the one who moved gives way, but not into a wall.
+function apart(visit, house, foe) {
   for (const o of [visit.me, ...visit.foes.filter(lively)]) {
     // itself among them: no distance, so left alone
     // Stryker disable EqualityOperator: at exactly touching, pushing apart moves nothing
@@ -169,6 +169,7 @@ function apart(visit, foe) {
     // Stryker restore EqualityOperator
     foe.x = o.x + ((foe.x - o.x) / d) * reach;
     foe.z = o.z + ((foe.z - o.z) / d) * reach;
+    walk(house, visit.open, foe, 0, 0);
   }
 }
 

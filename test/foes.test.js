@@ -46,6 +46,20 @@ test('it finds its way to its work through the rooms', () => {
   assert.ok(g.foes[0].x > 2);
 });
 
+test('pressed against a wall it stays out of the wall', () => {
+  const { house, g, foe } = meet('stool', { x: 2 + KINDS.stool.r, z: 11 }, { mode: 'hunt', cool: 9 });
+  foe.x = 2 + foe.r;
+  g.me.x = foe.x + foe.r + g.me.r - 0.2;
+  foe.lost = 0;
+  // a sweep of it: it walks at somebody who stands right before it, and has nowhere to go
+  Object.assign(foe, { mode: 'strike', left: 1, dx: 0, dz: 1 });
+  const rush = KINDS.stool.rush;
+  assert.ok(rush);
+  live(g, house, foe, 0.001, []);
+  assert.ok(foe.x >= 2 + foe.r - 1e-9, String(foe.x));
+  assert.ok(Math.hypot(foe.x - g.me.x, foe.z - g.me.z) < foe.r + g.me.r);
+});
+
 test('it notices who comes near, and only what it sees', () => {
   const { house, g, foe } = meet('stool', { x: 5, z: 11, left: 9 });
   assert.deepEqual(types(tick(g, house, {})), ['notice']);
