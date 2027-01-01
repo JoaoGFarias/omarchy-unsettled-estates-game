@@ -1,5 +1,4 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import { test, assert } from '../testlib/soft.js';
 import { bundle, unbundle } from '../src/bundle.js';
 import { readPlan } from '../src/estate.js';
 import { HEALTH, enter } from '../src/visit.js';

@@ -1,5 +1,4 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import { test, assert } from '../testlib/soft.js';
 import { solve, unfit } from '../src/solve.js';
 import { faults, readPlan } from '../src/estate.js';
 import { CLOCKLESS } from '../src/houses/clockless.js';

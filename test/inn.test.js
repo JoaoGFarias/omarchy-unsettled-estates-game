@@ -1,6 +1,5 @@
 // The whole first house, played by a bot through the same inputs as a person, in both ways to move.
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import { test, assert } from '../testlib/soft.js';
 import fs from 'node:fs';
 import { readPlan } from '../src/estate.js';
 import { enter } from '../src/visit.js';

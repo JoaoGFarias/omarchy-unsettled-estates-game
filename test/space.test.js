@@ -1,5 +1,4 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import { test, assert } from '../testlib/soft.js';
 import { FAR, INSET, PANEL, clear, downhill, flood, shut, walk } from '../src/space.js';
 import { bare, hall } from '../testlib/plans.js';
 

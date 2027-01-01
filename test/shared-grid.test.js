@@ -1,6 +1,5 @@
 // Walking on cells and finding the way. This file is the same in every game that shares src/shared/grid.js.
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import { test, assert } from '../testlib/soft.js';
 import { grid } from '../src/shared/grid.js';
 
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} is not ${b}`);

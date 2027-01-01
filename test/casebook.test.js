@@ -1,5 +1,4 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import { test, assert } from '../testlib/soft.js';
 import { afterHouse, houseFor, openIn, settledIn } from '../src/casebook.js';
 
 const houses = ['a', 'b', 'c'].map(id => ({ id, settle: { ways: [`${id}1`, `${id}2`] } }));

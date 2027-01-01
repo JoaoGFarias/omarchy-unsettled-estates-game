@@ -1,6 +1,5 @@
 // Movements, light and distances, to the number: what the other tests only see roughly.
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import { test, assert } from '../testlib/soft.js';
 import { FINE, REACH, lightMap } from '../src/glim.js';
 import { KINDS, live } from '../src/foes.js';
 import { chance } from '../src/chance.js';
