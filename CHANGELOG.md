@@ -4,6 +4,8 @@ Numbers are MAJOR.MINOR.PATCH. MAJOR: something saved or shared from before no l
 
 ## Next
 
+## 1.1.0 (2027-01-02)
+
 - A third kind of furniture, from the second house on: a chest. Wax holds on it only while its lid stands open.
 - One special piece in the last house: a mirror. It gives back whatever comes from the front, so go round it.
 - When a house is settled, you see it come up and stand in its street before the page with the words. For the last house, the other three are there too. Any main key goes on.
