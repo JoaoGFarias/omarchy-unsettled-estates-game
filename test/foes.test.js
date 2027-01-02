@@ -1,6 +1,6 @@
 import { test, assert } from '../testlib/soft.js';
-import { AT_ONCE, HIT, KINDS, SPREAD, hurt, live, lively, raise, seal, sealsFor } from '../src/foes.js';
-import { HEALTH, TICK, enter, tick } from '../src/visit.js';
+import { AT_ONCE, HIT, KINDS, SPREAD, guarded, hurt, live, lively, raise, seal, sealsFor, slip } from '../src/foes.js';
+import { HEALTH, JAR, LANDS, TICK, enter, tick } from '../src/visit.js';
 import { bare, hall } from '../testlib/plans.js';
 
 const run = (g, house, seconds, input = {}) => {
@@ -289,4 +289,106 @@ test('furniture that is served is in nobody’s way', () => {
   Object.assign(done, { mode: 'served', x: 8, z: 11 });
   tick(g, house, {});
   assert.ok(mover.x > 7.5 && mover.x < 8);
+});
+
+test('wax holds on a chest only while its lid stands open', () => {
+  const { g, foe } = meet('trunk', { x: 9, z: 11 });
+  for (const mode of ['work', 'home', 'notice', 'hunt', 'warn', 'strike', 'rest']) {
+    foe.mode = mode;
+    assert.equal(guarded(foe, g.me), mode !== 'warn', mode);
+  }
+});
+
+test('a mirror gives back what comes from the front, and is open to the side and behind', () => {
+  const { foe } = meet('mirror', { x: 9, z: 11, yaw: Math.PI / 2 });
+  const from = degrees => {
+    const a = Math.PI / 2 + (degrees * Math.PI) / 180;
+    return guarded(foe, { x: 9 + Math.cos(a) * 2, z: 11 + Math.sin(a) * 2 });
+  };
+  assert.deepEqual([0, 55, -55, 65, -65, 90, 180].map(from), [true, true, true, false, false, false, false]);
+});
+
+test('stools and coat stands take a seal from everywhere, at any time', () => {
+  for (const kind of ['stool', 'coat'])
+    for (const mode of ['work', 'hunt', 'warn', 'strike', 'rest']) {
+      const { g, foe } = meet(kind, { x: 9, z: 11, mode });
+      assert.equal(guarded(foe, g.me), false, `${kind} ${mode}`);
+    }
+});
+
+test('a seal on an open lid shuts it, and the bite is off', () => {
+  const { house, g, foe } = meet('trunk', { x: 9.4, z: 11, mode: 'hunt' });
+  g.me.yaw = Math.PI;
+  assert.deepEqual(types(tick(g, house, {})), ['warn']);
+  assert.deepEqual(types(tick(g, house, { strike: true })), ['swing']);
+  assert.deepEqual(types(run(g, house, LANDS + TICK)), ['seal']);
+  assert.equal(foe.mode, 'rest');
+  assert.ok(foe.left > KINDS.trunk.rest - 0.05 && foe.left <= KINDS.trunk.rest);
+  run(g, house, KINDS.trunk.rest - 0.1);
+  assert.equal(g.me.hp, HEALTH);
+});
+
+test('the third seal makes a chest plain furniture, shut or not', () => {
+  const { g, foe } = meet('trunk', { mode: 'warn', hp: 10 });
+  const out = [];
+  seal(g, foe, 14, out);
+  assert.deepEqual([types(out), foe.mode], [['seal', 'served'], 'served']);
+});
+
+test('a chest that nobody seals bites what stands before it, and not who stands behind', () => {
+  const hp = (x, z = 11) => {
+    const { house, g, foe } = meet('trunk', { x: 9.4, z: 11, mode: 'warn', left: 0, yaw: 0 });
+    Object.assign(g.me, { x, z });
+    tick(g, house, {});
+    assert.equal(foe.mode, 'strike');
+    return g.me.hp;
+  };
+  assert.ok(hp(11) < HEALTH);
+  assert.ok(hp(9.6, 12.5) < HEALTH);
+  assert.deepEqual([hp(7.9), hp(9.2, 12.5), hp(11.8)], [HEALTH, HEALTH, HEALTH]);
+});
+
+test('a mirror strikes only what its glass shows', () => {
+  const hp = degrees => {
+    const { house, g } = meet('mirror', { x: 9, z: 11, mode: 'warn', left: 0, yaw: 0 });
+    const a = (degrees * Math.PI) / 180;
+    Object.assign(g.me, { x: 9 + Math.cos(a) * 1.6, z: 11 + Math.sin(a) * 1.6 });
+    tick(g, house, {});
+    return g.me.hp;
+  };
+  assert.ok(hp(50) < HEALTH && hp(-50) < HEALTH);
+  assert.deepEqual([hp(70), hp(-70), hp(180)], [HEALTH, HEALTH, HEALTH]);
+});
+
+test('a seal that slips off changes nothing, jars his arm, and wakes what was at work', () => {
+  const { house, g, foe } = meet('trunk', { x: 9.4, z: 11, mode: 'rest', left: 9 });
+  g.me.yaw = Math.PI;
+  const out = run(g, house, LANDS + 2 * TICK, { strike: true });
+  assert.deepEqual(out, [{ type: 'swing' }, { type: 'slips', id: 0, kind: 'trunk', x: 9.4, z: 11 }]);
+  assert.equal(foe.hp, KINDS.trunk.health);
+  assert.equal(foe.mode, 'rest');
+  assert.ok(g.me.cool > JAR - 3 * TICK && g.me.cool <= JAR);
+  for (const [mode, then, left] of [
+    ['work', 'notice', 0.3],
+    ['home', 'notice', 0.3],
+    ['hunt', 'hunt', 7],
+  ]) {
+    Object.assign(foe, { mode, left: 7 });
+    slip(foe, []);
+    assert.deepEqual([foe.mode, foe.left], [then, left]);
+  }
+});
+
+test('hammering at a chest costs more than waiting for its lid', () => {
+  const fight = patient => {
+    const { house, g, foe } = meet('trunk', { x: 9.4, z: 11, mode: 'hunt' });
+    g.me.yaw = Math.PI;
+    let n = 0;
+    for (; foe.mode !== 'served' && g.me.hp && n < 60 * 60; n++) tick(g, house, { strike: !patient || foe.mode === 'warn' });
+    return { hp: g.me.hp, n, mode: foe.mode };
+  };
+  const calm = fight(true);
+  const wild = fight(false);
+  assert.deepEqual([calm.mode, calm.hp], ['served', HEALTH]);
+  assert.ok(wild.hp < HEALTH - 13 && wild.n > calm.n);
 });

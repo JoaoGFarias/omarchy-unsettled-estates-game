@@ -1,8 +1,12 @@
 import { test, assert } from '../testlib/soft.js';
 import { bundle, unbundle } from '../src/bundle.js';
 import { readPlan } from '../src/estate.js';
+import { KINDS } from '../src/foes.js';
 import { HEALTH, enter } from '../src/visit.js';
 import { CLOCKLESS } from '../src/houses/clockless.js';
+import { HALVED } from '../src/houses/halved.js';
+import { BORROWED } from '../src/houses/borrowed.js';
+import { OWN } from '../src/houses/own.js';
 import { player } from '../testlib/bot.js';
 import { bare } from '../testlib/plans.js';
 
@@ -146,4 +150,21 @@ test('the inn, put away and taken out again every so often, can still be finishe
     }
   }
   assert.deepEqual([g.left, g.read.length], [true, 16]);
+});
+
+test('a visit saved by version 1.0.0, before chests and the mirror, goes on', () => {
+  const [S, C] = [39, 52]; // the health of a stool and of a coat stand, as it was saved
+  for (const [plan, old] of [
+    [HALVED, [S, C, S, C, S, C, S, S]],
+    [BORROWED, [S, C, S, C, S, C, S, C, S]],
+    [OWN, [C, S, S, C, S, C, S]],
+  ]) {
+    const house = readPlan(plan);
+    const data = { ...copy(bundle(enter(house, 3), house)), foes: old };
+    const g = unbundle(data, house);
+    assert.ok(g, plan.id);
+    for (const foe of g.foes) assert.ok(foe.hp > 0 && foe.hp <= KINDS[foe.kind].health, `${plan.id} ${foe.id}`);
+    const done = unbundle({ ...data, foes: old.map(() => ['served', 5, 5, 1]) }, house);
+    assert.ok(done.foes.every(f => f.mode === 'served'));
+  }
 });

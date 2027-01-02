@@ -40,6 +40,8 @@ async () => {
   out.warned = await until(() => !$('blow').hidden);
   out.captions = $('captions').textContent.length > 3;
   out.falls = await until(() => T.g.me.hp === 0);
+  // He sees who struck him before the page comes.
+  out.fallSeen = !T.note && T.g.falls === 0;
   out.wakes = await until(() => T.note && T.g.falls === 1 && T.g.me.hp > 60);
   out.up = await press('e', 'KeyE', () => !T.note);
   T.g.has.push('clapper', 'letter');
@@ -53,6 +55,20 @@ async () => {
   out.settled = await press('e', 'KeyE', () => T.g.settled);
   await press('e', 'KeyE', () => !T.note);
   T.put(13, 18, 90);
-  out.left = await press('e', 'KeyE', () => T.state === 'won');
+  out.left = await press('e', 'KeyE', () => T.state === 'ending' || T.state === 'won');
+  // The house comes up before the words, a key goes on to them, and a new visit is inside again.
+  out.rises = T.state === 'ending' && T.street.on && !$('over').classList.contains('show');
+  await until(() => T.state !== 'ending' || T.street.t > 0.8);
+  const early = T.state === 'ending';
+  await press(' ', 'Space', () => T.state === 'won');
+  out.skipped = early && T.state === 'won' && T.street.t < 3.5 && $('over').classList.contains('show');
+  out.again = await press(' ', 'Space', () => T.state === 'playing');
+  out.inside = await until(() => !T.street.on);
+  // Left alone, the page comes by itself.
+  T.end();
+  out.risesAgain = T.state === 'ending';
+  out.byItself = await until(() => T.state === 'won', 600);
+  T.show('title');
+  out.titleInside = await until(() => !T.street.on);
   return JSON.stringify({ ok: !errs.length && Object.values(out).every(Boolean), out, way: T.g.settled, errs });
 }

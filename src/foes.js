@@ -1,7 +1,8 @@
 // ---- The household: furniture that goes on with its work --------------------------------------------------------------
 // Each kind punishes one habit. A stool rushes in a straight line, so a step back doesn't help: step aside. A coat
-// stand sweeps all round itself, so circling doesn't help: step back. Every blow is announced, and nobody ever misses
-// by chance.
+// stand sweeps all round itself, so circling doesn't help: step back. On a chest, hurry doesn't help: wax holds on it only
+// while its lid stands open to bite, and a seal put on it then shuts the lid again. A mirror gives back whatever comes from
+// the front: go round it. Every blow is announced, and nobody ever misses by chance.
 import { chance } from './chance.js';
 import { cellAt, middle } from './estate.js';
 import { FAR, clear, downhill, flood, walk } from './space.js';
@@ -12,7 +13,51 @@ export const AT_ONCE = 2;
 // Stryker disable all: numbers to tune, not rules
 export const KINDS = {
   stool: { health: 39, hit: 13, r: 0.34, pace: 3.1, near: 3.3, warn: 0.75, strike: 0.5, rest: 1.5, rush: 9.5, sees: 8 },
-  coat: { health: 52, hit: 13, r: 0.4, pace: 1.9, near: 1.75, warn: 0.95, strike: 0.2, rest: 1.35, rush: 0, sees: 7, sweep: 2.25 },
+  coat: {
+    health: 52,
+    hit: 13,
+    r: 0.4,
+    pace: 1.9,
+    near: 1.75,
+    warn: 0.95,
+    strike: 0.2,
+    rest: 1.35,
+    rush: 0,
+    sees: 7,
+    sweep: 2.25,
+    front: -2,
+  },
+  // front: how far round it reaches, as a cosine: 0 is everything before it, 0.5 a third of the circle, -2 all of it.
+  trunk: {
+    health: 39,
+    hit: 13,
+    r: 0.42,
+    pace: 1.7,
+    near: 1.8,
+    warn: 1,
+    strike: 0.25,
+    rest: 1.1,
+    rush: 0,
+    sees: 7,
+    sweep: 2.25,
+    front: 0,
+    lid: true,
+  },
+  mirror: {
+    health: 39,
+    hit: 13,
+    r: 0.36,
+    pace: 1.7,
+    near: 1.8,
+    warn: 0.95,
+    strike: 0.3,
+    rest: 2,
+    rush: 0,
+    sees: 8,
+    sweep: 2.25,
+    front: 0.5,
+    glass: true,
+  },
 };
 
 // Stryker restore all
@@ -38,6 +83,17 @@ export const raise = (house, spec, id) => ({
 });
 
 const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+// How much somebody stands before it: 1 right in front of it, 0 beside it, -1 behind it.
+const facing = (foe, at) => Math.cos(Math.atan2(at.z - foe.z, at.x - foe.x) - foe.yaw);
+// Whether wax finds no hold on it now, from where he stands.
+export function guarded(foe, me) {
+  const { lid, glass, front } = KINDS[foe.kind];
+  // Stryker disable EqualityOperator: an angle is never exactly the limit
+  if (glass) return facing(foe, me) > front;
+  // Stryker restore EqualityOperator
+  return !!lid && foe.mode !== 'warn';
+}
+
 const turn = (foe, want, most) => {
   const d = Math.atan2(Math.sin(want - foe.yaw), Math.cos(want - foe.yaw));
   foe.yaw += Math.max(-most, Math.min(most, d));
@@ -132,7 +188,7 @@ export function live(visit, house, foe, dt, out) {
     foe.left = kind.strike;
     tell('strike');
     // Stryker disable EqualityOperator: a distance is never exactly the limit
-    const swept = kind.sweep && distance < kind.sweep && sees;
+    const swept = kind.sweep && distance < kind.sweep && sees && facing(foe, me) > kind.front;
     // Stryker restore EqualityOperator
     if (swept) hurt(visit, about(visit, kind.hit), foe, out);
   } else if (foe.mode === 'strike') {
@@ -180,15 +236,28 @@ export function hurt(visit, amount, from, out) {
   if (!me.hp) out.push({ type: 'fall' });
 }
 
-// A seal is put on one of them. The last one makes it plain furniture again.
+// Struck while it is at its work, it looks who is there.
+function stir(foe) {
+  if (foe.mode !== 'work' && foe.mode !== 'home') return;
+  foe.mode = 'notice';
+  foe.left = 0.3;
+}
+
+// The seal finds no hold.
+export function slip(foe, out) {
+  out.push({ type: 'slips', id: foe.id, kind: foe.kind, x: foe.x, z: foe.z });
+  stir(foe);
+}
+
+// A seal is put on one of them. The last one makes it plain furniture again. One on an open lid shuts it.
 export function seal(visit, foe, amount, out) {
   foe.hp = Math.max(0, foe.hp - amount);
   out.push({ type: 'seal', id: foe.id, kind: foe.kind, x: foe.x, z: foe.z, amount });
   if (!foe.hp) {
     foe.mode = 'served';
     out.push({ type: 'served', id: foe.id, kind: foe.kind, x: foe.x, z: foe.z });
-  } else if (foe.mode === 'work' || foe.mode === 'home') {
-    foe.mode = 'notice';
-    foe.left = 0.3;
-  }
+  } else if (KINDS[foe.kind].lid) {
+    foe.mode = 'rest';
+    foe.left = KINDS[foe.kind].rest;
+  } else stir(foe);
 }

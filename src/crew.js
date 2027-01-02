@@ -109,6 +109,115 @@ function buildCrew() {
         [-0.05, 0.92, 0.13, 0.25, 0, 0],
         [0.08, 0.92, -0.13, -0.25, 0, -0.1],
       ];
+    } else if (spec.kind === 'trunk') {
+      body.add(
+        one(skin, etching => {
+          const iron = { kind: 'plain' };
+          box_(etching, 0.56, 0.44, 0.06, 0, 0.36, -0.42, COLORS.oak);
+          box_(etching, 0.56, 0.44, 0.06, 0, 0.36, 0.42, COLORS.oak);
+          box_(etching, 0.05, 0.44, 0.84, -0.26, 0.36, 0, COLORS.oak);
+          box_(etching, 0.05, 0.44, 0.84, 0.26, 0.36, 0, COLORS.oak);
+          box_(etching, 0.5, 0.05, 0.8, 0, 0.17, 0, COLORS.dark);
+          box_(etching, 0.46, 0.02, 0.78, 0, 0.44, 0, COLORS.wine, { kind: 'cloth' });
+          for (const z of [-0.27, 0.27]) box_(etching, 0.6, 0.46, 0.07, 0, 0.36, z, COLORS.iron, iron);
+          box_(etching, 0.6, 0.05, 0.92, 0, 0.16, 0, COLORS.iron, iron);
+          for (const s of [-1, 1]) box_(etching, 0.16, 0.05, 0.05, 0, 0.42, s * 0.47, COLORS.brass, iron);
+          // Nails along the edge: with the lid up they look like teeth.
+          for (let i = 0; i < 7; i++) tube(etching, 0.002, 0.03, 0.1, 0.26, 0.62, -0.33 + i * 0.11, COLORS.linen, { kind: 'plain', n: 7 });
+          // A sleeve that was packed in a hurry.
+          box_(etching, 0.17, 0.02, 0.2, 0.3, 0.585, 0.02, COLORS.wine, { kind: 'cloth' }, 0, 0, -0.35);
+          box_(etching, 0.02, 0.2, 0.2, 0.385, 0.46, 0.02, COLORS.wine, { kind: 'cloth' });
+        }),
+      );
+      for (const [x, z] of [
+        [0.2, 0.36],
+        [-0.2, 0.36],
+        [-0.2, -0.36],
+        [0.2, -0.36],
+      ]) {
+        const leg = new THREE.Group();
+        leg.position.set(x, 0.16, z);
+        leg.add(
+          one(skin, etching => {
+            tube(etching, 0.05, 0.03, 0.3, 0, -0.12, 0, COLORS.dark);
+            ball(etching, 0.06, 0, -0.28, 0, COLORS.brass, { kind: 'plain' });
+          }),
+        );
+        body.add(leg);
+        member.legs.push(leg);
+      }
+      body.scale.setScalar(1.25); // it has to be seen from above, over the edge of the picture
+      // The lid turns on its back edge.
+      const lid = new THREE.Group();
+      lid.position.set(-0.28, 0.59, 0);
+      lid.add(
+        one(skin, etching => {
+          const half = (r, long, color, o) =>
+            etching.put(new THREE.CylinderGeometry(r, r, long, 16, 1, false, Math.PI, Math.PI), color, {
+              ...o,
+              at: place_(0.28, 0, 0, Math.PI / 2, -Math.PI / 2, 0, [1, 1, 0.8]),
+            });
+          half(0.29, 0.9, COLORS.oak, {});
+          box_(etching, 0.56, 0.03, 0.88, 0.28, 0.012, 0, COLORS.dark);
+          box_(etching, 0.46, 0.02, 0.78, 0.28, -0.008, 0, COLORS.wine, { kind: 'cloth' });
+          for (const z of [-0.27, 0.27])
+            etching.put(new THREE.TorusGeometry(0.29, 0.025, 6, 16, Math.PI), COLORS.iron, {
+              kind: 'plain',
+              at: place_(0.28, 0, z, 0, 0, 0, [1, 0.8, 1.4]),
+            });
+          box_(etching, 0.05, 0.16, 0.16, 0.57, -0.03, 0, COLORS.brass, { kind: 'plain' });
+          for (let i = 0; i < 6; i++)
+            tube(etching, 0.03, 0.002, 0.1, 0.52, -0.04, -0.275 + i * 0.11, COLORS.linen, { kind: 'plain', n: 7 });
+        }),
+      );
+      body.add(lid);
+      member.arms.push(lid);
+      member.spots = [
+        [0.3, 0.36, -0.25, 0, 0, -1.57],
+        [0.3, 0.34, 0.26, 0.15, 0, -1.57],
+        [0.31, 0.28, 0.02, 0, 0, -1.57],
+      ];
+    } else if (spec.kind === 'mirror') {
+      body.add(
+        one(skin, etching => {
+          for (const s of [-1, 1]) {
+            tube(etching, 0.028, 0.034, 1.35, 0, 0.72, s * 0.47, COLORS.dark);
+            ball(etching, 0.05, 0, 1.43, s * 0.47, COLORS.brass, { kind: 'plain' });
+            box_(etching, 0.56, 0.06, 0.07, 0, 0.07, s * 0.47, COLORS.dark);
+            for (const x of [-0.27, 0.27]) ball(etching, 0.045, x, 0.045, s * 0.47, COLORS.dark);
+          }
+          box_(etching, 0.05, 0.05, 0.94, 0, 0.2, 0, COLORS.dark);
+        }),
+      );
+      const glass = new THREE.Group();
+      glass.position.set(0, 1.12, 0);
+      glass.add(
+        one(skin, etching => {
+          const disc = (r, x, color, o = {}, deep = 0.02) =>
+            etching.put(new THREE.CylinderGeometry(r, r, deep, 30), color, { ...o, at: place_(x, 0, 0, 0, 0, -Math.PI / 2, [1.85, 1, 1]) });
+          disc(0.4, -0.025, COLORS.dark, {}, 0.04);
+          disc(0.365, 0.012, COLORS.day, { kind: 'plain', glow: 0.42 });
+          etching.put(new THREE.TorusGeometry(0.385, 0.035, 7, 34), COLORS.brass, {
+            kind: 'plain',
+            at: place_(0, 0, 0, 0, Math.PI / 2, 0, [1, 1.85, 1]),
+          });
+          // Whoever stands before it: a dark coat, a pale face, and a light, in the other hand.
+          const flat_ = { kind: 'plain', glow: 0.3 };
+          disc(0.075, 0.018, COLORS.skin, flat_);
+          box_(etching, 0.012, 0.42, 0.27, 0.021, -0.34, 0, COLORS.night, flat_);
+          box_(etching, 0.012, 0.3, 0.08, 0.021, -0.27, 0.16, COLORS.night, flat_, 0.25);
+          ball(etching, 0.045, 0.02, -0.42, 0.2, COLORS.flame, { kind: 'plain', glow: 1 }, [0.3, 1.3, 1]);
+          // Its back is only wood.
+          for (const y of [-0.3, 0, 0.3]) box_(etching, 0.02, 0.035, 0.6 - Math.abs(y) * 0.5, -0.05, y, 0, COLORS.oak);
+        }),
+      );
+      body.add(glass);
+      member.arms.push(glass);
+      member.spots = [
+        [-0.07, 1.27, 0.06, 0, 0, 1.57],
+        [-0.07, 1.0, -0.12, 0.15, 0, 1.57],
+        [-0.07, 0.84, 0.13, 0, 0, 1.57],
+      ];
     } else {
       body.add(
         one(skin, etching => {
@@ -328,6 +437,37 @@ function poseCrew(member, foe, at, dt, now) {
         (i === 0 || i === 3 ? tip * 0.9 : 0) +
         (foe.mode === 'strike' ? (i % 3 ? -0.5 : 0.5) : 0);
     });
+  } else if (foe.kind === 'trunk') {
+    const [lid] = member.arms;
+    const goal = foe.mode === 'warn' ? 1.75 : foe.mode === 'notice' ? 0.22 : 0.05 * gait;
+    const wide = near('lid', still_ ? 0 : goal, foe.mode === 'strike' ? 60 : foe.mode === 'warn' ? 13 : 30);
+    const rattle = foe.mode === 'notice' ? Math.sin(now * 55) * 0.03 : foe.mode === 'warn' ? Math.sin(now * 42) * 0.05 * left : 0;
+    lid.rotation.z = Math.max(0, wide + rattle * 2 + Math.abs(Math.sin(member.phase)) * 0.1 * gait);
+    const lunge = near('lunge', foe.mode === 'warn' ? -0.16 : foe.mode === 'strike' ? 0.5 : 0, foe.mode === 'strike' ? 30 : 9);
+    member.body.position.set(lunge, 0.22 + Math.abs(Math.sin(member.phase)) * 0.11 * gait, 0);
+    member.body.rotation.z =
+      (foe.mode === 'warn' ? 0.16 : foe.mode === 'strike' ? -0.2 : 0) * (still_ ? 0 : 1) + Math.sin(member.phase) * 0.07 * gait;
+    member.legs.forEach((leg, i) => {
+      leg.rotation.z = Math.sin(member.phase + (i % 2 ? Math.PI : 0)) * 0.5 * gait;
+    });
+    member.body.rotation.x = rattle + Math.cos(member.phase) * 0.05 * gait;
+  } else if (foe.kind === 'mirror') {
+    const [glass] = member.arms;
+    const tip = near(
+      'tip',
+      foe.mode === 'warn' ? 0.55 : foe.mode === 'strike' ? -0.5 : foe.mode === 'notice' ? 0.12 : 0,
+      foe.mode === 'strike' ? 34 : 9,
+    );
+    const wobble =
+      foe.mode === 'rest' ? Math.sin(now * 7) * 0.16 * Math.min(1, foe.left) : foe.mode === 'warn' ? Math.sin(now * 48) * 0.02 * left : 0;
+    glass.rotation.z = tip + (calm() ? 0 : wobble) + (still_ ? 0.06 : 0);
+    member.body.rotation.x = Math.sin(member.phase) * 0.09 * gait;
+    member.body.position.y = Math.abs(Math.sin(member.phase)) * 0.06 * gait;
+    // What it is about to give back gathers before the glass.
+    if (foe.mode === 'warn' || foe.mode === 'strike') {
+      const k = foe.mode === 'warn' ? left : 1;
+      float_(at.x + Math.cos(at.yaw) * 0.3, 1.2, at.z + Math.sin(at.yaw) * 0.3, 0.35 + k * 0.5, HUES.lamp, 0, 0.25 + k * 0.7);
+    }
   } else {
     const lift = near(
       'lift',
@@ -385,57 +525,53 @@ function buildHands() {
   const lamp = (hands.lamp = new THREE.Group());
   lamp.position.set(0, -0.08, -0.045);
   hands.left.add(lamp);
+  // Seen from a little above it has to read at once: a ring, a pointed roof, a lit glass between bars, and a foot.
   lamp.add(
     one(material, etching => {
-      spun(
-        etching,
-        [
-          [0, 0],
-          [0.025, 0],
-          [0.075, -0.05],
-          [0.078, -0.06],
-          [0, -0.06],
-        ],
-        0,
-        0,
-        0,
-        COLORS.brass,
-        { kind: 'plain', n: 18 },
+      const brass = { kind: 'plain', n: 20 };
+      etching.put(new THREE.TorusGeometry(0.03, 0.006, 6, 18), COLORS.brass, { kind: 'plain', at: place_(0, 0.0, 0) });
+      const roof = [
+        [0, -0.02],
+        [0.016, -0.026],
+        [0.02, -0.048],
+        [0.034, -0.052],
+        [0.07, -0.098],
+        [0.074, -0.108],
+        [0, -0.108],
+      ];
+      spun(etching, roof, 0, 0, 0, COLORS.brass, brass);
+      // Only the far half of the glass is drawn, so that the flame stands in front of it.
+      etching.put(
+        new THREE.CylinderGeometry(0.054, 0.054, 0.15, 18, 1, true, Math.PI * 0.5, Math.PI),
+        blend(COLORS.flame, COLORS.brass, 0.45),
+        {
+          kind: 'plain',
+          glow: 0.8,
+          at: place_(0, -0.183, 0),
+        },
       );
-      spun(
-        etching,
-        [
-          [0, 0],
-          [0.085, 0],
-          [0.085, 0.018],
-          [0.07, 0.035],
-          [0, 0.035],
-        ],
-        0,
-        -0.265,
-        0,
-        COLORS.brass,
-        { kind: 'plain', n: 18 },
-      );
-      for (let i = 0; i < 4; i++) {
-        const a = (i * Math.PI) / 2 + 0.6;
-        tube(etching, 0.005, 0.005, 0.18, Math.cos(a) * 0.068, -0.15, Math.sin(a) * 0.068, COLORS.brass, { kind: 'plain', n: 6 });
+      const flame = [
+        [0, 0],
+        [0.02, 0.014],
+        [0.024, 0.036],
+        [0.01, 0.075],
+        [0, 0.1],
+      ];
+      spun(etching, flame, 0, -0.238, 0, blend(COLORS.flame, '#ffffff', 0.55), { kind: 'plain', glow: 1, n: 12 });
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3 + 0.5;
+        tube(etching, 0.0042, 0.0042, 0.15, Math.cos(a) * 0.06, -0.183, Math.sin(a) * 0.06, COLORS.brass, { kind: 'plain', n: 6 });
       }
-      spun(
-        etching,
-        [
-          [0, 0],
-          [0.028, 0.012],
-          [0.03, 0.035],
-          [0.012, 0.085],
-          [0, 0.115],
-        ],
-        0,
-        -0.225,
-        0,
-        COLORS.flame,
-        { kind: 'plain', glow: 1, n: 12 },
-      );
+      etching.put(new THREE.TorusGeometry(0.061, 0.005, 6, 22), COLORS.brass, { kind: 'plain', at: place_(0, -0.183, 0, Math.PI / 2) });
+      const foot = [
+        [0, 0.03],
+        [0.064, 0.03],
+        [0.066, 0.01],
+        [0.078, 0.004],
+        [0.078, -0.012],
+        [0, -0.012],
+      ];
+      spun(etching, foot, 0, -0.28, 0, COLORS.brass, brass);
     }),
   );
   hands.right.add(
@@ -454,7 +590,7 @@ function buildHands() {
       tube(etching, 0.068, 0.072, 0.018, 0, 0.385, -0.136, COLORS.wax, { ...o, n: 22 }, Math.PI / 2);
     }),
   );
-  hands.left.scale.setScalar(0.8);
+  hands.left.scale.setScalar(0.78);
   hands.right.scale.setScalar(0.76);
   hands.root.add(hands.left, hands.right);
   hands.root.traverse(o => o.layers.set(1));
@@ -472,7 +608,9 @@ function poseHands(dt, pace, spin_) {
   const bx = Math.sin(held.bob) * 0.011 * sway;
   const by = Math.abs(Math.cos(held.bob)) * 0.012 * sway;
   held.turn = damp_(held.turn, clamp(spin_ * 0.05, -0.07, 0.07), 9, dt);
-  held.left.position.set(-0.31 * wide - bx - held.turn * 0.5, -0.2 + by, -0.55);
+  // High enough that the whole lantern is in the picture, whatever the shape of the window.
+  const edge = Math.tan((eye.fov * Math.PI) / 360) * 0.66;
+  held.left.position.set(-0.36 * wide - bx - held.turn * 0.5, 0.3 - edge + by, -0.66);
   held.lamp.rotation.set(Math.sin(held.bob * 0.5) * 0.09 * sway, 0, -held.turn * 3 + Math.sin(held.bob) * 0.06 * sway);
   // The blow: back over the shoulder in the first fifth of a second, then down flat, and slowly back.
   const t = STRIKE - held.blow;

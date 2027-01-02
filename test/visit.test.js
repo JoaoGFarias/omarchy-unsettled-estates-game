@@ -356,11 +356,17 @@ test('he can ask where he stands', () => {
   assert.deepEqual(around(g, house), {
     room: 'A',
     hp: 12,
-    foes: [{ what: 0, kind: 'stool', far: 4, side: 'ahead' }],
+    foes: [{ what: 0, kind: 'stool', far: 4, side: 'ahead', guarded: false }],
     things: [{ what: 'out', kind: undefined, far: 3, side: 'left' }],
     doors: [{ what: 'plain', far: 5, side: 'ahead' }],
     out: { steps: 0, side: 'here' },
   });
+  const chest = bare({ foes: [{ kind: 'trunk', at: [3, 3] }] });
+  const h = enter(chest, 1);
+  const shut_ = () => around(h, chest).foes[0].guarded;
+  assert.equal(shut_(), true);
+  h.foes[0].mode = 'warn';
+  assert.equal(shut_(), false);
   g.open = [1, 0];
   put(g, 15, 5, Math.PI / 2);
   const a = around(g, house);

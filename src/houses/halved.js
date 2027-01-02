@@ -140,10 +140,11 @@ export const HALVED = {
     { look: 'shelves', at: [1, 15], face: 's', block: true },
     { look: 'picture', at: [7, 15], face: 's' },
   ],
+  // Visits saved before know the household by its number: a piece may change its kind here, but not its place in this list.
   foes: [
     { kind: 'stool', at: [25, 14], round: [[22, 14]] },
     { kind: 'coat', at: [21, 8], round: [[25, 8]] },
-    { kind: 'stool', at: [22, 3], round: [[25, 3]] },
+    { kind: 'trunk', at: [22, 3], round: [[25, 3]] },
     {
       kind: 'coat',
       at: [14, 3],
@@ -155,7 +156,7 @@ export const HALVED = {
     { kind: 'stool', at: [3, 3], round: [[7, 3]] },
     { kind: 'coat', at: [3, 8], round: [[7, 7]] },
     { kind: 'stool', at: [6, 14], round: [[3, 14]] },
-    { kind: 'stool', at: [12, 9], round: [[15, 9]] },
+    { kind: 'trunk', at: [12, 9], round: [[15, 9]] },
   ],
   lamps: [
     { at: [13, 19], power: 1.5, hue: 'day', high: 3.6, look: 'none' },

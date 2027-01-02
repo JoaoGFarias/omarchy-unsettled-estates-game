@@ -7,6 +7,8 @@ How to get through all four houses. It names the places and keys, and gives away
 - **Look at everything with a wax-coloured mark.** The mark goes once you have read it. Only a few things are needed to finish, but the end counts your notes.
 - **Stools rush.** They raise themselves, then shoot straight ahead. Step aside, then put your seal on them: three seals.
 - **Coat stands sweep.** They raise themselves, then hit everything round them. Step back, then go in: four seals.
+- **Chests bite**, from the second house on. Wax finds no hold on a shut lid, and the knock jars your arm for more than a second. Stand before it and wait. When the lid opens wide, put a seal on it at once: that shuts the lid and the bite is off. Too late? Step back. Three seals.
+- **The mirror** stands in your own room in the last house. Its glass gives every blow back. Step out of its way when it tips back, go round it while it rests, and seal it from the side or from behind: three seals.
 - After every blow the furniture rests for more than a second. That is your moment.
 - **Something to eat** stands in every house. It heals 40, once, and is there again after a fall.
 - If you fall, you keep what you found, and what you sealed stays sealed.

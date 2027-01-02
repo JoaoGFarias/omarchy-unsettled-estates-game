@@ -4,7 +4,7 @@ This is a job for a person. You do not need to know the game or its code. Work t
 
 ## The game
 
-You walk through sunken houses in first person, read what you find, and put wax seals on furniture that attacks: stools and coat stands. There are four houses. Each opens when the one before is settled, and one is enough for this audit. In the first, an inn, find out whose it was, find two things, take them to the bell in the taproom, choose what to do, and leave by the stairs. That takes about ten minutes. If you get stuck, the [walkthrough](docs/WALKTHROUGH.md) says where everything is.There are two ways to move: **Flowing** (real time) and **Step by step** (the house waits for you).
+You walk through sunken houses in first person, read what you find, and put wax seals on furniture that attacks: stools and coat stands, in later houses also chests, and in the last one a mirror. There are four houses. Each opens when the one before is settled, and one is enough for this audit. In the first, an inn, find out whose it was, find two things, take them to the bell in the taproom, choose what to do, and leave by the stairs. That takes about ten minutes. If you get stuck, the [walkthrough](docs/WALKTHROUGH.md) says where everything is.There are two ways to move: **Flowing** (real time) and **Step by step** (the house waits for you).
 
 ## Start
 

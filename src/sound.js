@@ -134,6 +134,71 @@ const NOISES = {
   workCoat(at) {
     rush_(at, 0.25, { volume: 0.12, tone: 3000, band: true, soft: 0.1 });
   },
+  noticeTrunk(at) {
+    for (let i = 0; i < 4; i++) tone_(at, 900 + (i % 2) * 260, 0.05, { type: 'square', to: 700, volume: 0.05, wait: i * 0.075 });
+    for (let i = 0; i < 2; i++) setTimeout(() => wood(at, 0.8, 0.25), 60 + i * 150);
+  },
+  // Hinges, going up as long as the lid does.
+  warnTrunk(at) {
+    tone_(at, 210, 0.9, { type: 'sawtooth', to: 620, volume: 0.085, soft: 0.25 });
+    tone_(at, 317, 0.9, { type: 'square', to: 905, volume: 0.03, soft: 0.4 });
+  },
+  strikeTrunk(at) {
+    wood(at, 0.55, 0.6);
+    rush_(at, 0.12, { volume: 0.5, tone: 1500 });
+    tone_(at, 88, 0.3, { to: 45, volume: 0.35 });
+  },
+  workTrunk(at) {
+    wood(at, 0.75, 0.16);
+    tone_(at, 1100, 0.04, { type: 'square', to: 900, volume: 0.02, wait: 0.12 });
+  },
+  noticeMirror(at) {
+    for (const k of [1, 2.76]) tone_(at, 660 * k, 1.1, { type: 'sine', volume: 0.07 / k, soft: 0.3 });
+  },
+  warnMirror(at) {
+    for (const k of [1, 1.5, 2.76]) tone_(at, 440 * k, 0.95, { type: 'sine', to: 880 * k, volume: 0.1 / k, soft: 0.7 });
+  },
+  strikeMirror(at) {
+    rush_(at, 0.25, { volume: 0.5, tone: 5200, to: 1800, band: true });
+    for (const k of [1, 1.34, 2.1]) tone_(at, 1320 * k, 0.5, { type: 'sine', volume: 0.1 / k });
+  },
+  workMirror(at) {
+    tone_(at, 1760, 0.5, { type: 'sine', volume: 0.03, soft: 0.05 });
+  },
+  // A whole house on its way up: the ground, then every beam in it.
+  rise() {
+    const long = street.grand ? 3.6 : 2.7;
+    rush_(null, long, { volume: 0.5, tone: 90, to: 420, soft: long * 0.6 });
+    tone_(null, 41, long, { type: 'sawtooth', to: 62, volume: 0.16, soft: long * 0.5 });
+    for (let i = 0; i < long * 3; i++)
+      tone_(null, 150 + Math.random() * 190, 0.3, {
+        type: 'sawtooth',
+        to: 120,
+        volume: 0.02 + Math.random() * 0.02,
+        wait: 0.4 + i * 0.3,
+        soft: 0.1,
+      });
+  },
+  stands() {
+    wood(null, 0.45, 0.7);
+    tone_(null, 70, 0.5, { to: 34, volume: 0.5 });
+    rush_(null, 0.9, { volume: 0.22, tone: 700, to: 200 });
+    for (const [i, n] of [0, 4, 7].entries()) tone_(null, NOTE(n), 1.6, { volume: 0.06, wait: 0.35 + i * 0.14, soft: 0.02 });
+  },
+  // The last one: the tune comes to its last note, and bells answer from the other houses.
+  standsLast() {
+    NOISES.stands();
+    for (const [i, n] of [-5, 0, 7, 12].entries()) strikeBell(null, NOTE(n), 0.07, 0.6 + i * 0.35);
+  },
+  // No wax, only the knock: iron and wood, or glass.
+  slipsTrunk(at) {
+    wood(at, 0.9, 0.35);
+    tone_(at, 1240, 0.3, { type: 'triangle', to: 1180, volume: 0.14 });
+  },
+  slipsMirror(at) {
+    strikeBell(at, 1180, 0.12);
+    tone_(null, 200, 0.2, { to: 90, volume: 0.15 });
+  },
   hurt() {
     tone_(null, 170, 0.25, { type: 'sawtooth', to: 70, volume: 0.2 });
     rush_(null, 0.14, { volume: 0.35, tone: 700 });

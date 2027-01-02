@@ -48,8 +48,10 @@ One HTML file drawn with three.js, with nothing to download. It follows your Oma
 
 ## Rules
 
-- Three seals make a stool plain furniture again, four a coat stand.
-- Both raise themselves before they strike. A stool rushes straight ahead: step aside. A coat stand sweeps all round: step back.
+- Three seals make a stool, a chest or a mirror plain furniture again, four a coat stand.
+- All of them show it before they strike. A stool rushes straight ahead: step aside. A coat stand sweeps all round: step back.
+- From the second house on there are chests. Wax slips off a shut lid, and the knock jars your arm. Wait until the lid opens, and put your seal on it before it bites.
+- In the last house there is a mirror. Its glass gives back whatever comes from the front: go round it.
 - If you fall, you wake on the doorstep, with everything you found. Furniture you have sealed stays sealed.
 - Once the matter is settled, leave by the stairs.
 

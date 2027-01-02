@@ -46,6 +46,8 @@ It is Ivo's own house. The door that Ivo has kept shut for twenty years leads to
 
 The form is in the cellar. Under Executor it says Edda Sallow. Under Deceased it says Ivo Sallow. Ivo had put the names the wrong way round, and has been dead on paper ever since. A house keeps its dead and lets the living go. It does not know what to do with somebody who is both, and so it always puts Ivo out on the step.
 
+In Ivo's own room stands a mirror. Like the rest of the furniture it keeps at its work, which is to show Ivo the wrong way round. It gives back whatever comes from the front.
+
 **The choice.** *Put the names right*, and be alive, cold, hungry and fifty. Or *let it stand*, since a dead man always gets out again and there are many houses still to do, but sit down beside her chair at last and tell her about all of them.
 
 The end looks back at the other three houses, each as you settled it. Then somebody knocks: a house has gone down in the night.

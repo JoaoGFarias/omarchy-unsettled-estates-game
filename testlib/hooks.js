@@ -43,6 +43,20 @@ window.T = {
   get state() {
     return state;
   },
+  get street() {
+    return { on: !!street.root, t: street.t };
+  },
+  // The last moment of this house, held at so many seconds. For pictures.
+  hold(t) {
+    T.show('playing');
+    T.end();
+    _momentLeft = 1e6;
+    const draw_ = drawStreet;
+    drawStreet = () => {
+      street.t = t;
+      draw_(0);
+    };
+  },
   get note() {
     return open_;
   },

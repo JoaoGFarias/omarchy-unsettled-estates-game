@@ -113,10 +113,10 @@ export const OWN = {
   foes: [
     { kind: 'coat', at: [6, 7], round: [[3, 8]] },
     { kind: 'stool', at: [6, 12], round: [[3, 13]] },
-    { kind: 'stool', at: [20, 4], round: [[23, 3]] },
+    { kind: 'mirror', at: [20, 4], round: [[23, 3]] },
     { kind: 'coat', at: [19, 7], round: [[23, 8]] },
     { kind: 'stool', at: [6, 4], round: [[3, 4]] },
-    { kind: 'coat', at: [21, 11], round: [[24, 13]] },
+    { kind: 'trunk', at: [21, 11], round: [[24, 13]] },
     { kind: 'stool', at: [18, 13], round: [[21, 10]] },
   ],
   lamps: [

@@ -2,6 +2,7 @@
 import { test, assert } from '../testlib/soft.js';
 import fs from 'node:fs';
 import { readPlan } from '../src/estate.js';
+import { KINDS } from '../src/foes.js';
 import { enter } from '../src/visit.js';
 import { CLOCKLESS as INN } from '../src/houses/clockless.js';
 import { HALVED } from '../src/houses/halved.js';
@@ -71,7 +72,11 @@ for (const CLOCKLESS of [INN, HALVED, BORROWED, OWN])
       ...CLOCKLESS.settle.ways.flatMap(w => [w, `${w}Says`, ...(CLOCKLESS === OWN ? [] : [`end${w}`])]),
       ...Object.values(CLOCKLESS.says).flatMap(v => (typeof v === 'string' ? (v === 'bell' || v === 'wake' ? [] : [v]) : Object.values(v))),
       ...CLOCKLESS.settle.needs,
-      ...CLOCKLESS.foes.map(f => f.kind),
+      ...CLOCKLESS.foes.flatMap(({ kind }) => {
+        const big = kind[0].toUpperCase() + kind.slice(1);
+        const more = KINDS[kind].lid || KINDS[kind].glass ? [`${kind}Shut`, `slips${big}`] : [];
+        return [kind, `served${big}`, `h${big}Notice`, `h${big}Warn`, ...more];
+      }),
       ...Object.values(CLOCKLESS.rooms).map(r => r.name),
     ];
     assert.deepEqual(
@@ -79,3 +84,14 @@ for (const CLOCKLESS of [INN, HALVED, BORROWED, OWN])
       [],
     );
   });
+
+test('the chest is met from the second house on, the mirror only in the last', () => {
+  const kinds = [INN, HALVED, BORROWED, OWN].map(plan => [...new Set(plan.foes.map(f => f.kind))].sort());
+  assert.deepEqual(kinds, [
+    ['coat', 'stool'],
+    ['coat', 'stool', 'trunk'],
+    ['coat', 'stool', 'trunk'],
+    ['coat', 'mirror', 'stool', 'trunk'],
+  ]);
+  assert.equal(OWN.foes.filter(f => f.kind === 'mirror').length, 1);
+});

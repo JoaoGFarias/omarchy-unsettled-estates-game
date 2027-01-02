@@ -19,6 +19,7 @@
 | `src/bundle.js` | Saves a visit, and refuses one that doesn't fit its house |
 | `src/glim.js` | Light, worked out once for each house |
 | `src/ink.js`, `props.js`, `building.js`, `crew.js`, `sound.js` | The picture and the sound, all made in code |
+| `src/rising.js` | The last moment: the house comes up in its street, seen from outside |
 | `src/play.js` | Input, notes, screens |
 | `src/words.js` | All texts, one block for each language |
 | `src/shared/` | What all these games have in common |
@@ -33,11 +34,11 @@ A plan has these fields:
 - `rooms`: for each letter a name (a key in `words.js`), height, wall, floor and ceiling.
 - `doors`: `plain`, `key` with what it `needs`, or `bolt` with the room it opens `from`.
 - `things`: `look` is how it is drawn (`src/props.js`), `at` and `face` where, `tells` the text, `gives` what is found, `heals`, and `block` if it stands in the way.
-- `foes`, with their `round`, and `lamps`.
+- `foes`, with their `kind` (`stool`, `coat`, `trunk` or `mirror`, see `KINDS` in `src/foes.js`) and `round`, and `lamps`. In a house that people have played, change no foe's place in the list and add none: saved visits know them by number.
 - `settle`: where, with what, and in which `ways`.
 - `says`: which texts the page uses for this house, and `view`, the picture on the title.
 
-Add the house to `HOUSES` in `src/play.js`, its file to `src/page.html`, its texts to all six languages, and the house to the lists in `test/inn.test.js` and `test/solve.test.js`. The tests then prove that it can be finished, let a bot play it in both ways to move, and check that no text is missing.
+Add the house to `HOUSES` in `src/play.js`, how it looks from the street to `FRONTS` in `src/rising.js`, its file to `src/page.html`, its texts to all six languages, and the house to the lists in `test/inn.test.js` and `test/solve.test.js`. The tests then prove that it can be finished, let a bot play it in both ways to move, and check that no text is missing.
 
 ## Saved on your computer
 

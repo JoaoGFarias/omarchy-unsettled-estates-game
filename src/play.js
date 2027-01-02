@@ -133,6 +133,7 @@ function resized() {
 }
 
 function reset() {
+  closeStreet();
   moveTo(chosen);
   const old = fresh ? null : kept();
   fresh = false;
@@ -372,7 +373,10 @@ function update() {
     openNote(say('yourNotes'), lines.length ? lines : [say('noNotes')]);
     return;
   }
-  if (falling) return;
+  if (falling) {
+    if (falling > 0.3 && ['use', 'strike', 'action'].some(wasPressed)) falling = 0.999;
+    return;
+  }
   for (const [key, name] of STEPKEYS) if (wasPressed(key)) asked = name;
   for (const key of ['use', 'strike'])
     if (wasPressed(key)) {
@@ -567,6 +571,7 @@ function splash(x, y, z, hue, n = 10, power = 2) {
 
 const WAX = rgb(TINT.wax);
 const DUST = rgb(blend(TINT.paper, TINT.pale, 0.4));
+const SEALED = { stool: 0.9, coat: 1.35, trunk: 0.55, mirror: 1.2 }; // how high the wax splashes
 const REACTIONS = {
   swing() {
     hands.blow = STRIKE;
@@ -580,8 +585,25 @@ const REACTIONS = {
     c.flash = 0.6;
     noise_('seal');
     const a = visit.me.yaw;
-    splash(event.x - Math.cos(a) * 0.3, event.kind === 'stool' ? 0.9 : 1.35, event.z - Math.sin(a) * 0.3, WAX, 12, 2.4);
+    splash(event.x - Math.cos(a) * 0.3, SEALED[event.kind], event.z - Math.sin(a) * 0.3, WAX, 12, 2.4);
     shake = 0.05;
+  },
+  // A seal that found no hold says why, every time: it is what there is to learn.
+  slips(event) {
+    const big = event.kind[0].toUpperCase() + event.kind.slice(1);
+    noise_(`slips${big}`, event);
+    const a = visit.me.yaw;
+    splash(
+      event.x - Math.cos(a) * 0.35,
+      SEALED[event.kind],
+      event.z - Math.sin(a) * 0.35,
+      event.kind === 'mirror' ? HUES.lamp : DUST,
+      9,
+      2,
+    );
+    shake = 0.09;
+    herald(say(`slips${big}`), 2.6);
+    urge(say(`slips${big}`));
   },
   served(event) {
     const big = event.kind ? event.kind[0].toUpperCase() + event.kind.slice(1) : '';
@@ -611,7 +633,7 @@ const REACTIONS = {
   hurt(event) {
     shownHurt = 1;
     noise_('hurt');
-    aimAt = { x: event.x, z: event.z, left: 0.8 };
+    aimAt = { x: event.x, z: event.z };
     tell(`${say('health')} ${Math.ceil(visit.me.hp)}`);
   },
   fall() {
@@ -703,6 +725,7 @@ function rest(way) {
 }
 
 function rise() {
+  aimAt = null;
   wake(visit, house);
   keepVisit();
   buildCrew();
@@ -746,6 +769,7 @@ function finish() {
     }),
   );
   letGo();
+  openStreet(id);
   endRound(true, { title: say(says.title ?? 'settledTitle'), detail: say(says.done) });
   // The last house looks back at the others: what became of each, by what was decided there.
   const past = id === HOUSES.at(-1).id ? HOUSES.filter(h => h.id !== id && h.id in book).map(h => say(`end${book[h.id]}`)) : [];
@@ -781,7 +805,7 @@ function standing() {
   return sentences(
     [
       say('inRoom', { room: say(house.plan.rooms[a.room].name), n: a.hp }),
-      ...(a.foes.length ? a.foes.map(f => item(say(f.kind), f)) : [say('nobody')]),
+      ...(a.foes.length ? a.foes.map(f => item(say(f.guarded ? `${f.kind}Shut` : f.kind), f)) : [say('nobody')]),
       ...a.things.slice(0, 4).map(t => item(nameOf(t.what), t)),
       ...a.doors.slice(0, 4).map(d => item(say(d.what === 'open' ? 'doorOpen' : 'doorPlain'), d)),
       a.out.side === 'here' ? say('atDoor') : say('wayOut', { side: say(a.out.side), n: a.out.steps }),
@@ -837,13 +861,14 @@ let hudText = '';
 function hudNow() {
   const { me } = visit;
   const at = !open_ && !falling && state === 'playing' ? target(visit, house) : null;
-  const near = visit.foes.some(f => lively(f) && f.mode !== 'work' && Math.hypot(f.x - me.x, f.z - me.z) < 2.6);
+  const near = visit.foes.some(f => lively(f) && f.mode !== 'work' && !guarded(f, me) && Math.hypot(f.x - me.x, f.z - me.z) < 2.6);
   const text = [
     Math.ceil(me.hp),
     visit.read.length,
     visit.has.length,
     visit.settled,
     near,
+    !!falling,
     at?.thing?.id,
     at?.door?.id,
     stepping(),
@@ -868,7 +893,8 @@ function hudNow() {
       : '',
   );
   put_('aim', say('wants', { what: say(nextAim()) }));
-  if (near) fill($('tip'), 'strikeTip');
+  if (falling) put_('tip', '');
+  else if (near) fill($('tip'), 'strikeTip');
   else if (at?.thing) {
     if (at.thing.exit && visit.settled) fill($('tip'), 'goUp');
     else fill($('tip'), 'look', { what: nameOf(at.thing.id) });
@@ -937,10 +963,16 @@ function footsteps(playing, pace, step) {
 function washSheet(playing, step) {
   const { me } = visit;
   if (falling && !open_ && playing) {
-    falling = Math.min(1, falling + step / 1.5);
+    falling = Math.min(1, falling + step / (calm() ? 1.5 : FALL_LASTS));
     if (falling === 1) rise();
   }
-  paper.uFall.value = damp_(paper.uFall.value, open_ && falling ? 0.55 : falling, falling ? 9 : 5, step);
+  // First he sees what struck him; then the ink runs over it.
+  paper.uFall.value = damp_(
+    paper.uFall.value,
+    open_ && falling ? 0.55 : THREE.MathUtils.smoothstep(falling, 0.45, 1),
+    falling ? 9 : 5,
+    step,
+  );
   if (!falling && paper.uFall.value < 0.02) paper.uFall.value = 0;
   if (dayGoal && day < 1) {
     const was = day;
@@ -953,16 +985,26 @@ function washSheet(playing, step) {
   paper.uHurt.value = Math.max(shownHurt * (calm() ? 0.5 : 1), me.hp < 20 && playing ? 0.32 : 0);
 }
 
+// Falling, he turns to whoever struck him: how far it is from where he looks.
+const FALL_LASTS = 2.4;
+function towardBlow() {
+  if (!aimAt) return 0;
+  const a = Math.atan2(aimAt.z - look.z, aimAt.x - look.x) - look.yaw;
+  return Math.atan2(Math.sin(a), Math.cos(a));
+}
+
 // The eye, and the lantern that casts the shadows beside it.
 function placeEye(titled, pace, TITLE_VIEW) {
   const bob = calm() || titled ? 0 : Math.abs(Math.sin(hands.bob)) * 0.028 * Math.min(1, pace / 4);
   const rattle = calm() ? 0 : shake * 0.4;
   eye.position.set(
     look.x + (Math.random() - 0.5) * rattle,
-    look.high + bob - (falling ? falling * 0.9 : 0),
+    look.high + bob - (calm() ? 0 : THREE.MathUtils.smoothstep(falling, 0.05, 0.6) * 0.95),
     look.z + (Math.random() - 0.5) * rattle,
   );
-  eye.rotation.set(titled ? TITLE_VIEW.pitch : look.pitch, -look.yaw - Math.PI / 2, falling ? falling * 0.35 : 0);
+  const down = calm() || !falling ? 0 : THREE.MathUtils.smoothstep(falling, 0, 0.45);
+  const pitch = titled ? TITLE_VIEW.pitch : look.pitch + (0.2 - look.pitch) * down;
+  eye.rotation.set(pitch, -(look.yaw + towardBlow() * down) - Math.PI / 2, down * 0.3);
   const side = titled ? 0 : 0.27;
   caster.position.set(look.x + Math.sin(look.yaw) * side, look.high - 0.27 + bob, look.z - Math.cos(look.yaw) * side);
   caster.rotation.set(eye.rotation.x * 0.8, eye.rotation.y, 0);
@@ -1088,7 +1130,8 @@ function draw(dt, rest_) {
   const now = performance.now() / 1000;
   const playing = state === 'playing';
   const titled = state === 'title' || (state === 'options' && _optionsFrom === 'title') || (state === 'help' && _helpFrom === 'title');
-  const still_ = ['paused', 'help', 'options'].includes(state) && !titled;
+  const still_ = ['paused', 'help', 'options'].includes(state) && !titled && !street.root;
+  if (titled) closeStreet();
   screenChanged(playing, still_);
   if (still_ && now - drawnAt < 0.12) return;
   const step = still_ ? 0 : dt;
@@ -1097,6 +1140,13 @@ function draw(dt, rest_) {
   fitSheet();
   const blend_ = playing ? clamp((half ? 0 : 0.5) + rest_ * 0.5, 0, 1) : 1;
   const mix = (a, b) => a + (b - a) * blend_;
+  if (street.root) {
+    drawStreet(step);
+    airDone();
+    murmur(step);
+    drawWorld();
+    return;
+  }
   if (titled && made.plan.id !== chosen) moveTo(chosen);
   const TITLE_VIEW = house.plan.view;
   const pace = followIvo(titled, now, TITLE_VIEW, step, mix, playing);
@@ -1117,6 +1167,6 @@ function draw(dt, rest_) {
   murmur(step);
   hudNow();
   showCaptions(step);
-  showBlow(playing);
+  showBlow(playing && !falling);
   drawWorld();
 }

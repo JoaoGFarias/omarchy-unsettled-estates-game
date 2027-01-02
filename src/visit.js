@@ -1,13 +1,14 @@
 // ---- A visit: one person in one house. All of its state is plain data ---------------------------------------------------
 import { CELL, WAYS, cellAt, middle, sidesOf } from './estate.js';
 import { AJAR, clear, flood, walk } from './space.js';
-import { HIT, about, live, lively, raise, seal } from './foes.js';
+import { HIT, about, guarded, live, lively, raise, seal, slip } from './foes.js';
 
 export const TICK = 1 / 60;
 export const PACE = 4;
 export const TURN = 2.6;
 export const STRIKE = 0.85;
 export const LANDS = 0.18;
+export const JAR = 1.6; // a blow that slips off jars his arm, so hammering away costs more than it brings
 export const REACH_OUT = 2.45;
 export const ARC = Math.PI * 0.29;
 export const HEALTH = 68;
@@ -236,8 +237,11 @@ function land(visit, house, out) {
     )
     .sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z))[0];
   // Stryker restore EqualityOperator
-  if (near) seal(visit, near, about(visit, HIT), out);
-  else out.push({ type: 'miss' });
+  if (!near) out.push({ type: 'miss' });
+  else if (guarded(near, me)) {
+    me.cool = JAR;
+    slip(near, out);
+  } else seal(visit, near, about(visit, HIT), out);
 }
 
 // For the key that reads out where one stands: what is near, and the way to the door or to the matter.
@@ -268,7 +272,7 @@ export function around(visit, house) {
   return {
     room: visit.room,
     hp: Math.ceil(me.hp),
-    foes: near(visit.foes.filter(lively), o => o, 12).map(plain),
+    foes: near(visit.foes.filter(lively), o => o, 12).map(e => ({ ...plain(e), guarded: guarded(e.o, me) })),
     things: near(
       house.things.filter(t => t.tells && !visit.read.includes(t.id)),
       t => spotOf(house, t),

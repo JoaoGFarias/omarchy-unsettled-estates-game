@@ -644,6 +644,10 @@ const WORDS = {
     bertasRoom: 'Berta’s room',
     stool: 'Stool',
     coat: 'Coat stand',
+    trunk: 'Chest',
+    trunkShut: 'Chest, its lid shut',
+    mirror: 'Mirror',
+    mirrorShut: 'Mirror, its glass toward you',
     cellarKey: 'cellar key',
     clapper: 'bell clapper',
     letter: 'unopened letter',
@@ -723,11 +727,19 @@ const WORDS = {
     healed: 'That did me good',
     servedStool: 'Served. It is only a stool again.',
     servedCoat: 'Served. It is only a coat stand again.',
+    servedTrunk: 'Served. It is only a chest again.',
+    servedMirror: 'Served. It is only a mirror again. It shows me the wrong way round, as they all do.',
+    slipsTrunk: 'Wax finds no hold on a shut lid. Wait until it opens.',
+    slipsMirror: 'The glass gives the blow back. Go round it: its back is only wood.',
     heard: '{what} ({side})',
     hStoolNotice: 'Stool legs drum on the floor',
     hStoolWarn: 'A stool rears up',
     hCoatNotice: 'Cloth rustles',
     hCoatWarn: 'A sleeve is raised',
+    hTrunkNotice: 'A lock rattles',
+    hTrunkWarn: 'A lid opens wide',
+    hMirrorNotice: 'Glass hums',
+    hMirrorWarn: 'A mirror tips back',
     hDoor: 'A door opens',
     ahead: 'ahead',
     behind: 'behind',
@@ -1031,6 +1043,10 @@ const WORDS = {
     bertasRoom: 'Quarto de Berta',
     stool: 'Banco',
     coat: 'Cabideiro',
+    trunk: 'Baú',
+    trunkShut: 'Baú, com a tampa fechada',
+    mirror: 'Espelho',
+    mirrorShut: 'Espelho, com o vidro virado para você',
     cellarKey: 'chave da adega',
     clapper: 'badalo do sino',
     letter: 'carta fechada',
@@ -1112,11 +1128,19 @@ const WORDS = {
     healed: 'Isso me fez bem',
     servedStool: 'Lacrado. É só um banco outra vez.',
     servedCoat: 'Lacrado. É só um cabideiro outra vez.',
+    servedTrunk: 'Lacrado. É só um baú outra vez.',
+    servedMirror: 'Lacrado. É só um espelho outra vez. Ele me mostra ao contrário, como todos fazem.',
+    slipsTrunk: 'A cera não pega em tampa fechada. Espere ela abrir.',
+    slipsMirror: 'O vidro devolve o golpe. Dê a volta: atrás é só madeira.',
     heard: '{what} ({side})',
     hStoolNotice: 'Pernas de banco batem no chão',
     hStoolWarn: 'Um banco se empina',
     hCoatNotice: 'Um tecido farfalha',
     hCoatWarn: 'Uma manga se levanta',
+    hTrunkNotice: 'Uma fechadura chacoalha',
+    hTrunkWarn: 'Uma tampa se escancara',
+    hMirrorNotice: 'Um vidro zumbe',
+    hMirrorWarn: 'Um espelho se inclina para trás',
     hDoor: 'Uma porta se abre',
     ahead: 'à frente',
     behind: 'atrás',
@@ -1423,6 +1447,10 @@ const WORDS = {
     bertasRoom: 'Cuarto de Berta',
     stool: 'Taburete',
     coat: 'Perchero',
+    trunk: 'Baúl',
+    trunkShut: 'Baúl, con la tapa cerrada',
+    mirror: 'Espejo',
+    mirrorShut: 'Espejo, con el cristal hacia ti',
     cellarKey: 'llave de la bodega',
     clapper: 'badajo de la campana',
     letter: 'carta sin abrir',
@@ -1505,11 +1533,19 @@ const WORDS = {
     healed: 'Me ha sentado bien',
     servedStool: 'Sellado. Vuelve a ser solo un taburete.',
     servedCoat: 'Sellado. Vuelve a ser solo un perchero.',
+    servedTrunk: 'Sellado. Vuelve a ser solo un baúl.',
+    servedMirror: 'Sellado. Vuelve a ser solo un espejo. Me muestra al revés, como todos.',
+    slipsTrunk: 'La cera no agarra en una tapa cerrada. Espera a que se abra.',
+    slipsMirror: 'El cristal devuelve el golpe. Rodéalo: por detrás solo es madera.',
     heard: '{what} ({side})',
     hStoolNotice: 'Patas de taburete golpean el suelo',
     hStoolWarn: 'Un taburete se encabrita',
     hCoatNotice: 'Una tela susurra',
     hCoatWarn: 'Una manga se levanta',
+    hTrunkNotice: 'Una cerradura traquetea',
+    hTrunkWarn: 'Una tapa se abre de par en par',
+    hMirrorNotice: 'Un cristal zumba',
+    hMirrorWarn: 'Un espejo se inclina hacia atrás',
     hDoor: 'Se abre una puerta',
     ahead: 'delante',
     behind: 'detrás',
@@ -1822,6 +1858,10 @@ const WORDS = {
     bertasRoom: 'Chambre de Berta',
     stool: 'Tabouret',
     coat: 'Portemanteau',
+    trunk: 'Coffre',
+    trunkShut: 'Coffre, couvercle fermé',
+    mirror: 'Miroir',
+    mirrorShut: 'Miroir, la glace tournée vers vous',
     cellarKey: 'clé de la cave',
     clapper: 'battant de cloche',
     letter: 'lettre non ouverte',
@@ -1905,11 +1945,19 @@ const WORDS = {
     healed: 'Cela m’a fait du bien',
     servedStool: 'Scellé. Ce n’est plus qu’un tabouret.',
     servedCoat: 'Scellé. Ce n’est plus qu’un portemanteau.',
+    servedTrunk: 'Scellé. Ce n’est plus qu’un coffre.',
+    servedMirror: 'Scellé. Ce n’est plus qu’un miroir. Il me montre à l’envers, comme tous les miroirs.',
+    slipsTrunk: 'La cire ne prend pas sur un couvercle fermé. Attendez qu’il s’ouvre.',
+    slipsMirror: 'La glace rend le coup. Faites le tour : derrière, ce n’est que du bois.',
     heard: '{what} ({side})',
     hStoolNotice: 'Des pieds de tabouret tambourinent',
     hStoolWarn: 'Un tabouret se cabre',
     hCoatNotice: 'Un tissu bruisse',
     hCoatWarn: 'Une manche se lève',
+    hTrunkNotice: 'Une serrure cliquette',
+    hTrunkWarn: 'Un couvercle s’ouvre en grand',
+    hMirrorNotice: 'Une glace bourdonne',
+    hMirrorWarn: 'Un miroir bascule en arrière',
     hDoor: 'Une porte s’ouvre',
     ahead: 'devant',
     behind: 'derrière',
@@ -2223,6 +2271,10 @@ const WORDS = {
     bertasRoom: 'Bertas Zimmer',
     stool: 'Hocker',
     coat: 'Kleiderständer',
+    trunk: 'Truhe',
+    trunkShut: 'Truhe, der Deckel ist zu',
+    mirror: 'Spiegel',
+    mirrorShut: 'Spiegel, das Glas zu dir gewandt',
     cellarKey: 'Kellerschlüssel',
     clapper: 'Glockenklöppel',
     letter: 'ungeöffneter Brief',
@@ -2305,11 +2357,19 @@ const WORDS = {
     healed: 'Das hat gutgetan',
     servedStool: 'Versiegelt. Es ist wieder nur ein Hocker.',
     servedCoat: 'Versiegelt. Es ist wieder nur ein Kleiderständer.',
+    servedTrunk: 'Versiegelt. Es ist wieder nur eine Truhe.',
+    servedMirror: 'Versiegelt. Es ist wieder nur ein Spiegel. Er zeigt mich seitenverkehrt, wie alle.',
+    slipsTrunk: 'Auf einem geschlossenen Deckel hält kein Wachs. Warte, bis er aufgeht.',
+    slipsMirror: 'Das Glas gibt den Schlag zurück. Geh herum: Hinten ist nur Holz.',
     heard: '{what} ({side})',
     hStoolNotice: 'Hockerbeine trommeln auf dem Boden',
     hStoolWarn: 'Ein Hocker bäumt sich auf',
     hCoatNotice: 'Stoff raschelt',
     hCoatWarn: 'Ein Ärmel hebt sich',
+    hTrunkNotice: 'Ein Schloss klappert',
+    hTrunkWarn: 'Ein Deckel geht weit auf',
+    hMirrorNotice: 'Glas summt',
+    hMirrorWarn: 'Ein Spiegel kippt nach hinten',
     hDoor: 'Eine Tür geht auf',
     ahead: 'vorn',
     behind: 'hinten',
@@ -2581,6 +2641,10 @@ const WORDS = {
     bertasRoom: '贝尔塔的房间',
     stool: '凳子',
     coat: '衣帽架',
+    trunk: '箱子',
+    trunkShut: '箱子，箱盖关着',
+    mirror: '镜子',
+    mirrorShut: '镜子，镜面朝着你',
     cellarKey: '酒窖钥匙',
     clapper: '钟舌',
     letter: '未拆的信',
@@ -2652,11 +2716,19 @@ const WORDS = {
     healed: '舒服多了',
     servedStool: '已封印。它又只是一张凳子了。',
     servedCoat: '已封印。它又只是一个衣帽架了。',
+    servedTrunk: '已封印。它又只是一只箱子了。',
+    servedMirror: '已封印。它又只是一面镜子了。镜中的我左右相反，镜子都是这样。',
+    slipsTrunk: '箱盖关着，封蜡粘不住。等它打开。',
+    slipsMirror: '镜面把这一击还了回来。绕过去：背后只是木头。',
     heard: '{what}（{side}）',
     hStoolNotice: '凳腿敲打地板',
     hStoolWarn: '一张凳子扬起了腿',
     hCoatNotice: '布料沙沙作响',
     hCoatWarn: '一只袖子举了起来',
+    hTrunkNotice: '一把锁咔嗒作响',
+    hTrunkWarn: '一只箱盖大大张开',
+    hMirrorNotice: '玻璃嗡嗡作响',
+    hMirrorWarn: '一面镜子向后仰起',
     hDoor: '一扇门开了',
     ahead: '前方',
     behind: '后方',
@@ -4535,8 +4607,9 @@ function lightMap(house, open, hues, lit = () => 1) {
 }
 // ---- The household: furniture that goes on with its work --------------------------------------------------------------
 // Each kind punishes one habit. A stool rushes in a straight line, so a step back doesn't help: step aside. A coat
-// stand sweeps all round itself, so circling doesn't help: step back. Every blow is announced, and nobody ever misses
-// by chance.
+// stand sweeps all round itself, so circling doesn't help: step back. On a chest, hurry doesn't help: wax holds on it only
+// while its lid stands open to bite, and a seal put on it then shuts the lid again. A mirror gives back whatever comes from
+// the front: go round it. Every blow is announced, and nobody ever misses by chance.
 
 const HIT = 14;
 const SPREAD = 0.05;
@@ -4544,7 +4617,51 @@ const AT_ONCE = 2;
 // Stryker disable all: numbers to tune, not rules
 const KINDS = {
   stool: { health: 39, hit: 13, r: 0.34, pace: 3.1, near: 3.3, warn: 0.75, strike: 0.5, rest: 1.5, rush: 9.5, sees: 8 },
-  coat: { health: 52, hit: 13, r: 0.4, pace: 1.9, near: 1.75, warn: 0.95, strike: 0.2, rest: 1.35, rush: 0, sees: 7, sweep: 2.25 },
+  coat: {
+    health: 52,
+    hit: 13,
+    r: 0.4,
+    pace: 1.9,
+    near: 1.75,
+    warn: 0.95,
+    strike: 0.2,
+    rest: 1.35,
+    rush: 0,
+    sees: 7,
+    sweep: 2.25,
+    front: -2,
+  },
+  // front: how far round it reaches, as a cosine: 0 is everything before it, 0.5 a third of the circle, -2 all of it.
+  trunk: {
+    health: 39,
+    hit: 13,
+    r: 0.42,
+    pace: 1.7,
+    near: 1.8,
+    warn: 1,
+    strike: 0.25,
+    rest: 1.1,
+    rush: 0,
+    sees: 7,
+    sweep: 2.25,
+    front: 0,
+    lid: true,
+  },
+  mirror: {
+    health: 39,
+    hit: 13,
+    r: 0.36,
+    pace: 1.7,
+    near: 1.8,
+    warn: 0.95,
+    strike: 0.3,
+    rest: 2,
+    rush: 0,
+    sees: 8,
+    sweep: 2.25,
+    front: 0.5,
+    glass: true,
+  },
 };
 
 // Stryker restore all
@@ -4570,6 +4687,17 @@ const raise = (house, spec, id) => ({
 });
 
 const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+// How much somebody stands before it: 1 right in front of it, 0 beside it, -1 behind it.
+const facing = (foe, at) => Math.cos(Math.atan2(at.z - foe.z, at.x - foe.x) - foe.yaw);
+// Whether wax finds no hold on it now, from where he stands.
+function guarded(foe, me) {
+  const { lid, glass, front } = KINDS[foe.kind];
+  // Stryker disable EqualityOperator: an angle is never exactly the limit
+  if (glass) return facing(foe, me) > front;
+  // Stryker restore EqualityOperator
+  return !!lid && foe.mode !== 'warn';
+}
+
 const turn = (foe, want, most) => {
   const d = Math.atan2(Math.sin(want - foe.yaw), Math.cos(want - foe.yaw));
   foe.yaw += Math.max(-most, Math.min(most, d));
@@ -4664,7 +4792,7 @@ function live(visit, house, foe, dt, out) {
     foe.left = kind.strike;
     tell('strike');
     // Stryker disable EqualityOperator: a distance is never exactly the limit
-    const swept = kind.sweep && distance < kind.sweep && sees;
+    const swept = kind.sweep && distance < kind.sweep && sees && facing(foe, me) > kind.front;
     // Stryker restore EqualityOperator
     if (swept) hurt(visit, about(visit, kind.hit), foe, out);
   } else if (foe.mode === 'strike') {
@@ -4712,17 +4840,30 @@ function hurt(visit, amount, from, out) {
   if (!me.hp) out.push({ type: 'fall' });
 }
 
-// A seal is put on one of them. The last one makes it plain furniture again.
+// Struck while it is at its work, it looks who is there.
+function stir(foe) {
+  if (foe.mode !== 'work' && foe.mode !== 'home') return;
+  foe.mode = 'notice';
+  foe.left = 0.3;
+}
+
+// The seal finds no hold.
+function slip(foe, out) {
+  out.push({ type: 'slips', id: foe.id, kind: foe.kind, x: foe.x, z: foe.z });
+  stir(foe);
+}
+
+// A seal is put on one of them. The last one makes it plain furniture again. One on an open lid shuts it.
 function seal(visit, foe, amount, out) {
   foe.hp = Math.max(0, foe.hp - amount);
   out.push({ type: 'seal', id: foe.id, kind: foe.kind, x: foe.x, z: foe.z, amount });
   if (!foe.hp) {
     foe.mode = 'served';
     out.push({ type: 'served', id: foe.id, kind: foe.kind, x: foe.x, z: foe.z });
-  } else if (foe.mode === 'work' || foe.mode === 'home') {
-    foe.mode = 'notice';
-    foe.left = 0.3;
-  }
+  } else if (KINDS[foe.kind].lid) {
+    foe.mode = 'rest';
+    foe.left = KINDS[foe.kind].rest;
+  } else stir(foe);
 }
 // ---- A visit: one person in one house. All of its state is plain data ---------------------------------------------------
 
@@ -4731,6 +4872,7 @@ const PACE = 4;
 const TURN = 2.6;
 const STRIKE = 0.85;
 const LANDS = 0.18;
+const JAR = 1.6; // a blow that slips off jars his arm, so hammering away costs more than it brings
 const REACH_OUT = 2.45;
 const ARC = Math.PI * 0.29;
 const HEALTH = 68;
@@ -4959,8 +5101,11 @@ function land(visit, house, out) {
     )
     .sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z))[0];
   // Stryker restore EqualityOperator
-  if (near) seal(visit, near, about(visit, HIT), out);
-  else out.push({ type: 'miss' });
+  if (!near) out.push({ type: 'miss' });
+  else if (guarded(near, me)) {
+    me.cool = JAR;
+    slip(near, out);
+  } else seal(visit, near, about(visit, HIT), out);
 }
 
 // For the key that reads out where one stands: what is near, and the way to the door or to the matter.
@@ -4991,7 +5136,7 @@ function around(visit, house) {
   return {
     room: visit.room,
     hp: Math.ceil(me.hp),
-    foes: near(visit.foes.filter(lively), o => o, 12).map(plain),
+    foes: near(visit.foes.filter(lively), o => o, 12).map(e => ({ ...plain(e), guarded: guarded(e.o, me) })),
     things: near(
       house.things.filter(t => t.tells && !visit.read.includes(t.id)),
       t => spotOf(house, t),
@@ -5532,10 +5677,11 @@ const HALVED = {
     { look: 'shelves', at: [1, 15], face: 's', block: true },
     { look: 'picture', at: [7, 15], face: 's' },
   ],
+  // Visits saved before know the household by its number: a piece may change its kind here, but not its place in this list.
   foes: [
     { kind: 'stool', at: [25, 14], round: [[22, 14]] },
     { kind: 'coat', at: [21, 8], round: [[25, 8]] },
-    { kind: 'stool', at: [22, 3], round: [[25, 3]] },
+    { kind: 'trunk', at: [22, 3], round: [[25, 3]] },
     {
       kind: 'coat',
       at: [14, 3],
@@ -5547,7 +5693,7 @@ const HALVED = {
     { kind: 'stool', at: [3, 3], round: [[7, 3]] },
     { kind: 'coat', at: [3, 8], round: [[7, 7]] },
     { kind: 'stool', at: [6, 14], round: [[3, 14]] },
-    { kind: 'stool', at: [12, 9], round: [[15, 9]] },
+    { kind: 'trunk', at: [12, 9], round: [[15, 9]] },
   ],
   lamps: [
     { at: [13, 19], power: 1.5, hue: 'day', high: 3.6, look: 'none' },
@@ -5736,13 +5882,13 @@ const BORROWED = {
         [12, 9],
       ],
     },
-    { kind: 'stool', at: [5, 14], round: [[8, 14]] },
+    { kind: 'trunk', at: [5, 14], round: [[8, 14]] },
     { kind: 'coat', at: [6, 5], round: [[3, 3]] },
     { kind: 'stool', at: [22, 4], round: [[19, 5]] },
-    { kind: 'coat', at: [24, 14], round: [[27, 14]] },
+    { kind: 'trunk', at: [24, 14], round: [[27, 14]] },
     { kind: 'stool', at: [25, 8], round: [[20, 9]] },
     { kind: 'coat', at: [13, 5], round: [[10, 5]] },
-    { kind: 'stool', at: [10, 3], round: [[14, 3]] },
+    { kind: 'trunk', at: [10, 3], round: [[14, 3]] },
   ],
   lamps: [
     { at: [15, 19], power: 1.5, hue: 'day', high: 3.6, look: 'none' },
@@ -5876,10 +6022,10 @@ const OWN = {
   foes: [
     { kind: 'coat', at: [6, 7], round: [[3, 8]] },
     { kind: 'stool', at: [6, 12], round: [[3, 13]] },
-    { kind: 'stool', at: [20, 4], round: [[23, 3]] },
+    { kind: 'mirror', at: [20, 4], round: [[23, 3]] },
     { kind: 'coat', at: [19, 7], round: [[23, 8]] },
     { kind: 'stool', at: [6, 4], round: [[3, 4]] },
-    { kind: 'coat', at: [21, 11], round: [[24, 13]] },
+    { kind: 'trunk', at: [21, 11], round: [[24, 13]] },
     { kind: 'stool', at: [18, 13], round: [[21, 10]] },
   ],
   lamps: [
@@ -8131,6 +8277,115 @@ function buildCrew() {
         [-0.05, 0.92, 0.13, 0.25, 0, 0],
         [0.08, 0.92, -0.13, -0.25, 0, -0.1],
       ];
+    } else if (spec.kind === 'trunk') {
+      body.add(
+        one(skin, etching => {
+          const iron = { kind: 'plain' };
+          box_(etching, 0.56, 0.44, 0.06, 0, 0.36, -0.42, COLORS.oak);
+          box_(etching, 0.56, 0.44, 0.06, 0, 0.36, 0.42, COLORS.oak);
+          box_(etching, 0.05, 0.44, 0.84, -0.26, 0.36, 0, COLORS.oak);
+          box_(etching, 0.05, 0.44, 0.84, 0.26, 0.36, 0, COLORS.oak);
+          box_(etching, 0.5, 0.05, 0.8, 0, 0.17, 0, COLORS.dark);
+          box_(etching, 0.46, 0.02, 0.78, 0, 0.44, 0, COLORS.wine, { kind: 'cloth' });
+          for (const z of [-0.27, 0.27]) box_(etching, 0.6, 0.46, 0.07, 0, 0.36, z, COLORS.iron, iron);
+          box_(etching, 0.6, 0.05, 0.92, 0, 0.16, 0, COLORS.iron, iron);
+          for (const s of [-1, 1]) box_(etching, 0.16, 0.05, 0.05, 0, 0.42, s * 0.47, COLORS.brass, iron);
+          // Nails along the edge: with the lid up they look like teeth.
+          for (let i = 0; i < 7; i++) tube(etching, 0.002, 0.03, 0.1, 0.26, 0.62, -0.33 + i * 0.11, COLORS.linen, { kind: 'plain', n: 7 });
+          // A sleeve that was packed in a hurry.
+          box_(etching, 0.17, 0.02, 0.2, 0.3, 0.585, 0.02, COLORS.wine, { kind: 'cloth' }, 0, 0, -0.35);
+          box_(etching, 0.02, 0.2, 0.2, 0.385, 0.46, 0.02, COLORS.wine, { kind: 'cloth' });
+        }),
+      );
+      for (const [x, z] of [
+        [0.2, 0.36],
+        [-0.2, 0.36],
+        [-0.2, -0.36],
+        [0.2, -0.36],
+      ]) {
+        const leg = new THREE.Group();
+        leg.position.set(x, 0.16, z);
+        leg.add(
+          one(skin, etching => {
+            tube(etching, 0.05, 0.03, 0.3, 0, -0.12, 0, COLORS.dark);
+            ball(etching, 0.06, 0, -0.28, 0, COLORS.brass, { kind: 'plain' });
+          }),
+        );
+        body.add(leg);
+        member.legs.push(leg);
+      }
+      body.scale.setScalar(1.25); // it has to be seen from above, over the edge of the picture
+      // The lid turns on its back edge.
+      const lid = new THREE.Group();
+      lid.position.set(-0.28, 0.59, 0);
+      lid.add(
+        one(skin, etching => {
+          const half = (r, long, color, o) =>
+            etching.put(new THREE.CylinderGeometry(r, r, long, 16, 1, false, Math.PI, Math.PI), color, {
+              ...o,
+              at: place_(0.28, 0, 0, Math.PI / 2, -Math.PI / 2, 0, [1, 1, 0.8]),
+            });
+          half(0.29, 0.9, COLORS.oak, {});
+          box_(etching, 0.56, 0.03, 0.88, 0.28, 0.012, 0, COLORS.dark);
+          box_(etching, 0.46, 0.02, 0.78, 0.28, -0.008, 0, COLORS.wine, { kind: 'cloth' });
+          for (const z of [-0.27, 0.27])
+            etching.put(new THREE.TorusGeometry(0.29, 0.025, 6, 16, Math.PI), COLORS.iron, {
+              kind: 'plain',
+              at: place_(0.28, 0, z, 0, 0, 0, [1, 0.8, 1.4]),
+            });
+          box_(etching, 0.05, 0.16, 0.16, 0.57, -0.03, 0, COLORS.brass, { kind: 'plain' });
+          for (let i = 0; i < 6; i++)
+            tube(etching, 0.03, 0.002, 0.1, 0.52, -0.04, -0.275 + i * 0.11, COLORS.linen, { kind: 'plain', n: 7 });
+        }),
+      );
+      body.add(lid);
+      member.arms.push(lid);
+      member.spots = [
+        [0.3, 0.36, -0.25, 0, 0, -1.57],
+        [0.3, 0.34, 0.26, 0.15, 0, -1.57],
+        [0.31, 0.28, 0.02, 0, 0, -1.57],
+      ];
+    } else if (spec.kind === 'mirror') {
+      body.add(
+        one(skin, etching => {
+          for (const s of [-1, 1]) {
+            tube(etching, 0.028, 0.034, 1.35, 0, 0.72, s * 0.47, COLORS.dark);
+            ball(etching, 0.05, 0, 1.43, s * 0.47, COLORS.brass, { kind: 'plain' });
+            box_(etching, 0.56, 0.06, 0.07, 0, 0.07, s * 0.47, COLORS.dark);
+            for (const x of [-0.27, 0.27]) ball(etching, 0.045, x, 0.045, s * 0.47, COLORS.dark);
+          }
+          box_(etching, 0.05, 0.05, 0.94, 0, 0.2, 0, COLORS.dark);
+        }),
+      );
+      const glass = new THREE.Group();
+      glass.position.set(0, 1.12, 0);
+      glass.add(
+        one(skin, etching => {
+          const disc = (r, x, color, o = {}, deep = 0.02) =>
+            etching.put(new THREE.CylinderGeometry(r, r, deep, 30), color, { ...o, at: place_(x, 0, 0, 0, 0, -Math.PI / 2, [1.85, 1, 1]) });
+          disc(0.4, -0.025, COLORS.dark, {}, 0.04);
+          disc(0.365, 0.012, COLORS.day, { kind: 'plain', glow: 0.42 });
+          etching.put(new THREE.TorusGeometry(0.385, 0.035, 7, 34), COLORS.brass, {
+            kind: 'plain',
+            at: place_(0, 0, 0, 0, Math.PI / 2, 0, [1, 1.85, 1]),
+          });
+          // Whoever stands before it: a dark coat, a pale face, and a light, in the other hand.
+          const flat_ = { kind: 'plain', glow: 0.3 };
+          disc(0.075, 0.018, COLORS.skin, flat_);
+          box_(etching, 0.012, 0.42, 0.27, 0.021, -0.34, 0, COLORS.night, flat_);
+          box_(etching, 0.012, 0.3, 0.08, 0.021, -0.27, 0.16, COLORS.night, flat_, 0.25);
+          ball(etching, 0.045, 0.02, -0.42, 0.2, COLORS.flame, { kind: 'plain', glow: 1 }, [0.3, 1.3, 1]);
+          // Its back is only wood.
+          for (const y of [-0.3, 0, 0.3]) box_(etching, 0.02, 0.035, 0.6 - Math.abs(y) * 0.5, -0.05, y, 0, COLORS.oak);
+        }),
+      );
+      body.add(glass);
+      member.arms.push(glass);
+      member.spots = [
+        [-0.07, 1.27, 0.06, 0, 0, 1.57],
+        [-0.07, 1.0, -0.12, 0.15, 0, 1.57],
+        [-0.07, 0.84, 0.13, 0, 0, 1.57],
+      ];
     } else {
       body.add(
         one(skin, etching => {
@@ -8350,6 +8605,37 @@ function poseCrew(member, foe, at, dt, now) {
         (i === 0 || i === 3 ? tip * 0.9 : 0) +
         (foe.mode === 'strike' ? (i % 3 ? -0.5 : 0.5) : 0);
     });
+  } else if (foe.kind === 'trunk') {
+    const [lid] = member.arms;
+    const goal = foe.mode === 'warn' ? 1.75 : foe.mode === 'notice' ? 0.22 : 0.05 * gait;
+    const wide = near('lid', still_ ? 0 : goal, foe.mode === 'strike' ? 60 : foe.mode === 'warn' ? 13 : 30);
+    const rattle = foe.mode === 'notice' ? Math.sin(now * 55) * 0.03 : foe.mode === 'warn' ? Math.sin(now * 42) * 0.05 * left : 0;
+    lid.rotation.z = Math.max(0, wide + rattle * 2 + Math.abs(Math.sin(member.phase)) * 0.1 * gait);
+    const lunge = near('lunge', foe.mode === 'warn' ? -0.16 : foe.mode === 'strike' ? 0.5 : 0, foe.mode === 'strike' ? 30 : 9);
+    member.body.position.set(lunge, 0.22 + Math.abs(Math.sin(member.phase)) * 0.11 * gait, 0);
+    member.body.rotation.z =
+      (foe.mode === 'warn' ? 0.16 : foe.mode === 'strike' ? -0.2 : 0) * (still_ ? 0 : 1) + Math.sin(member.phase) * 0.07 * gait;
+    member.legs.forEach((leg, i) => {
+      leg.rotation.z = Math.sin(member.phase + (i % 2 ? Math.PI : 0)) * 0.5 * gait;
+    });
+    member.body.rotation.x = rattle + Math.cos(member.phase) * 0.05 * gait;
+  } else if (foe.kind === 'mirror') {
+    const [glass] = member.arms;
+    const tip = near(
+      'tip',
+      foe.mode === 'warn' ? 0.55 : foe.mode === 'strike' ? -0.5 : foe.mode === 'notice' ? 0.12 : 0,
+      foe.mode === 'strike' ? 34 : 9,
+    );
+    const wobble =
+      foe.mode === 'rest' ? Math.sin(now * 7) * 0.16 * Math.min(1, foe.left) : foe.mode === 'warn' ? Math.sin(now * 48) * 0.02 * left : 0;
+    glass.rotation.z = tip + (calm() ? 0 : wobble) + (still_ ? 0.06 : 0);
+    member.body.rotation.x = Math.sin(member.phase) * 0.09 * gait;
+    member.body.position.y = Math.abs(Math.sin(member.phase)) * 0.06 * gait;
+    // What it is about to give back gathers before the glass.
+    if (foe.mode === 'warn' || foe.mode === 'strike') {
+      const k = foe.mode === 'warn' ? left : 1;
+      float_(at.x + Math.cos(at.yaw) * 0.3, 1.2, at.z + Math.sin(at.yaw) * 0.3, 0.35 + k * 0.5, HUES.lamp, 0, 0.25 + k * 0.7);
+    }
   } else {
     const lift = near(
       'lift',
@@ -8407,57 +8693,53 @@ function buildHands() {
   const lamp = (hands.lamp = new THREE.Group());
   lamp.position.set(0, -0.08, -0.045);
   hands.left.add(lamp);
+  // Seen from a little above it has to read at once: a ring, a pointed roof, a lit glass between bars, and a foot.
   lamp.add(
     one(material, etching => {
-      spun(
-        etching,
-        [
-          [0, 0],
-          [0.025, 0],
-          [0.075, -0.05],
-          [0.078, -0.06],
-          [0, -0.06],
-        ],
-        0,
-        0,
-        0,
-        COLORS.brass,
-        { kind: 'plain', n: 18 },
+      const brass = { kind: 'plain', n: 20 };
+      etching.put(new THREE.TorusGeometry(0.03, 0.006, 6, 18), COLORS.brass, { kind: 'plain', at: place_(0, 0.0, 0) });
+      const roof = [
+        [0, -0.02],
+        [0.016, -0.026],
+        [0.02, -0.048],
+        [0.034, -0.052],
+        [0.07, -0.098],
+        [0.074, -0.108],
+        [0, -0.108],
+      ];
+      spun(etching, roof, 0, 0, 0, COLORS.brass, brass);
+      // Only the far half of the glass is drawn, so that the flame stands in front of it.
+      etching.put(
+        new THREE.CylinderGeometry(0.054, 0.054, 0.15, 18, 1, true, Math.PI * 0.5, Math.PI),
+        blend(COLORS.flame, COLORS.brass, 0.45),
+        {
+          kind: 'plain',
+          glow: 0.8,
+          at: place_(0, -0.183, 0),
+        },
       );
-      spun(
-        etching,
-        [
-          [0, 0],
-          [0.085, 0],
-          [0.085, 0.018],
-          [0.07, 0.035],
-          [0, 0.035],
-        ],
-        0,
-        -0.265,
-        0,
-        COLORS.brass,
-        { kind: 'plain', n: 18 },
-      );
-      for (let i = 0; i < 4; i++) {
-        const a = (i * Math.PI) / 2 + 0.6;
-        tube(etching, 0.005, 0.005, 0.18, Math.cos(a) * 0.068, -0.15, Math.sin(a) * 0.068, COLORS.brass, { kind: 'plain', n: 6 });
+      const flame = [
+        [0, 0],
+        [0.02, 0.014],
+        [0.024, 0.036],
+        [0.01, 0.075],
+        [0, 0.1],
+      ];
+      spun(etching, flame, 0, -0.238, 0, blend(COLORS.flame, '#ffffff', 0.55), { kind: 'plain', glow: 1, n: 12 });
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3 + 0.5;
+        tube(etching, 0.0042, 0.0042, 0.15, Math.cos(a) * 0.06, -0.183, Math.sin(a) * 0.06, COLORS.brass, { kind: 'plain', n: 6 });
       }
-      spun(
-        etching,
-        [
-          [0, 0],
-          [0.028, 0.012],
-          [0.03, 0.035],
-          [0.012, 0.085],
-          [0, 0.115],
-        ],
-        0,
-        -0.225,
-        0,
-        COLORS.flame,
-        { kind: 'plain', glow: 1, n: 12 },
-      );
+      etching.put(new THREE.TorusGeometry(0.061, 0.005, 6, 22), COLORS.brass, { kind: 'plain', at: place_(0, -0.183, 0, Math.PI / 2) });
+      const foot = [
+        [0, 0.03],
+        [0.064, 0.03],
+        [0.066, 0.01],
+        [0.078, 0.004],
+        [0.078, -0.012],
+        [0, -0.012],
+      ];
+      spun(etching, foot, 0, -0.28, 0, COLORS.brass, brass);
     }),
   );
   hands.right.add(
@@ -8476,7 +8758,7 @@ function buildHands() {
       tube(etching, 0.068, 0.072, 0.018, 0, 0.385, -0.136, COLORS.wax, { ...o, n: 22 }, Math.PI / 2);
     }),
   );
-  hands.left.scale.setScalar(0.8);
+  hands.left.scale.setScalar(0.78);
   hands.right.scale.setScalar(0.76);
   hands.root.add(hands.left, hands.right);
   hands.root.traverse(o => o.layers.set(1));
@@ -8494,7 +8776,9 @@ function poseHands(dt, pace, spin_) {
   const bx = Math.sin(held.bob) * 0.011 * sway;
   const by = Math.abs(Math.cos(held.bob)) * 0.012 * sway;
   held.turn = damp_(held.turn, clamp(spin_ * 0.05, -0.07, 0.07), 9, dt);
-  held.left.position.set(-0.31 * wide - bx - held.turn * 0.5, -0.2 + by, -0.55);
+  // High enough that the whole lantern is in the picture, whatever the shape of the window.
+  const edge = Math.tan((eye.fov * Math.PI) / 360) * 0.66;
+  held.left.position.set(-0.36 * wide - bx - held.turn * 0.5, 0.3 - edge + by, -0.66);
   held.lamp.rotation.set(Math.sin(held.bob * 0.5) * 0.09 * sway, 0, -held.turn * 3 + Math.sin(held.bob) * 0.06 * sway);
   // The blow: back over the shoulder in the first fifth of a second, then down flat, and slowly back.
   const t = STRIKE - held.blow;
@@ -8512,6 +8796,318 @@ function poseHands(dt, pace, spin_) {
     -0.5 - Math.max(0, k) * 0.2,
   );
   held.right.rotation.set(0.12 - k * 1.05, 0.3 + Math.max(0, k) * 0.0, -0.2 + Math.max(0, k) * 0.6);
+}
+// ---- The last moment of a house: it comes up again and stands in its street, a little crooked ------------------------------------
+// A street of its own, far from the rooms, drawn with the same ink. Only for show: everything is settled and saved by then.
+const street = { root: null, t: 0, house: null, hole: null, puffs: 0, thud: false, grand: false };
+const STREET = { x: 0, z: -300 };
+// How long a house is on its way up, and how long the moment lasts. The last house takes its time.
+const RISE = { short: 2.5, grand: 3.4 };
+const lastMoment = () => (calm() ? 2.5 : street.grand ? 5 : 3.7);
+
+const pane = (etching, x, y, z, w = 0.7, h = 1.05, lit = true) => {
+  box_(etching, w + 0.16, h + 0.16, 0.08, x, y, z, COLORS.dark, { kind: 'plain' });
+  box_(etching, w, h, 0.04, x, y, z + 0.04, lit ? COLORS.flame : COLORS.slate, { kind: 'plain', glow: lit ? 0.85 : 0 });
+  box_(etching, 0.045, h, 0.03, x, y, z + 0.07, COLORS.dark, { kind: 'plain' });
+  box_(etching, w, 0.045, 0.03, x, y + h * 0.12, z + 0.07, COLORS.dark, { kind: 'plain' });
+  box_(etching, w + 0.3, 0.07, 0.2, x, y - h / 2 - 0.1, z + 0.06, COLORS.stone, { kind: 'plain' });
+};
+
+const frontDoor = (etching, x, z, color = COLORS.wine, open = false) => {
+  box_(etching, 1.24, 2.24, 0.1, x, 1.22, z, COLORS.dark);
+  box_(etching, 1, 2.05, 0.06, x, 1.12, z + 0.04, open ? COLORS.flame : color, open ? { kind: 'plain', glow: 0.8 } : {});
+  if (open) box_(etching, 0.06, 2.05, 0.9, x - 0.5, 1.12, z + 0.48, color);
+  else ball(etching, 0.05, x + 0.36, 1.1, z + 0.1, COLORS.brass, { kind: 'plain' });
+  box_(etching, 1.6, 0.16, 0.5, x, 0.08, z + 0.25, COLORS.stone, { kind: 'stone' });
+};
+
+// Walls, and a roof with its gable to the street. The front stands at z = 0.
+function hull(etching, w, h, deep, x, tint, kind, roof = COLORS.wine, peak = w * 0.42) {
+  box_(etching, w, h, deep, x, h / 2, -deep / 2, tint, { kind });
+  const gable = new THREE.Shape([new THREE.Vector2(-w / 2, 0), new THREE.Vector2(w / 2, 0), new THREE.Vector2(0, peak)]);
+  etching.put(new THREE.ExtrudeGeometry(gable, { depth: deep, bevelEnabled: false }), tint, { kind, at: place_(x, h, -deep) });
+  const long = Math.hypot(w / 2, peak) + 0.35;
+  const lean = Math.atan2(peak, w / 2);
+  for (const s of [-1, 1])
+    box_(
+      etching,
+      long,
+      0.16,
+      deep + 0.6,
+      x + s * (w / 4 + 0.08),
+      h + peak / 2 + 0.02,
+      -deep / 2 + 0.1,
+      roof,
+      { kind: 'slats' },
+      0,
+      0,
+      -s * lean,
+    );
+}
+
+const chimney = (etching, x, y, z, h = 1.5) => {
+  box_(etching, 0.6, h, 0.6, x, y, z, COLORS.stone, { kind: 'stone' });
+  box_(etching, 0.76, 0.14, 0.76, x, y + h / 2, z, COLORS.dark, { kind: 'plain' });
+};
+
+// The four houses from outside. Each shows what its owner was known for.
+const FRONTS = {
+  clockless(etching) {
+    hull(etching, 6.4, 5, 6, 0, COLORS.plaster, 'plaster');
+    for (const y of [2.72, 4.95]) box_(etching, 6.5, 0.2, 0.1, 0, y, 0.03, COLORS.dark);
+    for (const x of [-3.1, -1.1, 1.1, 3.1]) box_(etching, 0.18, 5, 0.1, x, 2.5, 0.03, COLORS.dark);
+    frontDoor(etching, 0, 0.02, COLORS.moss);
+    for (const x of [-2.1, 2.1]) for (const y of [1.45, 3.85]) pane(etching, x, y, 0.02);
+    pane(etching, 0, 3.85, 0.02);
+    faceAt(etching, 0.55, 0, 5.95, 0.06, 11);
+    chimney(etching, 1.9, 7, -3);
+    // The sign, with the board on it that nobody had seen before.
+    box_(etching, 0.08, 0.08, 1.3, 1.1, 3, 0.65, COLORS.iron, { kind: 'plain' });
+    box_(etching, 1, 0.62, 0.07, 1.1, 2.55, 1.1, COLORS.oak, {}, 0, 0.5);
+    paperAt(etching, 0.55, 0.34, 0, 1.55, 0.13);
+  },
+  halved(etching) {
+    hull(etching, 3.3, 4.9, 6, -1.65, COLORS.wallpaper, 'plaster', COLORS.slate);
+    hull(etching, 3.3, 4.9, 6, 1.65, COLORS.pale, 'plaster', COLORS.wine);
+    box_(etching, 0.1, 4.9, 0.08, 0, 2.45, 0.02, COLORS.linen, { kind: 'plain' });
+    frontDoor(etching, -1.5, 0.02, COLORS.sea, true);
+    frontDoor(etching, 1.5, 0.02, COLORS.wine);
+    for (const x of [-1.65, 1.65]) pane(etching, x, 3.7, 0.02, 0.9);
+    chimney(etching, -2.2, 6.2, -3);
+    chimney(etching, 2.2, 6.2, -3);
+    // Their father's hat, over both doors.
+    const at = [0, 3.1, 0.3];
+    tube(etching, 0.62, 0.62, 0.07, ...at, COLORS.night, { kind: 'cloth', n: 22 });
+    tube(etching, 0.38, 0.34, 0.62, at[0], at[1] + 0.33, at[2], COLORS.night, { kind: 'cloth', n: 22 });
+    tube(etching, 0.37, 0.37, 0.12, at[0], at[1] + 0.12, at[2], COLORS.wine, { kind: 'cloth', n: 22 });
+  },
+  borrowed(etching) {
+    hull(etching, 5.2, 5.6, 6, 0, COLORS.sea, 'slats', COLORS.dark, 2.6);
+    // As high as the water stood.
+    box_(etching, 5.24, 1.3, 0.06, 0, 0.65, 0.01, COLORS.slate, { kind: 'slats' });
+    box_(etching, 5.26, 0.06, 0.1, 0, 1.33, 0.02, COLORS.linen, { kind: 'plain' });
+    frontDoor(etching, -0.9, 0.05, COLORS.oak, true);
+    pane(etching, 1.35, 2.2, 0.02, 1.1, 0.9);
+    for (const x of [-1.4, 1.4]) pane(etching, x, 4.3, 0.02);
+    for (const [x, r] of [
+      [2.1, 0.12],
+      [2.35, 0.2],
+    ]) {
+      tube(etching, 0.035, 0.035, 3, x, 1.5, 0.35, COLORS.pale, { n: 7 }, -0.14, 0, r);
+      box_(etching, 0.24, 0.7, 0.04, x - r * 1.5, 2.9, 0.14, COLORS.pale, {}, -0.14, 0, r);
+    }
+    // Other people's things, by the door, with their labels.
+    for (let i = 0; i < 5; i++) {
+      const x = 0.35 + i * 0.42;
+      box_(
+        etching,
+        0.36,
+        0.3 + dice(i, 4) * 0.35,
+        0.36,
+        x,
+        0.2 + dice(i, 4) * 0.17,
+        0.75,
+        [COLORS.wine, COLORS.oak, COLORS.moss][i % 3],
+        {},
+        0,
+        dice(i, 8),
+      );
+      paperAt(etching, 0.16, 0.11, x, 0.3, 1);
+    }
+    chimney(etching, 1.5, 7.2, -3);
+  },
+  own(etching) {
+    hull(etching, 5.4, 6, 6, 0, COLORS.stone, 'stone', COLORS.slate, 2.5);
+    box_(etching, 5.5, 0.2, 0.12, 0, 3.2, 0.03, COLORS.dark, { kind: 'plain' });
+    frontDoor(etching, 0, 0.02, COLORS.night);
+    for (const x of [-1.75, 1.75]) pane(etching, x, 1.6, 0.02, 0.8, 1.2);
+    for (const x of [-1.75, 0]) pane(etching, x, 4.6, 0.02, 0.8, 1.2);
+    pane(etching, 1.75, 4.6, 0.02, 0.8, 1.2, false); // her room: see LATE_LIGHT
+    pane(etching, 0, 7, 0.02, 0.5, 0.6);
+    chimney(etching, -1.7, 8, -3, 1.8);
+    paperAt(etching, 0.3, 0.4, 0, 1.6, 0.1);
+    // The step is still broken.
+    box_(etching, 0.5, 0.14, 0.45, -1.15, 0.07, 0.55, COLORS.stone, { kind: 'stone' }, 0, 0.5, 0.25);
+  },
+};
+
+const plainHouse = (etching, x, i) => {
+  const w = 5.4;
+  const h = 4.4 + dice(i, 21) * 1.6;
+  hull(
+    etching,
+    w,
+    h,
+    6,
+    x,
+    [COLORS.plaster, COLORS.stone, COLORS.pale, COLORS.wallpaper][i % 4],
+    ['plaster', 'stone'][i % 2],
+    [COLORS.slate, COLORS.wine, COLORS.dark][i % 3],
+  );
+  frontDoor(etching, x - 1.1, 0.02, [COLORS.moss, COLORS.night, COLORS.wine][i % 3]);
+  pane(etching, x + 1.2, 1.5, 0.02, 0.8, 1, dice(i, 5) > 0.6);
+  for (const s of [-1.2, 1.2]) pane(etching, x + s, 3.5, 0.02, 0.7, 1, dice(i, s) > 0.7);
+  chimney(etching, x + 1.3, h + 1.5, -3);
+};
+
+// Ivo from behind, looking on, with the lantern in his left hand.
+function onlooker(etching, x, z) {
+  etching.from = place_(x, 0, z);
+  const coat = [
+    [0.1, 1.5],
+    [0.25, 1.42],
+    [0.24, 1.0],
+    [0.34, 0.35],
+    [0.33, 0.33],
+  ];
+  spun(etching, coat, 0, 0, 0, COLORS.night, { kind: 'cloth' });
+  for (const s of [-1, 1]) {
+    tube(etching, 0.07, 0.06, 0.4, s * 0.11, 0.2, 0, COLORS.dark, { kind: 'plain' });
+    tube(etching, 0.07, 0.075, 0.66, s * 0.29, 1.12, 0, COLORS.night, { kind: 'cloth' }, 0, 0, s * 0.16);
+  }
+  ball(etching, 0.15, 0, 1.63, 0, COLORS.skin, { kind: 'plain' });
+  ball(etching, 0.16, 0, 1.67, 0.03, COLORS.dark, { kind: 'plain' });
+  tube(etching, 0.07, 0.07, 0.03, -0.35, 0.7, 0, COLORS.brass, { kind: 'plain' });
+  tube(etching, 0.055, 0.055, 0.15, -0.35, 0.6, 0, COLORS.flame, { kind: 'plain', glow: 1 });
+  tube(etching, 0.07, 0.07, 0.03, -0.35, 0.51, 0, COLORS.brass, { kind: 'plain' });
+  etching.from = new THREE.Matrix4();
+}
+
+// The street with a gap in it. id: the house that comes up. The last one finds the other three there already.
+function openStreet(id) {
+  closeStreet();
+  const both = inkMaterial({ side: THREE.DoubleSide });
+  const draw_ = (into, paint) => {
+    const mesh = one(both, paint);
+    into.add(mesh);
+    return mesh;
+  };
+  const root = new THREE.Group();
+  root.position.set(STREET.x, 0, STREET.z);
+  const grand = id === HOUSES.at(-1).id;
+  draw_(root, etching => {
+    const wide = 3.6;
+    const paving = { kind: 'flags', id: 0.11 };
+    etching.put(flat(70, 24), COLORS.stone, { ...paving, at: place_(0, 0, 12, -Math.PI / 2) });
+    for (const s of [-1, 1]) etching.put(flat(32, 8), COLORS.stone, { ...paving, at: place_(s * (wide + 16), 0, -4, -Math.PI / 2) });
+    etching.put(flat(70, 30), COLORS.earth, { kind: 'earth', at: place_(0, 0, -23, -Math.PI / 2) });
+    // The hole, as deep as anybody can see into it.
+    for (const s of [-1, 1]) etching.put(flat(8, 9), COLORS.earth, { kind: 'earth', at: place_(s * wide, -4.5, -4, 0, Math.PI / 2) });
+    etching.put(flat(wide * 2, 9), COLORS.earth, { kind: 'earth', at: place_(0, -4.5, -8) });
+    // Hills, and the sky.
+    for (let i = 0; i < 7; i++)
+      etching.put(new THREE.SphereGeometry(9, 20, 8), COLORS.moss, {
+        kind: 'plain',
+        at: place_(-36 + i * 12, -2, -26 - dice(i, 3) * 3, 0, 0, 0, [1.2, 0.55 + dice(i, 2) * 0.25, 0.3]),
+      });
+    etching.put(flat(150, 60), COLORS.day, { kind: 'plain', glow: 0.02, at: place_(0, 20, -34) });
+    for (const x of [-11, 11]) {
+      tube(etching, 0.07, 0.11, 3.4, x * 0.38, 1.7, 2.2, COLORS.iron, { kind: 'plain' });
+      tube(etching, 0.16, 0.11, 0.4, x * 0.38, 3.5, 2.2, COLORS.flame, { kind: 'plain', glow: 0.9 });
+      tube(etching, 0.03, 0.24, 0.2, x * 0.38, 3.8, 2.2, COLORS.iron, { kind: 'plain' });
+    }
+    onlooker(etching, -1.9, 4.6);
+  });
+  for (const [i, x] of [-7, 7, -13.6, 13.6, -19.4, 19.4].entries()) {
+    const known = grand ? ['borrowed', 'halved', 'clockless'][i] : null;
+    const next = draw_(root, etching => (known ? FRONTS[known](etching) : plainHouse(etching, 0, i + HOUSES.findIndex(h => h.id === id))));
+    next.position.x = known && x < 0 ? x - 0.2 : x + 0.2;
+    if (known) next.rotation.z = (i % 2 ? 1 : -1) * 0.025;
+  }
+  const risen = new THREE.Group();
+  draw_(risen, etching => {
+    FRONTS[id](etching);
+    // The earth it has lain in still hangs on it.
+    for (let i = 0; i < 16; i++)
+      ball(etching, 0.1 + dice(i, 1) * 0.16, -2.6 + i * 0.35, 0.06 + dice(i, 2) * 0.1, 0.12, COLORS.earth, { kind: 'earth', n: 7 });
+  });
+  const late = grand ? draw_(risen, etching => pane(etching, 1.75, 4.6, 0.04, 0.8, 1.2)) : null;
+  root.add(risen);
+  world.add(root);
+  Object.assign(street, {
+    root,
+    house: risen,
+    late,
+    grand,
+    t: 0,
+    thud: false,
+    lean: HOUSES.findIndex(h => h.id === id) % 2 ? -0.04 : 0.04,
+  });
+  built.root.visible = false;
+  ink.uFar.value.set(70, 160); // out here one sees as far as the sky
+  for (const c of crew) c.root.visible = false;
+  hands.root.visible = false;
+  noise_('rise');
+}
+
+function closeStreet() {
+  if (!street.root) return;
+  world.remove(street.root);
+  street.root.traverse(o => o.geometry?.dispose());
+  street.root = null;
+  built.root.visible = true;
+  ink.uFar.value.set(15, 34);
+}
+
+// One picture of it. It goes on behind the page with the words. With calm(): the house stands there, and nothing moves.
+function drawStreet(step) {
+  const s = street;
+  const still_ = calm();
+  s.t += step;
+  const whole = s.grand ? RISE.grand : RISE.short;
+  const up = still_ ? 1 : clamp((s.t - 0.35) / whole, 0, 1);
+  const since = s.t - 0.35 - whole;
+  const way = up * up * (3 - 2 * up);
+  const moving = up > 0 && up < 1;
+  s.house.position.y = (way - 1) * 9.4;
+  s.house.position.x = moving ? Math.sin(s.t * 41) * 0.025 : 0;
+  // It leans one way while it comes, falls to the other, and stays a little crooked.
+  const settle_ = since > 0 && !still_ ? Math.exp(-since * 3.4) * Math.cos(since * 11) : 0;
+  s.house.rotation.z = s.lean * (up < 1 ? -way * 1.2 + Math.sin(s.t * 5) * 0.35 * (1 - way) : 1 - settle_ * 2.2);
+  if (up === 1 && !s.thud) {
+    s.thud = true;
+    if (!still_) {
+      shake = 0.25;
+      noise_(s.grand ? 'standsLast' : 'stands');
+    }
+  }
+  if (s.late) s.late.visible = still_ || since > 0.7;
+  const dawn = still_ ? 1 : THREE.MathUtils.smoothstep(s.t, s.grand ? 0.8 : 0.3, whole + (s.grand ? 1.5 : 1));
+  ink.uDay.value = 0.16 + dawn * 0.74;
+  ink.uLanternPower.value = 0.5 * (1 - dawn * 0.7);
+  ink.uFlicker.value = 1;
+  paper.uFall.value = paper.uHurt.value = 0;
+  // The view: from across the street. For the last house it draws back, until the others are in the picture too.
+  const back = s.grand ? (still_ ? 1 : THREE.MathUtils.smoothstep(s.t, 1.2, whole + 1.3)) : 0;
+  const narrow = Math.max(1, 1.6 / eye.aspect);
+  const far_ = (11.2 + back * 5.2) * narrow;
+  const high = 1.75 + back * 1.5;
+  const rattle = still_ ? 0 : (moving ? 0.03 : 0) + shake * 0.25;
+  eye.position.set(
+    STREET.x + (still_ ? 0 : Math.sin(s.t * 0.3) * 0.25) + (Math.random() - 0.5) * rattle,
+    high + (Math.random() - 0.5) * rattle,
+    STREET.z + far_,
+  );
+  eye.rotation.set(Math.atan2(3.7 - high, far_), 0, 0);
+  caster.position.set(STREET.x - 2.25, 0.7, STREET.z + 4.4);
+  caster.rotation.set(0.25, 0, 0);
+  // The sun, behind the roofs, and the dust that the house brings up with it.
+  float_(STREET.x + 6, 3 + dawn * 9, STREET.z - 30, 9 + dawn * 5, HUES.lamp, 0, dawn * 0.75);
+  if (!still_ && since < 1.6)
+    for (let i = 0; i < 34; i++) {
+      const age = (s.t * (0.7 + dice(i, 6) * 0.5) + dice(i, 7)) % 1;
+      const side = dice(i, 8) * 2 - 1;
+      const thick = Math.min(1, up * 6) * (since > 0 ? 1 - since / 1.6 : 1);
+      float_(
+        STREET.x + side * (3.4 + age * 1.1),
+        0.1 + age * 1.3,
+        STREET.z + 0.25 + dice(i, 9) * 0.5 + age * 0.8,
+        0.22 + age * 0.6,
+        DUST,
+        1,
+        thick * (1 - age) * 0.5,
+      );
+    }
 }
 // ---- Sound: the house, made as it plays --------------------------------------------------------------------------------------------
 // The inn has no clocks, so nothing here keeps time: fire, a pot, drops, cloth, wood, and somebody's tune that never
@@ -8648,6 +9244,71 @@ const NOISES = {
   },
   workCoat(at) {
     rush_(at, 0.25, { volume: 0.12, tone: 3000, band: true, soft: 0.1 });
+  },
+  noticeTrunk(at) {
+    for (let i = 0; i < 4; i++) tone_(at, 900 + (i % 2) * 260, 0.05, { type: 'square', to: 700, volume: 0.05, wait: i * 0.075 });
+    for (let i = 0; i < 2; i++) setTimeout(() => wood(at, 0.8, 0.25), 60 + i * 150);
+  },
+  // Hinges, going up as long as the lid does.
+  warnTrunk(at) {
+    tone_(at, 210, 0.9, { type: 'sawtooth', to: 620, volume: 0.085, soft: 0.25 });
+    tone_(at, 317, 0.9, { type: 'square', to: 905, volume: 0.03, soft: 0.4 });
+  },
+  strikeTrunk(at) {
+    wood(at, 0.55, 0.6);
+    rush_(at, 0.12, { volume: 0.5, tone: 1500 });
+    tone_(at, 88, 0.3, { to: 45, volume: 0.35 });
+  },
+  workTrunk(at) {
+    wood(at, 0.75, 0.16);
+    tone_(at, 1100, 0.04, { type: 'square', to: 900, volume: 0.02, wait: 0.12 });
+  },
+  noticeMirror(at) {
+    for (const k of [1, 2.76]) tone_(at, 660 * k, 1.1, { type: 'sine', volume: 0.07 / k, soft: 0.3 });
+  },
+  warnMirror(at) {
+    for (const k of [1, 1.5, 2.76]) tone_(at, 440 * k, 0.95, { type: 'sine', to: 880 * k, volume: 0.1 / k, soft: 0.7 });
+  },
+  strikeMirror(at) {
+    rush_(at, 0.25, { volume: 0.5, tone: 5200, to: 1800, band: true });
+    for (const k of [1, 1.34, 2.1]) tone_(at, 1320 * k, 0.5, { type: 'sine', volume: 0.1 / k });
+  },
+  workMirror(at) {
+    tone_(at, 1760, 0.5, { type: 'sine', volume: 0.03, soft: 0.05 });
+  },
+  // A whole house on its way up: the ground, then every beam in it.
+  rise() {
+    const long = street.grand ? 3.6 : 2.7;
+    rush_(null, long, { volume: 0.5, tone: 90, to: 420, soft: long * 0.6 });
+    tone_(null, 41, long, { type: 'sawtooth', to: 62, volume: 0.16, soft: long * 0.5 });
+    for (let i = 0; i < long * 3; i++)
+      tone_(null, 150 + Math.random() * 190, 0.3, {
+        type: 'sawtooth',
+        to: 120,
+        volume: 0.02 + Math.random() * 0.02,
+        wait: 0.4 + i * 0.3,
+        soft: 0.1,
+      });
+  },
+  stands() {
+    wood(null, 0.45, 0.7);
+    tone_(null, 70, 0.5, { to: 34, volume: 0.5 });
+    rush_(null, 0.9, { volume: 0.22, tone: 700, to: 200 });
+    for (const [i, n] of [0, 4, 7].entries()) tone_(null, NOTE(n), 1.6, { volume: 0.06, wait: 0.35 + i * 0.14, soft: 0.02 });
+  },
+  // The last one: the tune comes to its last note, and bells answer from the other houses.
+  standsLast() {
+    NOISES.stands();
+    for (const [i, n] of [-5, 0, 7, 12].entries()) strikeBell(null, NOTE(n), 0.07, 0.6 + i * 0.35);
+  },
+  // No wax, only the knock: iron and wood, or glass.
+  slipsTrunk(at) {
+    wood(at, 0.9, 0.35);
+    tone_(at, 1240, 0.3, { type: 'triangle', to: 1180, volume: 0.14 });
+  },
+  slipsMirror(at) {
+    strikeBell(at, 1180, 0.12);
+    tone_(null, 200, 0.2, { to: 90, volume: 0.15 });
   },
   hurt() {
     tone_(null, 170, 0.25, { type: 'sawtooth', to: 70, volume: 0.2 });
@@ -8916,6 +9577,7 @@ function resized() {
 }
 
 function reset() {
+  closeStreet();
   moveTo(chosen);
   const old = fresh ? null : kept();
   fresh = false;
@@ -9155,7 +9817,10 @@ function update() {
     openNote(say('yourNotes'), lines.length ? lines : [say('noNotes')]);
     return;
   }
-  if (falling) return;
+  if (falling) {
+    if (falling > 0.3 && ['use', 'strike', 'action'].some(wasPressed)) falling = 0.999;
+    return;
+  }
   for (const [key, name] of STEPKEYS) if (wasPressed(key)) asked = name;
   for (const key of ['use', 'strike'])
     if (wasPressed(key)) {
@@ -9350,6 +10015,7 @@ function splash(x, y, z, hue, n = 10, power = 2) {
 
 const WAX = rgb(TINT.wax);
 const DUST = rgb(blend(TINT.paper, TINT.pale, 0.4));
+const SEALED = { stool: 0.9, coat: 1.35, trunk: 0.55, mirror: 1.2 }; // how high the wax splashes
 const REACTIONS = {
   swing() {
     hands.blow = STRIKE;
@@ -9363,8 +10029,25 @@ const REACTIONS = {
     c.flash = 0.6;
     noise_('seal');
     const a = visit.me.yaw;
-    splash(event.x - Math.cos(a) * 0.3, event.kind === 'stool' ? 0.9 : 1.35, event.z - Math.sin(a) * 0.3, WAX, 12, 2.4);
+    splash(event.x - Math.cos(a) * 0.3, SEALED[event.kind], event.z - Math.sin(a) * 0.3, WAX, 12, 2.4);
     shake = 0.05;
+  },
+  // A seal that found no hold says why, every time: it is what there is to learn.
+  slips(event) {
+    const big = event.kind[0].toUpperCase() + event.kind.slice(1);
+    noise_(`slips${big}`, event);
+    const a = visit.me.yaw;
+    splash(
+      event.x - Math.cos(a) * 0.35,
+      SEALED[event.kind],
+      event.z - Math.sin(a) * 0.35,
+      event.kind === 'mirror' ? HUES.lamp : DUST,
+      9,
+      2,
+    );
+    shake = 0.09;
+    herald(say(`slips${big}`), 2.6);
+    urge(say(`slips${big}`));
   },
   served(event) {
     const big = event.kind ? event.kind[0].toUpperCase() + event.kind.slice(1) : '';
@@ -9394,7 +10077,7 @@ const REACTIONS = {
   hurt(event) {
     shownHurt = 1;
     noise_('hurt');
-    aimAt = { x: event.x, z: event.z, left: 0.8 };
+    aimAt = { x: event.x, z: event.z };
     tell(`${say('health')} ${Math.ceil(visit.me.hp)}`);
   },
   fall() {
@@ -9486,6 +10169,7 @@ function rest(way) {
 }
 
 function rise() {
+  aimAt = null;
   wake(visit, house);
   keepVisit();
   buildCrew();
@@ -9529,6 +10213,7 @@ function finish() {
     }),
   );
   letGo();
+  openStreet(id);
   endRound(true, { title: say(says.title ?? 'settledTitle'), detail: say(says.done) });
   // The last house looks back at the others: what became of each, by what was decided there.
   const past = id === HOUSES.at(-1).id ? HOUSES.filter(h => h.id !== id && h.id in book).map(h => say(`end${book[h.id]}`)) : [];
@@ -9564,7 +10249,7 @@ function standing() {
   return sentences(
     [
       say('inRoom', { room: say(house.plan.rooms[a.room].name), n: a.hp }),
-      ...(a.foes.length ? a.foes.map(f => item(say(f.kind), f)) : [say('nobody')]),
+      ...(a.foes.length ? a.foes.map(f => item(say(f.guarded ? `${f.kind}Shut` : f.kind), f)) : [say('nobody')]),
       ...a.things.slice(0, 4).map(t => item(nameOf(t.what), t)),
       ...a.doors.slice(0, 4).map(d => item(say(d.what === 'open' ? 'doorOpen' : 'doorPlain'), d)),
       a.out.side === 'here' ? say('atDoor') : say('wayOut', { side: say(a.out.side), n: a.out.steps }),
@@ -9620,13 +10305,14 @@ let hudText = '';
 function hudNow() {
   const { me } = visit;
   const at = !open_ && !falling && state === 'playing' ? target(visit, house) : null;
-  const near = visit.foes.some(f => lively(f) && f.mode !== 'work' && Math.hypot(f.x - me.x, f.z - me.z) < 2.6);
+  const near = visit.foes.some(f => lively(f) && f.mode !== 'work' && !guarded(f, me) && Math.hypot(f.x - me.x, f.z - me.z) < 2.6);
   const text = [
     Math.ceil(me.hp),
     visit.read.length,
     visit.has.length,
     visit.settled,
     near,
+    !!falling,
     at?.thing?.id,
     at?.door?.id,
     stepping(),
@@ -9651,7 +10337,8 @@ function hudNow() {
       : '',
   );
   put_('aim', say('wants', { what: say(nextAim()) }));
-  if (near) fill($('tip'), 'strikeTip');
+  if (falling) put_('tip', '');
+  else if (near) fill($('tip'), 'strikeTip');
   else if (at?.thing) {
     if (at.thing.exit && visit.settled) fill($('tip'), 'goUp');
     else fill($('tip'), 'look', { what: nameOf(at.thing.id) });
@@ -9720,10 +10407,16 @@ function footsteps(playing, pace, step) {
 function washSheet(playing, step) {
   const { me } = visit;
   if (falling && !open_ && playing) {
-    falling = Math.min(1, falling + step / 1.5);
+    falling = Math.min(1, falling + step / (calm() ? 1.5 : FALL_LASTS));
     if (falling === 1) rise();
   }
-  paper.uFall.value = damp_(paper.uFall.value, open_ && falling ? 0.55 : falling, falling ? 9 : 5, step);
+  // First he sees what struck him; then the ink runs over it.
+  paper.uFall.value = damp_(
+    paper.uFall.value,
+    open_ && falling ? 0.55 : THREE.MathUtils.smoothstep(falling, 0.45, 1),
+    falling ? 9 : 5,
+    step,
+  );
   if (!falling && paper.uFall.value < 0.02) paper.uFall.value = 0;
   if (dayGoal && day < 1) {
     const was = day;
@@ -9736,16 +10429,26 @@ function washSheet(playing, step) {
   paper.uHurt.value = Math.max(shownHurt * (calm() ? 0.5 : 1), me.hp < 20 && playing ? 0.32 : 0);
 }
 
+// Falling, he turns to whoever struck him: how far it is from where he looks.
+const FALL_LASTS = 2.4;
+function towardBlow() {
+  if (!aimAt) return 0;
+  const a = Math.atan2(aimAt.z - look.z, aimAt.x - look.x) - look.yaw;
+  return Math.atan2(Math.sin(a), Math.cos(a));
+}
+
 // The eye, and the lantern that casts the shadows beside it.
 function placeEye(titled, pace, TITLE_VIEW) {
   const bob = calm() || titled ? 0 : Math.abs(Math.sin(hands.bob)) * 0.028 * Math.min(1, pace / 4);
   const rattle = calm() ? 0 : shake * 0.4;
   eye.position.set(
     look.x + (Math.random() - 0.5) * rattle,
-    look.high + bob - (falling ? falling * 0.9 : 0),
+    look.high + bob - (calm() ? 0 : THREE.MathUtils.smoothstep(falling, 0.05, 0.6) * 0.95),
     look.z + (Math.random() - 0.5) * rattle,
   );
-  eye.rotation.set(titled ? TITLE_VIEW.pitch : look.pitch, -look.yaw - Math.PI / 2, falling ? falling * 0.35 : 0);
+  const down = calm() || !falling ? 0 : THREE.MathUtils.smoothstep(falling, 0, 0.45);
+  const pitch = titled ? TITLE_VIEW.pitch : look.pitch + (0.2 - look.pitch) * down;
+  eye.rotation.set(pitch, -(look.yaw + towardBlow() * down) - Math.PI / 2, down * 0.3);
   const side = titled ? 0 : 0.27;
   caster.position.set(look.x + Math.sin(look.yaw) * side, look.high - 0.27 + bob, look.z - Math.cos(look.yaw) * side);
   caster.rotation.set(eye.rotation.x * 0.8, eye.rotation.y, 0);
@@ -9871,7 +10574,8 @@ function draw(dt, rest_) {
   const now = performance.now() / 1000;
   const playing = state === 'playing';
   const titled = state === 'title' || (state === 'options' && _optionsFrom === 'title') || (state === 'help' && _helpFrom === 'title');
-  const still_ = ['paused', 'help', 'options'].includes(state) && !titled;
+  const still_ = ['paused', 'help', 'options'].includes(state) && !titled && !street.root;
+  if (titled) closeStreet();
   screenChanged(playing, still_);
   if (still_ && now - drawnAt < 0.12) return;
   const step = still_ ? 0 : dt;
@@ -9880,6 +10584,13 @@ function draw(dt, rest_) {
   fitSheet();
   const blend_ = playing ? clamp((half ? 0 : 0.5) + rest_ * 0.5, 0, 1) : 1;
   const mix = (a, b) => a + (b - a) * blend_;
+  if (street.root) {
+    drawStreet(step);
+    airDone();
+    murmur(step);
+    drawWorld();
+    return;
+  }
   if (titled && made.plan.id !== chosen) moveTo(chosen);
   const TITLE_VIEW = house.plan.view;
   const pace = followIvo(titled, now, TITLE_VIEW, step, mix, playing);
@@ -9900,7 +10611,7 @@ function draw(dt, rest_) {
   murmur(step);
   hudNow();
   showCaptions(step);
-  showBlow(playing);
+  showBlow(playing && !falling);
   drawWorld();
 }
 // =============================================================================
@@ -9938,7 +10649,26 @@ function endRound(won, { title, detail } = {}) {
   $('over-best').textContent = isBest ? say('newBest') : '';
   log('info', 'ended', { won, title, score });
   _keepLog();
-  show(won ? 'won' : 'over');
+  _afterMoment = won ? 'won' : 'over';
+  _momentLeft = typeof lastMoment === 'function' ? lastMoment(won) : 0;
+  _sinceEnd = 0;
+  show(_momentLeft > 0 ? 'ending' : _afterMoment);
+}
+
+// What happened last deserves a look before the page with the words covers it. A game that wants this says for how many
+// seconds, `const lastMoment = won => (won ? 3 : 2);`, and draws it while `state` is 'ending'; sinceEnd() counts up from 0.
+// Everything is saved by then. Any of the main keys goes on to the page.
+let _momentLeft = 0;
+let _sinceEnd = 0;
+let _afterMoment = 'over';
+const sinceEnd = () => _sinceEnd;
+
+function _holdMoment(dt) {
+  _sinceEnd += dt;
+  _momentLeft -= dt;
+  // The key that ended the round may still be hammered: it does not count at once.
+  const skip = _sinceEnd > 0.6 && (wasPressed('action') || wasPressed('pause') || wasClicked(0));
+  if (_momentLeft <= 0 || skip) show(_afterMoment);
 }
 
 for (const line of document.querySelectorAll('.leave')) line.hidden = !canLeave();
@@ -9976,7 +10706,8 @@ function _frame(dt) {
     _muted = !_muted;
     saved.set('muted', _muted);
   }
-  if (state === 'help') {
+  if (state === 'ending') _holdMoment(dt);
+  else if (state === 'help') {
     const way = (_pressed.has('ArrowDown') ? 1 : 0) - (_pressed.has('ArrowUp') ? 1 : 0);
     if (way && $('help').scrollHeight > $('help').clientHeight + 1)
       $('help').scrollBy(0, way * 100); // more than fits: these keys read on
