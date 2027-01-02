@@ -30,7 +30,7 @@ export const KINDS = {
   // front: how far round it reaches, as a cosine: 0 is everything before it, 0.5 a third of the circle, -2 all of it.
   trunk: {
     health: 39,
-    hit: 13,
+    hit: 9,
     r: 0.42,
     pace: 1.7,
     near: 1.8,
@@ -121,8 +121,10 @@ export function live(visit, house, foe, dt, out) {
   const toCell = (goal, pace) => {
     const map = flood(house, visit.open, goal);
     const here = cellAt(house, foe.x, foe.z);
-    if (map[here] === FAR) return;
-    const m = middle(house, downhill(house, map, here));
+    // A rush can wedge it between two tables, in a cell nobody walks through: so what counts is the way on from there.
+    const next = downhill(house, map, here);
+    if (map[next] === FAR) return;
+    const m = middle(house, next);
     go(m.x, m.z, pace);
   };
 

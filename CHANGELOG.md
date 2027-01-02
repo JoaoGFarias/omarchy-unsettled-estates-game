@@ -8,6 +8,7 @@ Numbers are MAJOR.MINOR.PATCH. MAJOR: something saved or shared from before no l
 - One special piece in the last house: a mirror. It gives back whatever comes from the front, so go round it.
 - When a house is settled, you see it come up and stand in its street before the page with the words. For the last house, the other three are there too. Any main key goes on.
 - When you fall, you first see what struck you.
+- A stool that rushed into the gap between two tables comes out again, and no longer stays stuck there.
 - The lantern in the left hand is whole, and looks like a lantern.
 - The reading aloud (I) says whether a chest is shut and whether a mirror has its glass toward you.
 

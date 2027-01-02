@@ -392,3 +392,25 @@ test('hammering at a chest costs more than waiting for its lid', () => {
   assert.deepEqual([calm.mode, calm.hp], ['served', HEALTH]);
   assert.ok(wild.hp < HEALTH - 13 && wild.n > calm.n);
 });
+
+test('wedged between two tables after a rush, it comes out again and reaches him', () => {
+  const tables = [4, 5].map(x => ({ at: [x, 5], block: true }));
+  const house = hall([{ kind: 'stool', at: [2, 2] }], { things: [{ id: 'bell', at: [9, 9], tells: 'x' }, ...tables] });
+  const g = enter(house, 1);
+  const [foe] = g.foes;
+  Object.assign(g.me, { x: 17, z: 11, hp: 1e6 });
+  Object.assign(foe, { x: 9.96, z: 10.957, mode: 'hunt' });
+  run(g, house, 1);
+  assert.ok(foe.z < 10 || foe.z > 12, `still at ${foe.x}, ${foe.z}`);
+  run(g, house, 3);
+  assert.ok(far(foe, g.me) < KINDS.stool.near + 0.5);
+});
+
+test('with no way to him at all it stays where it is', () => {
+  const house = bare({ foes: [{ kind: 'coat', at: [6, 1] }] });
+  const g = enter(house, 1);
+  const [foe] = g.foes;
+  Object.assign(foe, { mode: 'hunt', x: 12.5, z: 6.5 });
+  run(g, house, 1);
+  assert.deepEqual([foe.mode, foe.x, foe.z], ['hunt', 12.5, 6.5]);
+});

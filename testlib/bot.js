@@ -12,7 +12,6 @@ export function player(g, house, { care = 1, way = 'readOut' } = {}) {
   const list = solve(house).order.filter(o => !/^door/.test(o));
   const events = [];
   let there = null;
-  let idle = 0;
   const goal = () => {
     while (list.length && (list[0] === 'settle' ? g.settled : list[0] === 'leave' ? g.left : g.read.includes(list[0]))) list.shift();
     if (!list.length) return null;
@@ -112,10 +111,8 @@ export function player(g, house, { care = 1, way = 'readOut' } = {}) {
         };
         for (const c of free.sort((a, b) => lane(b) - lane(a))) if (lane(c) > lane(here) && !step(c)) return;
       }
-      // Furniture now and then can't get to him round a table: after a while he goes on.
       const [foe] = danger();
-      idle = foe ? idle : 0;
-      if (foe && idle % 30 < 24) {
+      if (foe) {
         // Round the mirror: the free cell nearby from where its glass is not seen, by the shortest way.
         if (guardedGlass(foe) && foe.mode === 'rest' && far(foe, me) < 4.5) {
           const round_ = { ...house, block: house.block.map((b, c) => b || far(middle(house, c), foe) < foe.r + 0.5) };
@@ -131,15 +128,12 @@ export function player(g, house, { care = 1, way = 'readOut' } = {}) {
         }
         if (face(foe)) return;
         if (!waits(foe) && !guardedGlass(foe) && far(foe, me) - foe.r < 2.05) {
-          idle = 0;
           go('strike');
           return;
         }
-        idle++;
         go('wait');
         return;
       }
-      if (foe) idle++;
       const thing = goal();
       if (!thing) return;
       const to = next(thing);
