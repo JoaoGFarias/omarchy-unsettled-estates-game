@@ -64,7 +64,8 @@ async () => {
   out.settled = !!T.g.settled;
   out.notes = notes >= 15;
   T.finish();
-  out.ended = await until(() => T.state === 'won');
+  out.moment = T.state === 'ending';
+  out.ended = await until(() => T.state === 'won', 600);
   out.ticket = $('ticket').rows.length === 4;
   out.titled = $('over-title').textContent.length > 3;
   await wait(500);

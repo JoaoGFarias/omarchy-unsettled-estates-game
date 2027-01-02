@@ -39,7 +39,7 @@ async () => {
     }
     if (!T.g.left) errs.push(`${id} was not left`);
     T.finish();
-    await until(() => T.state === 'won');
+    await until(() => T.state === 'won', 600);
     if (/undefined|\{/.test($('over').textContent)) errs.push(`${id}: ${$('over').textContent.slice(0, 80)}`);
     if ($('after').children.length !== (id === 'own' ? 3 : 0)) errs.push(`${id} looks back at ${$('after').children.length}`);
     if (id === 'own') break;
