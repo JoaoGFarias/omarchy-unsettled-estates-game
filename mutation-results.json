@@ -1,122 +1,80 @@
 {
   "src/shared/grid.js": {
-    "changes": 82,
-    "failed": 80,
-    "endless": 2,
     "unnoticed": 0,
-    "limits": 0,
-    "ignored": 4,
-    "fingerprint": "9d3c04ee3a94",
-    "date": "2027-01-01"
+    "github": "7421723",
+    "fingerprint": "0c4396db51f7",
+    "date": "2027-01-02"
   },
   "src/casebook.js": {
-    "changes": 29,
-    "failed": 29,
-    "endless": 0,
     "unnoticed": 0,
-    "ignored": 0,
-    "fingerprint": "056110790f3c",
-    "date": "2026-12-31"
+    "github": "7421723",
+    "fingerprint": "2c1b25c7e429",
+    "date": "2027-01-02"
   },
   "src/chance.js": {
-    "changes": 4,
-    "failed": 4,
-    "endless": 0,
     "unnoticed": 0,
-    "ignored": 0,
-    "fingerprint": "1dc8daa8e27a",
-    "date": "2026-12-31"
+    "github": "7421723",
+    "fingerprint": "e851d59ade4d",
+    "date": "2027-01-02"
   },
   "src/estate.js": {
-    "changes": 239,
-    "failed": 239,
-    "endless": 0,
     "unnoticed": 0,
-    "ignored": 1,
-    "fingerprint": "f960216e0ec5",
-    "date": "2026-12-31"
+    "github": "7421723",
+    "fingerprint": "2e523d0b812d",
+    "date": "2027-01-02"
   },
   "src/space.js": {
-    "changes": 124,
-    "failed": 113,
-    "endless": 10,
-    "unnoticed": 1,
-    "limits": 0,
-    "ignored": 8,
-    "fingerprint": "ef3b39408ba8",
-    "date": "2027-01-01"
+    "unnoticed": 0,
+    "github": "7421723",
+    "fingerprint": "c80c732be26f",
+    "date": "2027-01-02"
   },
   "src/solve.js": {
-    "changes": 125,
-    "failed": 116,
-    "endless": 9,
     "unnoticed": 0,
-    "ignored": 0,
-    "fingerprint": "ee8b2ed37cf7",
-    "date": "2026-12-31"
+    "github": "7421723",
+    "fingerprint": "605e4924b8e9",
+    "date": "2027-01-02"
   },
   "src/glim.js": {
-    "changes": 134,
-    "failed": 125,
-    "endless": 9,
     "unnoticed": 0,
-    "ignored": 18,
-    "fingerprint": "d61d1042704d",
-    "date": "2026-12-31"
+    "github": "7421723",
+    "fingerprint": "135e9744ddb7",
+    "date": "2027-01-02"
   },
   "src/foes.js": {
-    "changes": 281,
-    "failed": 281,
-    "endless": 0,
     "unnoticed": 0,
-    "limits": 0,
-    "ignored": 25,
-    "fingerprint": "3a9944bb0bd0",
-    "date": "2027-01-01"
+    "github": "7421723",
+    "fingerprint": "53bd220d4eac",
+    "date": "2027-01-02"
   },
   "src/visit.js": {
-    "changes": 434,
-    "failed": 431,
-    "endless": 3,
     "unnoticed": 0,
-    "ignored": 27,
-    "fingerprint": "da819104ca35",
-    "date": "2026-12-31"
+    "github": "7421723",
+    "fingerprint": "72b3d456ac01",
+    "date": "2027-01-02"
   },
   "src/steps.js": {
-    "changes": 160,
-    "failed": 155,
-    "endless": 5,
     "unnoticed": 0,
-    "ignored": 6,
-    "fingerprint": "eb6955048998",
-    "date": "2026-12-31"
+    "github": "7421723",
+    "fingerprint": "de6c29a66e5e",
+    "date": "2027-01-02"
   },
   "src/shared/kit.js": {
-    "changes": 259,
-    "failed": 247,
-    "endless": 12,
     "unnoticed": 0,
-    "ignored": 0,
-    "fingerprint": "b59a3b565e0e",
-    "date": "2026-12-31"
+    "github": "7421723",
+    "fingerprint": "283cf1773a12",
+    "date": "2027-01-02"
   },
   "src/shared/binds.js": {
-    "changes": 244,
-    "failed": 244,
-    "endless": 0,
     "unnoticed": 0,
-    "ignored": 0,
-    "fingerprint": "60a4b47b444d",
-    "date": "2026-12-31"
+    "github": "7421723",
+    "fingerprint": "5d5620cccb13",
+    "date": "2027-01-02"
   },
   "src/bundle.js": {
-    "changes": 143,
-    "failed": 143,
-    "endless": 0,
     "unnoticed": 0,
-    "ignored": 0,
-    "fingerprint": "ac922abec824",
-    "date": "2026-12-31"
+    "github": "7421723",
+    "fingerprint": "4cb3c6ec2be4",
+    "date": "2027-01-02"
   }
 }
